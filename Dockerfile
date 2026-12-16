@@ -1,5 +1,5 @@
 # Gunakan argumen untuk versi Go yang fleksibel
-ARG GO_VERSION=1.21.5
+ARG GO_VERSION=1.27.5
 
 # Stage Build: Kompilasi Aplikasi
 # Menggunakan alpine variant dari image Go untuk ukuran yang minimal
@@ -70,11 +70,11 @@ COPY --from=build /src/web /web
 # Timeout 10 detik untuk response
 # 3 percobaan gagal akan dianggap tidak sehat
 # Asumsikan aplikasi memiliki endpoint /health
-# HEALTHCHECK --interval=30s \
-#             --timeout=10s \
-#             --start-period=5s \
-#             --retries=3 \
-#             CMD wget -q --spider http://localhost:3000 || exit 1
+HEALTHCHECK --interval=30s \
+            --timeout=10s \
+            --start-period=5s \
+            --retries=3 \
+            CMD wget -q -O /dev/null http://127.0.0.1:3002/health || exit 1
 
 # Ekspos port yang digunakan aplikasi
 EXPOSE 3001 3002

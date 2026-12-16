@@ -2,6 +2,7 @@ package lastfm
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"log"
@@ -104,6 +105,7 @@ type topArtistsResp struct {
 type Client struct {
 	apiKey     string
 	username   string
+	baseURL    string
 	httpClient *http.Client
 
 	mu       sync.Mutex
@@ -118,6 +120,7 @@ func New(apiKey, username string) *Client {
 	return &Client{
 		apiKey:     apiKey,
 		username:   username,
+		baseURL:    BASE_LASTFM_URL,
 		httpClient: &http.Client{Timeout: httpTimeout},
 	}
 }
@@ -174,7 +177,7 @@ func (c *Client) fetchFresh() NowPlaying {
 func (c *Client) getRecentTracks() (np NowPlaying, recent []TrackItem, ok bool) {
 	u := fmt.Sprintf(
 		"%s?method=user.getrecenttracks&user=%s&api_key=%s&format=json&limit=4",
-		BASE_LASTFM_URL,
+		c.baseURL,
 		url.QueryEscape(c.username),
 		url.QueryEscape(c.apiKey),
 	)
@@ -235,7 +238,7 @@ func (c *Client) getRecentTracks() (np NowPlaying, recent []TrackItem, ok bool) 
 func (c *Client) getTopArtists() (np NowPlaying, top []ArtistItem, ok bool) {
 	u := fmt.Sprintf(
 		"%s?method=user.gettopartists&user=%s&api_key=%s&format=json&limit=3&period=7day",
-		BASE_LASTFM_URL,
+		c.baseURL,
 		url.QueryEscape(c.username),
 		url.QueryEscape(c.apiKey),
 	)
@@ -286,13 +289,20 @@ func (c *Client) getTopArtists() (np NowPlaying, top []ArtistItem, ok bool) {
 func (c *Client) doGet(rawURL string) ([]byte, error) {
 	req, err := http.NewRequest(http.MethodGet, rawURL, nil)
 	if err != nil {
-		return nil, err
+		// Do not wrap: the URL-driven error would embed the API key in logs.
+		return nil, fmt.Errorf("lastfm: could not build request")
 	}
 	req.Header.Set("Accept", "application/json")
 
 	res, err := c.httpClient.Do(req)
 	if err != nil {
-		return nil, err
+		// *url.Error includes the full request URL (with api_key=...); log only
+		// the underlying cause so the API key never reaches the logs.
+		var urlErr *url.Error
+		if errors.As(err, &urlErr) && urlErr.Err != nil {
+			return nil, fmt.Errorf("lastfm: request failed: %w", urlErr.Err)
+		}
+		return nil, fmt.Errorf("lastfm: request failed")
 	}
 	defer func() {
 		// drain + close so the underlying connection can be reused

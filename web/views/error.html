@@ -1,62 +1,31 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>404 Not Found</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        body {
-            font-family: Arial, sans-serif;
-            background-color: #f4f4f9;
-            color: #333;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-        }
-        .error-container {
-            text-align: center;
-        }
-        .error-code {
-            font-size: 10rem;
-            font-weight: bold;
-            color: #ff6b6b;
-        }
-        .error-message {
-            font-size: 1.5rem;
-            margin: 20px 0;
-        }
-        .error-description {
-            font-size: 1rem;
-            margin-bottom: 20px;
-            color: #555;
-        }
-        .back-home {
-            display: inline-block;
-            padding: 10px 20px;
-            font-size: 1rem;
-            color: #fff;
-            background-color: #ff6b6b;
-            text-decoration: none;
-            border-radius: 5px;
-            transition: background-color 0.3s ease;
-        }
-        .back-home:hover {
-            background-color: #e63946;
-        }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{.Code}} — kelanach.xyz</title>
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#0A1F4D">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/images/favicon-32.png?v={{.AssetVersion}}">
+<link rel="preload" href="/assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/site.css?v={{.AssetVersion}}">
 </head>
 <body>
-    <div class="error-container">
-        <div class="error-code">404</div>
-        <div class="error-message">Page Not Found</div>
-        <div class="error-description">Sorry, the page you are looking for does not exist or has been moved.</div>
-        <a href="/" class="back-home">Go Back Home</a>
+<div class="sheet-dark error-sheet">
+  <div class="wrap">
+    <div class="topbar">
+      <a class="brand" href="/">
+        <span class="brand-mark" aria-hidden="true">K</span>
+        <span class="brand-name">Kelana Chandra Helyandika</span>
+      </a>
     </div>
+    <main class="error-body">
+      <p class="error-code"><span aria-hidden="true">ERR</span> {{.Code}}</p>
+      <p class="error-msg">{{.Message}}</p>
+      <p class="error-back"><a class="btn btn-solid" href="/">Back to the drawings</a></p>
+    </main>
+  </div>
+</div>
 </body>
 </html>

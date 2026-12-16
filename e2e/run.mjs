@@ -1,0 +1,262 @@
+// End-to-end checks for kelanach.xyz. Usage:
+//   cd e2e && npm install && npm test
+//   E2E_URL=http://100.124.184.116:3002 npm test
+//   CHROME_PATH=/path/to/chrome npm test
+//
+// The assistant and now-playing endpoints are stubbed in the browser, so the
+// run never spends OpenCode Go quota or calls Last.fm.
+// Set E2E_SKIP_AXE=1 to skip the axe-core accessibility scans.
+import { createRequire } from "node:module";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { chromium } from "playwright-core";
+
+const require = createRequire(import.meta.url);
+const AXE_PATH = require.resolve("axe-core/axe.min.js");
+const BASE = (process.env.E2E_URL || "http://127.0.0.1:3002").replace(/\/$/, "");
+
+function findChrome() {
+  if (process.env.CHROME_PATH && fs.existsSync(process.env.CHROME_PATH)) return process.env.CHROME_PATH;
+  const cache = path.join(os.homedir(), ".cache", "ms-playwright");
+  if (fs.existsSync(cache)) {
+    const dirs = fs.readdirSync(cache).filter((d) => d.startsWith("chromium-")).sort().reverse();
+    for (const dir of dirs) {
+      for (const rel of ["chrome-linux64/chrome", "chrome-linux/chrome", "chrome-mac/Chromium.app/Contents/MacOS/Chromium"]) {
+        const candidate = path.join(cache, dir, rel);
+        if (fs.existsSync(candidate)) return candidate;
+      }
+    }
+  }
+  for (const candidate of ["/usr/bin/google-chrome", "/usr/bin/chromium", "/usr/bin/chromium-browser"]) {
+    if (fs.existsSync(candidate)) return candidate;
+  }
+  throw new Error("No Chromium binary found. Set CHROME_PATH or run: npx playwright install chromium");
+}
+
+const results = [];
+function check(name, ok, detail) {
+  results.push({ name, ok: !!ok, detail });
+  if (!ok) console.error(`FAIL ${name}${detail ? " — " + detail : ""}`);
+}
+
+async function runAxe(page) {
+  const result = await page.evaluate(async () => {
+    if (!window.axe) throw new Error("axe-core was not injected");
+    return await window.axe.run(document, { resultTypes: ["violations"] });
+  });
+  return result.violations;
+}
+
+// ---------- server contract (no browser, no LLM/Last.fm calls) ----------
+{
+  const health = await fetch(BASE + "/health");
+  const healthBody = await health.json().catch(() => ({}));
+  check("GET /health", health.status === 200 && healthBody.status === "ok", `status=${health.status} body=${JSON.stringify(healthBody)}`);
+
+  const root = await fetch(BASE + "/");
+  const h = root.headers;
+  const csp = h.get("content-security-policy") || "";
+  check("CSP header", csp.includes("default-src 'self'") && csp.includes("img-src 'self' data: https://cdn-images-1.medium.com"), csp);
+  check("security headers", h.get("x-content-type-options") === "nosniff" && h.get("x-frame-options") === "DENY" && !!h.get("referrer-policy"));
+
+  const preflight = async (origin) => {
+    const res = await fetch(BASE + "/api/bot", {
+      method: "OPTIONS",
+      headers: { Origin: origin, "Access-Control-Request-Method": "POST", "Access-Control-Request-Headers": "content-type" },
+    });
+    return { status: res.status, allowOrigin: res.headers.get("access-control-allow-origin") };
+  };
+  const allowed = await preflight("https://kelanach.xyz");
+  check("CORS preflight allowed origin", allowed.status === 204 && allowed.allowOrigin === "https://kelanach.xyz", JSON.stringify(allowed));
+  const denied = await preflight("https://evil.example");
+  check("CORS preflight denies unknown origin", !denied.allowOrigin, JSON.stringify(denied));
+}
+
+const browser = await chromium.launch({ executablePath: findChrome(), args: ["--no-sandbox", "--disable-gpu"] });
+
+try {
+  // ---------- desktop ----------
+  const ctx = await browser.newContext({
+    viewport: { width: 1440, height: 900 },
+    permissions: ["clipboard-read", "clipboard-write"],
+  });
+  await ctx.addInitScript({ path: AXE_PATH });
+  const page = await ctx.newPage();
+  const consoleErrors = [];
+  page.on("console", (m) => { if (m.type() === "error") consoleErrors.push(m.text()); });
+  page.on("pageerror", (e) => consoleErrors.push(String(e)));
+
+  await page.route("**/api/nowplaying", (route) =>
+    route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ state: "active", track: "Feather", artist: "Nujabes" }) })
+  );
+  const botBodies = [];
+  await page.route("**/api/bot", async (route) => {
+    botBodies.push(JSON.parse(route.request().postData()));
+    await new Promise((r) => setTimeout(r, 40));
+    route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ error: false, data: { content: "Kelana builds **Go** backends." } }) });
+  });
+
+  await page.goto(BASE + "/", { waitUntil: "load" });
+  await page.waitForTimeout(800);
+
+  check("page title", (await page.title()).includes("Kelana Chandra Helyandika"), await page.title());
+
+  // semantics & content invariants
+  const structure = await page.evaluate(() => {
+    const insideMain = (sel) => { const el = document.querySelector(sel); return el ? !!el.closest("main") : null; };
+    const imgs = [...document.querySelectorAll(".portrait img")];
+    return {
+      headerInMain: insideMain("header.hero"),
+      footerInMain: insideMain("footer.site-foot"),
+      portraitCount: imgs.length,
+      portrait: imgs.map((i) => ({ src: i.getAttribute("src"), w: i.getAttribute("width"), h: i.getAttribute("height"), lazy: i.getAttribute("loading"), alt: i.getAttribute("alt") })),
+      footMeta: !!document.querySelector(".foot-meta"),
+      hasBuiltWith: document.body.innerText.includes("Built with"),
+      hasRecordRevised: document.body.innerText.includes("Record revised"),
+      bars: document.querySelectorAll(".timeline .tbar").length,
+      roles: document.querySelectorAll(".role[data-role]").length,
+      posts: document.querySelectorAll(".post").length,
+      emptyNote: !!document.querySelector(".empty-note"),
+      brokenAnchors: [...document.querySelectorAll('a[href^="#"]')].map((a) => a.getAttribute("href")).filter((h) => h.length > 1 && !document.querySelector(h)),
+      h1: document.querySelectorAll("h1").length,
+    };
+  });
+  check("header outside main", structure.headerInMain === false);
+  check("footer outside main", structure.footerInMain === false);
+  check("single portrait image", structure.portraitCount === 1 && structure.portrait[0].src === "/assets/images/me-portrait-white.webp" && structure.portrait[0].w === "640" && structure.portrait[0].h === "800" && structure.portrait[0].lazy === "lazy" && structure.portrait[0].alt === "Kelana Chandra Helyandika", JSON.stringify(structure.portrait));
+  check("no footer colophon", !structure.footMeta && !structure.hasBuiltWith && !structure.hasRecordRevised);
+  check("timeline bars & roles", structure.bars === 5 && structure.roles === 5);
+  check("no broken in-page anchors", structure.brokenAnchors.length === 0, structure.brokenAnchors.join(","));
+  check("exactly one h1", structure.h1 === 1);
+  check("medium posts or empty state", structure.posts > 0 || structure.emptyNote, `posts=${structure.posts}`);
+
+  await page.locator("#about").scrollIntoViewIfNeeded();
+  await page.waitForTimeout(500);
+  const portraitLoaded = await page.evaluate(() => { const i = document.querySelector(".portrait img"); return i.complete && i.naturalWidth === 640; });
+  check("portrait image loads", portraitLoaded);
+
+  if (structure.posts > 0) {
+    await page.locator("#writing").scrollIntoViewIfNeeded();
+    await page.waitForTimeout(2000);
+    const thumbs = await page.evaluate(() => [...document.querySelectorAll(".post-thumb")].map((i) => ({ w: i.getAttribute("width"), h: i.getAttribute("height"), lazy: i.getAttribute("loading"), alt: i.getAttribute("alt"), nw: i.naturalWidth })));
+    check("medium thumbnails", thumbs.length === structure.posts && thumbs.every((t) => t.w === "320" && t.h === "213" && t.lazy === "lazy" && t.alt === ""), JSON.stringify(thumbs.slice(0, 2)));
+  }
+
+  // timeline interaction
+  await page.locator("#experience").scrollIntoViewIfNeeded();
+  await page.waitForTimeout(150);
+  await page.locator(".tbar--tw .tbar-label").hover();
+  await page.waitForTimeout(220);
+  const hover = await page.evaluate(() => {
+    const bar = document.querySelector(".tbar--tw");
+    const tip = bar.querySelector(".tbar-tip");
+    return {
+      visible: getComputedStyle(tip).visibility === "visible",
+      focusing: document.querySelector(".timeline").classList.contains("is-focusing"),
+      roleLinked: document.querySelector("#role-protergo-tw").classList.contains("is-linked"),
+      dim: parseFloat(getComputedStyle(document.querySelector(".tbar--pe")).opacity),
+    };
+  });
+  check("timeline hover tooltip", hover.visible && hover.focusing && hover.roleLinked && hover.dim < 0.5, JSON.stringify(hover));
+  await page.keyboard.press("Escape");
+
+  await page.locator(".tbar--bri .tbar-label").click();
+  await page.waitForTimeout(250);
+  const role = await page.evaluate(() => {
+    const el = document.querySelector("#role-bri");
+    const cs = getComputedStyle(el);
+    const when = el.querySelector(".role-when").getBoundingClientRect();
+    return { hash: location.hash, paddingLeft: cs.paddingLeft, gap: Math.round(when.left - el.getBoundingClientRect().left) };
+  });
+  check("timeline bar click target", role.hash === "#role-bri", JSON.stringify(role));
+  check("highlight text spacing", role.paddingLeft === "20px" && role.gap >= 16, JSON.stringify(role));
+
+  // copy email
+  await page.locator("#contact").scrollIntoViewIfNeeded();
+  await page.locator("[data-copy]").click();
+  await page.waitForTimeout(150);
+  const copy = await page.evaluate(() => ({ label: document.querySelector("[data-copy]").textContent, status: document.getElementById("copy-status").textContent }));
+  check("copy email feedback", copy.label === "Copied" && copy.status.length > 0, JSON.stringify(copy));
+
+  // scrollspy
+  await page.locator("#work").scrollIntoViewIfNeeded();
+  await page.waitForTimeout(450);
+  const current = await page.evaluate(() => [...document.querySelectorAll(".nav a[aria-current='true']")].map((a) => a.getAttribute("href")));
+  check("nav scrollspy", current.includes("#work"), current.join(","));
+
+  // chat (stubbed)
+  await page.locator("#assistant").scrollIntoViewIfNeeded();
+  await page.locator("#chat-suggestions button").first().click();
+  await page.waitForFunction(() => document.querySelectorAll(".msg-assistant:not(.msg-typing)").length >= 2, null, { timeout: 4000 });
+  const chat = await page.evaluate(() => ({
+    suggestions: getComputedStyle(document.getElementById("chat-suggestions")).display,
+    strong: !!document.querySelector("#chat-log .msg:last-child .msg-text strong"),
+    msgs: document.querySelectorAll("#chat-log .msg").length,
+  }));
+  const firstBody = botBodies[0] || { messages: [], session_id: "" };
+  check("chat request contract", /^web-[A-Za-z0-9_-]{4,}$/.test(firstBody.session_id || "") && firstBody.messages.length === 1 && firstBody.messages[0].role === "user", JSON.stringify(firstBody));
+  check("chat response rendered", chat.msgs === 3 && chat.strong && chat.suggestions === "none", JSON.stringify(chat));
+
+  // responsive widths
+  for (const width of [320, 390, 768, 1024, 1280, 1440, 1920, 2560]) {
+    const p = await ctx.newPage();
+    await p.setViewportSize({ width, height: 900 });
+    await p.goto(BASE + "/", { waitUntil: "load" });
+    await p.waitForTimeout(200);
+    const m = await p.evaluate(() => {
+      const line = document.querySelector("h1.display .line:last-child > span");
+      return { overflowX: document.documentElement.scrollWidth > window.innerWidth, clipped: line.scrollWidth > Math.ceil(line.clientWidth) + 1 };
+    });
+    check(`layout @${width}`, !m.overflowX && !m.clipped, JSON.stringify(m));
+    await p.close();
+  }
+
+  // accessibility (desktop)
+  if (!process.env.E2E_SKIP_AXE) {
+    const violations = await runAxe(page);
+    check("axe desktop violations", violations.length === 0, violations.map((v) => v.id).join(","));
+  }
+  check("no console errors", consoleErrors.length === 0, consoleErrors.slice(0, 2).join(" | "));
+  await ctx.close();
+
+  // ---------- mobile ----------
+  const mctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  await mctx.addInitScript({ path: AXE_PATH });
+  const mobile = await mctx.newPage();
+  await mobile.route("**/api/nowplaying", (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ state: "off" }) }));
+  await mobile.goto(BASE + "/", { waitUntil: "load" });
+  await mobile.waitForTimeout(500);
+  if (!process.env.E2E_SKIP_AXE) {
+    const violations = await runAxe(mobile);
+    check("axe mobile violations", violations.length === 0, violations.map((v) => v.id).join(","));
+  }
+  const mob = await mobile.evaluate(() => ({ overflowX: document.documentElement.scrollWidth > window.innerWidth }));
+  check("mobile layout", !mob.overflowX, JSON.stringify(mob));
+  await mctx.close();
+
+  // ---------- reduced motion ----------
+  const rctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: "reduce" });
+  const rm = await rctx.newPage();
+  await rm.route("**/api/nowplaying", (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ state: "off" }) }));
+  await rm.goto(BASE + "/", { waitUntil: "load" });
+  await rm.waitForTimeout(250);
+  const reduced = await rm.evaluate(() => ({
+    h1: getComputedStyle(document.querySelector("h1 .line > span")).animationName,
+    wire: getComputedStyle(document.querySelector(".node .wire")).animationName,
+    pulse: getComputedStyle(document.querySelector(".pulse")).display,
+    msg: getComputedStyle(document.querySelector(".msg")).animationName,
+    tbar: getComputedStyle(document.querySelector(".tbar")).transitionDuration,
+  }));
+  check("reduced motion", reduced.h1 === "none" && reduced.wire === "none" && reduced.pulse === "none" && reduced.msg === "none" && reduced.tbar === "0s", JSON.stringify(reduced));
+  await rctx.close();
+} finally {
+  await browser.close();
+}
+
+const failed = results.filter((r) => !r.ok);
+console.log(`\n${results.length - failed.length}/${results.length} checks passed`);
+if (failed.length) {
+  console.error("Failed checks:", failed.map((f) => f.name).join(", "));
+  process.exit(1);
+}

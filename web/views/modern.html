@@ -1,2798 +1,849 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kelana Chandra Helyandika</title>
-    <meta name="description"
-        content="Portfolio of Kelana Chandra Helyandika - Software Developer specializing in backend development, APIs, and testing">
-
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-
-    <!-- Google Fonts -->
-    <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap"
-        rel="stylesheet">
-
-    <!-- Font Awesome -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-
-    <!-- jQuery -->
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-
-    <!-- Favicon -->
-    <link rel="icon" type="image/png" href="/web/public/images/logo-tab.png">
-
-    <!-- Custom styles -->
-    <style>
-        :root {
-            --primary-color: #0f62fe;
-            --secondary-color: #6929c4;
-            --accent-color: #42be65;
-            --dark-color: #161616;
-            --light-color: #f9fafb;
-            --text-color: #374151;
-        }
-
-        body {
-            font-family: 'Inter', sans-serif;
-            color: var(--text-color);
-            scroll-behavior: smooth;
-        }
-
-        h1,
-        h2,
-        h3,
-        h4,
-        h5,
-        h6 {
-            font-family: 'Poppins', sans-serif;
-        }
-
-        .text-gradient {
-            background-clip: text;
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-image: linear-gradient(45deg, #0f62fe, #6929c4);
-        }
-
-        .bg-gradient {
-            background-image: linear-gradient(45deg, #0f62fe, #6929c4);
-        }
-
-        .skill-badge {
-            background-color: rgba(15, 98, 254, 0.1);
-            color: #0f62fe;
-            padding: 0.25rem 0.75rem;
-            border-radius: 9999px;
-            font-size: 0.875rem;
-            font-weight: 500;
-            display: inline-block;
-            margin-right: 0.5rem;
-            margin-bottom: 0.5rem;
-        }
-
-        .timeline-item {
-            border-left: 2px solid #e5e7eb;
-            padding-left: 1.5rem;
-            position: relative;
-        }
-
-        .timeline-item::before {
-            content: '';
-            position: absolute;
-            width: 1rem;
-            height: 1rem;
-            background-color: var(--primary-color);
-            border-radius: 50%;
-            left: -0.6rem;
-            top: 0.25rem;
-        }
-
-        .achievement-item::before {
-            background-color: var(--accent-color);
-        }
-
-        .progress-container {
-            width: 100%;
-            background-color: #e5e7eb;
-            border-radius: 9999px;
-            height: 0.5rem;
-        }
-
-        .progress-bar {
-            height: 0.5rem;
-            border-radius: 9999px;
-            background-color: var(--primary-color);
-        }
-
-        .nav-link {
-            position: relative;
-            transition: all 0.3s;
-        }
-
-        .nav-link::after {
-            content: '';
-            position: absolute;
-            width: 0;
-            height: 2px;
-            bottom: -2px;
-            left: 0;
-            background-color: var(--primary-color);
-            transition: width 0.3s;
-        }
-
-        .nav-link:hover::after {
-            width: 100%;
-        }
-
-        .card {
-            transition: all 0.3s;
-        }
-
-        .card:hover {
-            transform: translateY(-10px);
-            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
-        }
-
-        .social-icon {
-            transition: all 0.3s;
-        }
-
-        .social-icon:hover {
-            transform: translateY(-5px);
-            color: var(--primary-color);
-        }
-
-        .typed-cursor {
-            display: inline-block;
-            width: 0.1rem;
-            background-color: currentColor;
-            margin-left: 0.1rem;
-            animation: blink 1s infinite;
-        }
-
-        @keyframes blink {
-
-            0%,
-            100% {
-                opacity: 1;
-            }
-
-            50% {
-                opacity: 0;
-            }
-        }
-
-        /* Animation */
-        .fadeIn {
-            animation: fadeIn 1s ease-in-out;
-        }
-
-        @keyframes fadeIn {
-            from {
-                opacity: 0;
-                transform: translateY(20px);
-            }
-
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        /* Scroll progress bar */
-        .progress-bar-container {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 4px;
-            z-index: 50;
-        }
-
-        .scroll-progress-bar {
-            height: 100%;
-            background-color: var(--primary-color);
-            width: 0%;
-        }
-
-        /* Chat Styles */
-        .typing-indicator {
-            display: flex;
-            margin-left: 8px;
-        }
-
-        .typing-indicator span {
-            height: 8px;
-            width: 8px;
-            background-color: var(--primary-color);
-            border-radius: 50%;
-            display: inline-block;
-            margin-right: 5px;
-            opacity: 0.6;
-        }
-
-        .typing-indicator span:nth-child(1) {
-            animation: typing 1.4s infinite;
-        }
-
-        .typing-indicator span:nth-child(2) {
-            animation: typing 1.4s infinite .2s;
-        }
-
-        .typing-indicator span:nth-child(3) {
-            animation: typing 1.4s infinite .4s;
-        }
-
-        @keyframes typing {
-            0% {
-                transform: translateY(0px);
-                opacity: 0.6;
-            }
-
-            50% {
-                transform: translateY(-5px);
-                opacity: 0.9;
-            }
-
-            100% {
-                transform: translateY(0px);
-                opacity: 0.6;
-            }
-        }
-
-        .message-appear {
-            animation: messageAppear 0.3s ease-out;
-            transform-origin: bottom;
-        }
-
-        @keyframes messageAppear {
-            from {
-                opacity: 0;
-                transform: translateY(10px) scale(0.98);
-            }
-
-            to {
-                opacity: 1;
-                transform: translateY(0) scale(1);
-            }
-        }
-
-        .chat-appear {
-            animation: chatAppear 0.5s ease-out;
-        }
-
-        @keyframes chatAppear {
-            from {
-                opacity: 0;
-                transform: translateY(20px);
-            }
-
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        .chat-button-pulse {
-            animation: pulse 2s infinite;
-        }
-
-        @keyframes pulse {
-            0% {
-                transform: scale(1);
-                box-shadow: 0 0 0 0 rgba(15, 98, 254, 0.4);
-            }
-
-            70% {
-                transform: scale(1.05);
-                box-shadow: 0 0 0 10px rgba(15, 98, 254, 0);
-            }
-
-            100% {
-                transform: scale(1);
-                box-shadow: 0 0 0 0 rgba(15, 98, 254, 0);
-            }
-        }
-
-        #chat-messages::-webkit-scrollbar {
-            width: 6px;
-        }
-
-        #chat-messages::-webkit-scrollbar-track {
-            background: #f1f1f1;
-            border-radius: 10px;
-        }
-
-        #chat-messages::-webkit-scrollbar-thumb {
-            background: #d1d5db;
-            border-radius: 10px;
-        }
-
-        #chat-messages::-webkit-scrollbar-thumb:hover {
-            background: #9ca3af;
-        }
-
-        .user-message {
-            display: flex;
-            justify-content: flex-end;
-            margin: 16px 0;
-        }
-
-        .user-message-bubble {
-            background-color: var(--primary-color);
-            color: white;
-            padding: 0.75rem 1rem;
-            border-radius: 1rem 1rem 0.25rem 1rem;
-            max-width: 85%;
-            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
-            line-height: 1.5;
-            word-break: break-word;
-        }
-
-        .assistant-message {
-            display: flex;
-            align-items: flex-start;
-            margin: 16px 0;
-        }
-
-        .assistant-message-bubble {
-            background-color: white;
-            color: var(--text-color);
-            padding: 0.75rem 1rem;
-            border-radius: 1rem 1rem 1rem 0.25rem;
-            max-width: 85%;
-            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
-            line-height: 1.5;
-            word-break: break-word;
-        }
-
-        .chat-input-container {
-            position: relative;
-        }
-
-        .chat-input-icon {
-            position: absolute;
-            left: 15px;
-            top: 50%;
-            transform: translateY(-50%);
-            color: #9ca3af;
-        }
-
-        #chat-input {
-            padding-left: 40px;
-            transition: all 0.3s ease;
-        }
-
-        #chat-input:focus {
-            transform: translateY(-2px);
-        }
-
-        #chat-submit-btn {
-            transition: all 0.3s ease;
-        }
-
-        #chat-submit-btn:hover {
-            transform: translateY(-2px) scale(1.05);
-        }
-
-        .chat-timestamp {
-            font-size: 0.7rem;
-            color: #9ca3af;
-            margin-top: 4px;
-            text-align: right;
-        }
-
-        #chat-assistant {
-            scroll-margin-top: 100px;
-        }
-
-        /* ===== Now Listening widget (Last.fm) — scoped to #np-widget ===== */
-        #np-widget {
-            position: fixed;
-            bottom: 16px;
-            right: 16px;
-            z-index: 45;
-            font-family: 'Inter', sans-serif;
-            opacity: 0;
-            visibility: hidden;
-            transform: translateY(8px);
-            transition: opacity .3s ease, transform .3s ease, visibility .3s;
-        }
-
-        #np-widget.np-visible {
-            opacity: 1;
-            visibility: visible;
-            transform: none;
-        }
-
-        #np-widget .np-row {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        #np-widget .np-pill {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            max-width: min(86vw, 320px);
-            padding: 8px 16px 8px 8px;
-            background: #ffffff;
-            border: 1px solid rgba(0, 0, 0, .06);
-            border-radius: 9999px;
-            box-shadow: 0 8px 24px rgba(0, 0, 0, .14);
-            text-decoration: none;
-            color: var(--dark-color);
-            cursor: pointer;
-        }
-
-        #np-widget .np-art {
-            width: 42px;
-            height: 42px;
-            border-radius: 50%;
-            object-fit: cover;
-            flex-shrink: 0;
-            display: block;
-            background-color: #eceef1;
-        }
-
-        #np-widget .np-art-idle {
-            filter: grayscale(1) opacity(.82);
-        }
-
-        #np-widget .np-meta {
-            display: flex;
-            flex-direction: column;
-            min-width: 0;
-            line-height: 1.25;
-        }
-
-        #np-widget .np-status {
-            display: flex;
-            align-items: center;
-            gap: 5px;
-            font-size: .66rem;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: .03em;
-            color: #6b7280;
-        }
-
-        #np-widget .np-dot {
-            width: 7px;
-            height: 7px;
-            border-radius: 50%;
-            background: var(--accent-color);
-            animation: np-dot-pulse 1.6s infinite;
-        }
-
-        #np-widget .np-track {
-            font-size: .82rem;
-            font-weight: 600;
-            color: var(--dark-color);
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            max-width: 100%;
-        }
-
-        #np-widget .np-artist {
-            font-size: .72rem;
-            color: var(--text-color);
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            max-width: 100%;
-        }
-
-        #np-widget .np-artist:empty {
-            display: none;
-        }
-
-        /* equalizer (active state only) */
-        #np-widget .np-eq {
-            display: flex;
-            align-items: flex-end;
-            gap: 2px;
-            height: 16px;
-            margin-left: 2px;
-            flex-shrink: 0;
-        }
-
-        #np-widget .np-eq span {
-            width: 3px;
-            height: 4px;
-            border-radius: 2px;
-            background: var(--accent-color);
-            animation: np-eq-bounce .9s ease-in-out infinite;
-        }
-
-        #np-widget .np-eq span:nth-child(2) {
-            animation-delay: .2s;
-        }
-
-        #np-widget .np-eq span:nth-child(3) {
-            animation-delay: .4s;
-        }
-
-        /* album name (shown when available) */
-        #np-widget .np-album {
-            font-size: .68rem;
-            color: #9ca3af;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            max-width: 100%;
-            font-style: italic;
-        }
-
-        #np-widget .np-album:empty {
-            display: none;
-        }
-
-        /* time display ("now", "3m ago", "2h ago") */
-        #np-widget .np-time {
-            font-size: .62rem;
-            color: #9ca3af;
-            margin-top: 2px;
-        }
-
-        #np-widget .np-time:empty {
-            display: none;
-        }
-
-        /* expand/collapse button */
-        #np-widget .np-expand {
-            width: 20px;
-            height: 20px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: rgba(0, 0, 0, .04);
-            color: #6b7280;
-            flex-shrink: 0;
-            cursor: pointer;
-            transition: all .2s ease;
-        }
-
-        #np-widget .np-expand:hover {
-            background: rgba(0, 0, 0, .08);
-            color: var(--dark-color);
-        }
-
-        #np-widget .np-expand svg {
-            width: 10px;
-            height: 10px;
-            transition: transform .2s ease;
-        }
-
-        #np-widget .np-expanded .np-expand svg {
-            transform: rotate(180deg);
-        }
-
-        /* top artist badge */
-        #np-widget .np-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 3px;
-            padding: 2px 6px;
-            background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
-            border-radius: 9999px;
-            font-size: .58rem;
-            font-weight: 600;
-            color: #ffffff;
-            margin-right: 4px;
-        }
-
-        /* expanded details section */
-        #np-widget .np-details {
-            display: flex;
-            flex-direction: column;
-            width: min(86vw, 320px);
-            padding: 10px 14px;
-            margin-top: 6px;
-            background: #ffffff;
-            border: 1px solid rgba(0, 0, 0, .06);
-            border-radius: 12px;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, .08);
-        }
-
-        /* mini-list sections inside expand panel */
-        #np-widget .np-list-section + .np-list-section {
-            margin-top: 8px;
-            padding-top: 8px;
-            border-top: 1px solid rgba(0, 0, 0, .06);
-        }
-
-        #np-widget .np-list-title {
-            display: block;
-            font-size: .58rem;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: .04em;
-            color: #9ca3af;
-            margin-bottom: 4px;
-        }
-
-        #np-widget .np-mini-list {
-            list-style: none;
-            margin: 0;
-            padding: 0;
-        }
-
-        #np-widget .np-mini-item {
-            font-size: .7rem;
-            padding: 3px 0;
-            line-height: 1.25;
-        }
-
-        #np-widget .np-mini-item a {
-            color: var(--dark-color);
-            text-decoration: none;
-            display: block;
-        }
-
-        #np-widget .np-mini-item a:hover {
-            color: var(--primary-color);
-        }
-
-        #np-widget .np-mini-primary {
-            display: block;
-            color: inherit;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-        }
-
-        #np-widget .np-mini-secondary {
-            display: block;
-            font-size: .6rem;
-            color: #9ca3af;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-        }
-
-        /* skeleton (no-cache fetch) */
-        #np-widget .np-skeleton {
-            cursor: default;
-        }
-
-        #np-widget .np-sk-line {
-            display: block;
-            border-radius: 6px;
-            background: #e5e7eb;
-            animation: np-pulse 1.2s ease-in-out infinite;
-        }
-
-        #np-widget .np-sk-wide {
-            width: 130px;
-            height: 10px;
-            margin-bottom: 6px;
-        }
-
-        #np-widget .np-sk-thin {
-            width: 90px;
-            height: 8px;
-        }
-
-        #np-widget .np-skeleton .np-art {
-            background-color: #e5e7eb;
-            animation: np-pulse 1.2s ease-in-out infinite;
-        }
-
-        @keyframes np-dot-pulse {
-            0% {
-                box-shadow: 0 0 0 0 rgba(66, 190, 101, .5);
-            }
-
-            70% {
-                box-shadow: 0 0 0 6px rgba(66, 190, 101, 0);
-            }
-
-            100% {
-                box-shadow: 0 0 0 0 rgba(66, 190, 101, 0);
-            }
-        }
-
-        @keyframes np-eq-bounce {
-            0%, 100% {
-                height: 4px;
-            }
-
-            50% {
-                height: 14px;
-            }
-        }
-
-        @keyframes np-pulse {
-            0%, 100% {
-                opacity: .5;
-            }
-
-            50% {
-                opacity: .9;
-            }
-        }
-
-        /* dark mode — the widget themes itself; the rest of the page stays light */
-        @media (prefers-color-scheme: dark) {
-            #np-widget .np-pill {
-                background: #1f1f23;
-                border-color: rgba(255, 255, 255, .08);
-                box-shadow: 0 8px 24px rgba(0, 0, 0, .4);
-            }
-
-            #np-widget .np-track {
-                color: #f4f4f5;
-            }
-
-            #np-widget .np-status,
-            #np-widget .np-artist {
-                color: #a1a1aa;
-            }
-
-            #np-widget .np-art {
-                background-color: #2a2a30;
-            }
-
-            #np-widget .np-album,
-            #np-widget .np-time {
-                color: #71717a;
-            }
-
-            #np-widget .np-expand {
-                background: rgba(255, 255, 255, .06);
-                color: #a1a1aa;
-            }
-
-            #np-widget .np-expand:hover {
-                background: rgba(255, 255, 255, .1);
-                color: #f4f4f5;
-            }
-
-            #np-widget .np-details {
-                background: #1f1f23;
-                border-color: rgba(255, 255, 255, .08);
-                box-shadow: 0 4px 12px rgba(0, 0, 0, .3);
-            }
-
-            #np-widget .np-list-section + .np-list-section {
-                border-top-color: rgba(255, 255, 255, .08);
-            }
-
-            #np-widget .np-list-title {
-                color: #71717a;
-            }
-
-            #np-widget .np-mini-item a {
-                color: #f4f4f5;
-            }
-
-            #np-widget .np-mini-item a:hover {
-                color: var(--primary-color);
-            }
-
-            #np-widget .np-mini-secondary {
-                color: #71717a;
-            }
-
-            #np-widget .np-sk-line,
-            #np-widget .np-skeleton .np-art {
-                background: #353539;
-            }
-        }
-
-        /* mobile */
-        @media (max-width: 480px) {
-            #np-widget {
-                bottom: 12px;
-                right: 12px;
-                left: auto;
-                max-width: calc(100vw - 24px);
-            }
-
-            #np-widget .np-pill {
-                max-width: none;
-                padding: 8px 12px;
-                gap: 8px;
-            }
-
-            #np-widget .np-art {
-                width: 38px;
-                height: 38px;
-            }
-
-            #np-widget .np-expand {
-                width: 18px;
-                height: 18px;
-            }
-
-            #np-widget .np-expand svg {
-                width: 8px;
-                height: 8px;
-            }
-        }
-
-        /* tablet & desktop - left side option */
-        @media (min-width: 481px) and (max-width: 768px) {
-            #np-widget {
-                bottom: 16px;
-                left: 16px;
-                right: auto;
-            }
-
-            #np-widget .np-pill {
-                max-width: 100%;
-            }
-        }
-    </style>
-
-    <!-- Google tag (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-K1HBNQBKY6"></script>
-    <script>
-        window.dataLayer = window.dataLayer || [];
-        function gtag() { dataLayer.push(arguments); }
-        gtag('js', new Date());
-
-        gtag('config', 'G-K1HBNQBKY6');
-    </script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kelana Chandra Helyandika — Product Engineer</title>
+<meta name="description" content="Product engineer in Indonesia. I make backends cheaper, more observable, and documented.">
+<link rel="canonical" href="https://kelanach.xyz/">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#0A1F4D">
+<meta property="og:title" content="Kelana Chandra Helyandika — Product Engineer">
+<meta property="og:description" content="Product engineer in Indonesia. I make backends cheaper, more observable, and documented.">
+<meta property="og:type" content="profile">
+<meta property="og:url" content="https://kelanach.xyz/">
+<meta property="og:image" content="https://kelanach.xyz/assets/images/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Kelana Chandra Helyandika — Product Engineer">
+<meta name="twitter:description" content="Product engineer in Indonesia. I make backends cheaper, more observable, and documented.">
+<meta name="twitter:image" content="https://kelanach.xyz/assets/images/og.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/images/favicon-32.png?v={{.AssetVersion}}">
+<link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png?v={{.AssetVersion}}">
+<link rel="preload" href="/assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/site.css?v={{.AssetVersion}}">
+<script defer src="/assets/js/site.js?v={{.AssetVersion}}"></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Kelana Chandra Helyandika","jobTitle":"Product Engineer","url":"https://kelanach.xyz/","image":"https://kelanach.xyz/assets/images/og.png","address":{"@type":"PostalAddress","addressRegion":"Central Java","addressCountry":"ID"},"sameAs":["https://github.com/momokii","https://www.linkedin.com/in/kelanach","https://medium.com/@kelanach","https://www.instagram.com/kelanach/"],"alumniOf":{"@type":"CollegeOrUniversity","name":"Jenderal Soedirman University"}}</script>
 </head>
+<body>
+<div class="scroll-progress" aria-hidden="true"></div>
+<a class="skip" href="#main">Skip to content</a>
 
-<body class="bg-gray-50">
-    <!-- Scroll Progress Bar -->
-    <div class="progress-bar-container">
-        <div id="scrollProgressBar" class="scroll-progress-bar"></div>
+<svg class="svg-defs" aria-hidden="true" focusable="false">
+  <defs>
+    <pattern id="gridp" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#D5E0EC" stroke-width="1"/>
+    </pattern>
+    <pattern id="gridb" width="26" height="26" patternUnits="userSpaceOnUse">
+      <path d="M 26 0 L 0 0 0 26" fill="none" stroke="#8FD9F2" stroke-opacity=".13" stroke-width="1"/>
+    </pattern>
+  </defs>
+</svg>
+
+<header class="hero sheet-dark" id="top">
+  <div class="wrap">
+    <div class="topbar">
+      <a class="brand" href="#top">
+        <span class="brand-mark" aria-hidden="true">K</span>
+        <span class="brand-name">Kelana Chandra Helyandika</span>
+      </a>
+      <nav class="nav" aria-label="Primary">
+        <a href="#assistant">Assistant</a>
+        <a href="#about">About</a>
+        <a href="#work">Work</a>
+        <a href="#experience">Experience</a>
+        <a href="#writing">Writing</a>
+        <a href="#contact">Contact</a>
+      </nav>
     </div>
 
-    <!-- Header & Navigation -->
-    <header class="fixed top-0 w-full bg-white shadow-sm transition-all duration-300 z-40">
-        <div class="container mx-auto px-4">
-            <div class="flex justify-between items-center h-20">
-                <!-- Logo - Fixed mobile view issues with profile photo and name -->
-                <a href="#" class="flex items-center">
-                    <div class="w-10 h-10 overflow-hidden rounded-full mr-3 border-2 border-primary-500 flex-shrink-0">
-                        <img src="/web/public/images/ws.jpg" alt="Kelana Chandra" class="w-full h-full object-cover object-center">
-                    </div>
-                    <span class="text-lg md:text-xl font-bold text-gray-800 truncate max-w-[150px] md:max-w-none">Kelana</span>
-                </a>
-
-                <!-- Desktop Navigation -->
-                <nav class="hidden md:flex items-center space-x-8">
-                    <a href="#hero" class="nav-link text-gray-700 hover:text-primary-600 font-medium">Home</a>
-                    <a href="#chat-assistant" class="nav-link text-gray-700 hover:text-primary-600 font-medium">Chat</a>
-                    <a href="#about" class="nav-link text-gray-700 hover:text-primary-600 font-medium">About</a>
-                    <a href="#experience" class="nav-link text-gray-700 hover:text-primary-600 font-medium">Experience</a>
-                    <a href="#skills" class="nav-link text-gray-700 hover:text-primary-600 font-medium">Skills</a>
-                    <a href="#portfolio" class="nav-link text-gray-700 hover:text-primary-600 font-medium">Projects</a>
-                    <a href="#contact" class="nav-link text-gray-700 hover:text-primary-600 font-medium">Contact</a>
-                </nav>
-
-                <!-- Mobile Menu Button -->
-                <button id="mobileMenuButton" class="md:hidden text-gray-700 focus:outline-none">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M4 6h16M4 12h16m-7 6h7"></path>
-                    </svg>
-                </button>
-            </div>
+    <div class="hero-body">
+      <div class="hero-copy">
+        <p class="kicker">Product Engineer — Indonesia</p>
+        <h1 class="display">
+          <span class="line"><span>Kelana</span></span>
+          <span class="line"><span>Chandra</span></span>
+          <span class="line"><span>Helyandika</span></span>
+        </h1>
+        <p class="hero-lede">I make backends cheaper, more observable, and documented. Go and Node in production; a thermal printer when the problem calls for one.</p>
+        <div class="hero-cta">
+          <a class="btn btn-solid" href="mailto:kelanachandra7@gmail.com">Email me</a>
+          <a class="btn btn-ghost" href="https://github.com/momokii">GitHub</a>
+          <a class="btn btn-ghost" href="https://drive.google.com/drive/folders/1uwR4Ksk2246u6aORfrnS_MziJ4gPIyRw?usp=sharing">CV (PDF)</a>
         </div>
+      </div>
 
-        <!-- Mobile Navigation -->
-        <div id="mobileMenu" class="md:hidden bg-white shadow-md hidden">
-            <div class="container mx-auto px-4 py-3 space-y-3">
-                <!-- Improved profile image and name display in mobile menu -->
-                <div class="flex items-center py-3 border-b border-gray-200 mb-2">
-                    <div class="w-12 h-12 rounded-full overflow-hidden mr-3 border-2 border-primary-500 flex-shrink-0">
-                        <img src="/web/public/images/ws.jpg" alt="Kelana Chandra" class="w-full h-full object-cover object-center">
-                    </div>
-                    <div class="flex-grow">
-                        <span class="text-base font-bold text-gray-800 block">Kelana</span>
-                        <span class="text-sm text-gray-600">Product Engineer</span>
-                    </div>
-                </div>
-                <a href="#hero" class="block py-2 text-gray-700 hover:text-primary-600 font-medium">Home</a>
-                <a href="#about" class="block py-2 text-gray-700 hover:text-primary-600 font-medium">About</a>
-                <a href="#experience" class="block py-2 text-gray-700 hover:text-primary-600 font-medium">Experience</a>
-                <a href="#skills" class="block py-2 text-gray-700 hover:text-primary-600 font-medium">Skills</a>
-                <a href="#projects" class="block py-2 text-gray-700 hover:text-primary-600 font-medium">Projects</a>
-                <a href="#chat-assistant" class="block py-2 text-gray-700 hover:text-primary-600 font-medium">Chat</a>
-                <a href="#contact" class="block py-2 text-gray-700 hover:text-primary-600 font-medium">Contact</a>
-            </div>
+      <aside class="diagram" aria-label="System map of selected projects">
+        <div class="diagram-head"><span>Fig. A — System map</span><span class="live">Live</span></div>
+        <svg class="schematic" viewBox="0 0 520 460" role="group" aria-label="System map connecting Kelana to seven projects: Higth, Zerodrop, Codecheck, Thermavibe, Grafana, Go CLI Notes and Go SSO">
+          <rect width="520" height="460" fill="url(#gridb)"/>
+
+          <a class="node" href="#work-higth" aria-label="Higth project">
+            <path class="wire" pathLength="1" d="M140 62 H162 V212 H180"/>
+            <rect x="22" y="40" width="118" height="44"/>
+            <text x="81" y="67" text-anchor="middle">HIGTH</text>
+          </a>
+          <a class="node" href="#work-zerodrop" aria-label="Zerodrop project">
+            <path class="wire" pathLength="1" d="M380 62 H358 V212 H340"/>
+            <rect x="380" y="40" width="118" height="44"/>
+            <text x="439" y="67" text-anchor="middle">ZERODROP</text>
+          </a>
+          <a class="node" href="#work-codecheck" aria-label="Codecheck project">
+            <path class="wire" pathLength="1" d="M402 198 H360 V228 H340"/>
+            <rect x="402" y="176" width="96" height="44"/>
+            <text x="450" y="203" text-anchor="middle">CODECHECK</text>
+          </a>
+          <a class="node" href="#work-thermavibe" aria-label="Thermavibe project">
+            <path class="wire" pathLength="1" d="M356 394 H318 V262"/>
+            <rect x="356" y="372" width="140" height="44"/>
+            <text x="426" y="399" text-anchor="middle">THERMAVIBE</text>
+          </a>
+          <a class="node" href="#work-grafana" aria-label="Grafana Monitor Setup project">
+            <path class="wire" pathLength="1" d="M260 398 V262"/>
+            <rect x="196" y="398" width="128" height="44"/>
+            <text x="260" y="425" text-anchor="middle">GRAFANA</text>
+          </a>
+          <a class="node" href="#work-cli-notes" aria-label="Go CLI Notes project">
+            <path class="wire" pathLength="1" d="M146 394 H204 V262"/>
+            <rect x="24" y="372" width="122" height="44"/>
+            <text x="85" y="399" text-anchor="middle">CLI NOTES</text>
+          </a>
+          <a class="node" href="#work-sso" aria-label="Go SSO project">
+            <path class="wire" pathLength="1" d="M118 198 H150 V228 H180"/>
+            <rect x="22" y="176" width="96" height="44"/>
+            <text x="70" y="203" text-anchor="middle">GO SSO</text>
+          </a>
+
+          <g class="center">
+            <rect x="180" y="198" width="160" height="64"/>
+            <text x="260" y="228" text-anchor="middle">Kelana</text>
+            <text class="sub" x="260" y="246" text-anchor="middle">PRODUCT ENGINEER</text>
+          </g>
+
+          <circle class="pulse" r="2.8" fill="#FF5B1E">
+            <animateMotion dur="5.4s" repeatCount="indefinite" path="M140 62 H162 V212 H180"/>
+          </circle>
+          <circle class="pulse" r="2.8" fill="#FF5B1E">
+            <animateMotion dur="6.6s" begin="1.6s" repeatCount="indefinite" path="M402 198 H360 V228 H340"/>
+          </circle>
+          <circle class="pulse" r="2.8" fill="#FF5B1E">
+            <animateMotion dur="5.9s" begin="2.8s" repeatCount="indefinite" path="M356 394 H318 V262"/>
+          </circle>
+        </svg>
+        <div class="diagram-foot"><span>Select a node to open the case</span><span>Rev {{.Revised}}</span></div>
+      </aside>
+    </div>
+  </div>
+
+  <div class="titleblock" role="group" aria-label="Document title block">
+    <div class="tb-cell">
+      <p class="tb-label">Document</p>
+      <p class="tb-value">Working portfolio, sheet 01</p>
+    </div>
+    <div class="tb-cell">
+      <p class="tb-label">Drawn by</p>
+      <p class="tb-value">Kelana Chandra Helyandika</p>
+    </div>
+    <div class="tb-cell">
+      <p class="tb-label">Discipline</p>
+      <p class="tb-value">Product engineer / Go, Node, DevSecOps</p>
+    </div>
+    <div class="tb-cell">
+      <p class="tb-label">Based in</p>
+      <p class="tb-value">Central Java, Indonesia (UTC+7)</p>
+    </div>
+    <div class="tb-cell">
+      <p class="tb-label">Now</p>
+      <p class="tb-value">Junior Product Engineer at Protergo<span class="now-track" id="now-track" hidden></span></p>
+    </div>
+    <div class="tb-cell">
+      <p class="tb-label">Rev</p>
+      <p class="tb-value">{{.Revised}}</p>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+<section class="sheet" id="assistant" aria-labelledby="assistant-title">
+  <div class="wrap">
+    <div class="sheet-head">
+      <h2 class="sheet-title" id="assistant-title">Ask my assistant</h2>
+      <p class="sheet-note">The featured feature: a chat assistant grounded in my knowledge base of experience, skills and projects.</p>
+    </div>
+    <div class="assistant-grid">
+      <div class="assistant-copy">
+        <p class="assistant-lead">Have a question? My AI assistant is here to help you learn more about me. Ask about my skills, experience, projects or background, in English or Bahasa Indonesia.</p>
+        <p class="assistant-sub">Answers stay inside the knowledge base of this site. Anything out of scope gets a polite refusal instead of a guess.</p>
+        <dl class="kb-list">
+          <div><dt>Knowledge base</dt><dd>Trained on my experience, skills and projects</dd></div>
+          <div><dt>Grounded answers</dt><dd>Answers stay inside that knowledge base</dd></div>
+          <div><dt>Conversation</dt><dd>Follow-up questions keep context</dd></div>
+        </dl>
+      </div>
+      <div class="ask-panel" id="assistant-panel">
+        <div class="ask-head">
+          <p class="ask-online"><span class="status-dot" aria-hidden="true"></span> Kelana AI, trained on my notes</p>
         </div>
-    </header>
-
-    <!-- Hero Section -->
-    <section id="hero" class="min-h-screen flex items-center pt-20 bg-gradient-to-br from-gray-50 to-gray-100">
-        <div class="container mx-auto px-4">
-            <div class="flex flex-col md:flex-row items-center">
-                <!-- Text Content -->
-                <div class="md:w-1/2 fadeIn" style="animation-delay: 0.3s;">
-                    <h3 class="text-xl md:text-2xl text-gray-600 mb-2 font-light">Hello, I'm</h3>
-                    <h1 class="text-4xl md:text-6xl font-bold mb-4 text-gradient">Kelana Chandra Helyandika</h1>
-                    <h2 class="text-2xl md:text-3xl text-gray-700 mb-6 flex items-center">
-                        I'm a <span id="typedText" class="ml-2 text-primary-600 font-medium"></span>
-                        <span class="typed-cursor"></span>
-                    </h2>
-                    <p class="text-gray-600 mb-8 leading-relaxed max-w-2xl text-justify">
-                        A dedicated Product Engineer specializing in scalable backend architecture and DevSecOps. Focused on building secure, cost-efficient APIs and automating complex workflows to bridge technical execution with core product goals.
-                    </p>
-                    <div class="flex flex-wrap gap-4">
-                        <a href="#about"
-                            class="px-8 py-3 bg-gradient text-white font-medium rounded-full shadow-lg hover:shadow-xl transition-all transform hover:-translate-y-1">
-                            Learn More
-                        </a>
-                        <a href="#contact"
-                            class="px-8 py-3 bg-white text-primary-600 font-medium rounded-full shadow-lg hover:shadow-xl transition-all border border-primary-600 transform hover:-translate-y-1">
-                            Contact Me
-                        </a>
-                    </div>
-                    <div class="mt-10">
-                        <div class="flex space-x-4">
-                            <a href="mailto:kelanachandra7@gmail.com" target="_blank"
-                                class="social-icon text-gray-600 hover:text-primary-600">
-                                <i class="fas fa-envelope text-xl"></i>
-                            </a>
-                            <a href="https://www.linkedin.com/in/kelanach/" target="_blank"
-                                class="social-icon text-gray-600 hover:text-primary-600">
-                                <i class="fab fa-linkedin-in text-xl"></i>
-                            </a>
-                            <a href="https://medium.com/@kelanach" target="_blank"
-                                class="social-icon text-gray-600 hover:text-primary-600">
-                                <i class="fab fa-medium-m text-xl"></i>
-                            </a>
-                            <a href="https://github.com/momokii" target="_blank"
-                                class="social-icon text-gray-600 hover:text-primary-600">
-                                <i class="fab fa-github text-xl"></i>
-                            </a>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Profile Image with Animation -->
-                <div class="md:w-1/2 mt-12 md:mt-0 flex justify-center fadeIn" style="animation-delay: 0.6s;">
-                    <div class="relative">
-                        <!-- Main Image with Shadow and Border -->
-                        <div
-                            class="w-64 h-64 md:w-80 md:h-80 rounded-full overflow-hidden border-4 border-white shadow-2xl z-10 relative">
-                            <img src="/web/public/images/ws.jpg" alt="Kelana Chandra" class="w-full h-full object-cover">
-                        </div>
-
-                        <!-- Decorative Elements -->
-                        <div class="absolute -top-6 -right-6 w-24 h-24 rounded-full bg-primary-100 z-0"></div>
-                        <div class="absolute -bottom-4 -left-4 w-32 h-32 rounded-full bg-gradient opacity-20 z-0"></div>
-
-                        <!-- Tech Icons Around Image -->
-                        <div
-                            class="absolute top-0 left-0 transform -translate-x-1/2 -translate-y-1/2 bg-white p-3 rounded-full shadow-lg">
-                            <i class="fab fa-node-js text-green-600 text-xl"></i>
-                        </div>
-                        <div
-                            class="absolute top-1/4 right-0 transform translate-x-1/2 bg-white p-3 rounded-full shadow-lg">
-                            <i class="fab fa-golang text-blue-500 text-xl"></i>
-                        </div>
-                        <div
-                            class="absolute bottom-0 left-1/4 transform -translate-y-1/2 bg-white p-3 rounded-full shadow-lg">
-                            <i class="fas fa-database text-yellow-600 text-xl"></i>
-                        </div>
-                        <div
-                            class="absolute bottom-1/4 right-0 transform translate-x-1/2 bg-white p-3 rounded-full shadow-lg">
-                            <i class="fab fa-docker text-blue-600 text-xl"></i>
-                        </div>
-                    </div>
-                </div>
-            </div>
+        <div class="chat-log" id="chat-log" role="log" aria-live="polite" aria-label="Chat with Kelana's assistant">
+          <div class="msg msg-assistant">
+            <p class="msg-role">Kelana AI</p>
+            <p class="msg-text">Hi there! I'm Kelana's virtual assistant. Ask me about his skills, experience, projects, or background.</p>
+          </div>
         </div>
-    </section>
-
-    <!-- Chat Assistant Section -->
-    <section id="chat-assistant" class="py-20 bg-white">
-        <div class="container mx-auto px-4">
-            <div class="text-center mb-12 fadeIn">
-                <h4 class="text-primary-600 font-medium mb-2">Let's Chat</h4>
-                <h2 class="text-3xl md:text-4xl font-bold mb-4">Have a Question? Chat With My AI Assistant</h2>
-                <p class="text-gray-600 max-w-xl mx-auto">
-                    Ask about my skills, experience, projects, or anything else you'd like to know.
-                    My AI assistant is here to help you learn more about me.
-                </p>
-            </div>
-
-            <div class="max-w-3xl mx-auto fadeIn" style="animation-delay: 0.3s;">
-                <!-- Chat UI -->
-                <div class="bg-white rounded-xl shadow-xl overflow-hidden border border-gray-100">
-                    <!-- Chat Header -->
-                    <div class="bg-gradient p-4 text-white flex items-center">
-                        <div class="bg-white bg-opacity-20 w-10 h-10 rounded-full flex items-center justify-center mr-3">
-                            <i class="fas fa-robot"></i>
-                        </div>
-                        <div>
-                            <h3 class="font-medium">Kelana's Assistant</h3>
-                            <p class="text-xs text-white text-opacity-80">Online and ready to help</p>
-                        </div>
-                    </div>
-
-                    <!-- Chat Messages -->
-                    <div id="chat-messages" class="p-4 h-80 overflow-y-auto">
-                        <!-- Welcome Message -->
-                        <div class="flex mb-4 message-appear">
-                            <div
-                                class="w-8 h-8 rounded-full bg-gradient flex items-center justify-center flex-shrink-0 mr-2">
-                                <i class="fas fa-robot text-white text-xs"></i>
-                            </div>
-                            <div class="assistant-message-bubble">
-                                <p class="mb-0">Hi there! I'm Kelana's virtual assistant. Feel free to ask me anything
-                                    about Kelana's skills, experience, projects, or background. How can I help you
-                                    today?</p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Chat Input -->
-                    <div class="p-4 border-t border-gray-100">
-                        <form id="chat-form" class="flex">
-                            <div class="chat-input-container flex-grow relative">
-                                <i class="fas fa-comment-alt chat-input-icon"></i>
-                                <input type="text" id="chat-input"
-                                    class="w-full py-3 px-10 pr-16 rounded-full border border-gray-200 focus:outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-200"
-                                    placeholder="Ask me anything about Kelana...">
-                            </div>
-                            <button type="submit" id="chat-submit-btn"
-                                class="ml-2 bg-gradient w-12 h-12 rounded-full flex items-center justify-center text-white shadow-lg hover:shadow-xl chat-button-pulse">
-                                <i class="fas fa-paper-plane"></i>
-                            </button>
-                        </form>
-
-                        <!-- Suggested Questions -->
-                        <div class="mt-3 flex flex-wrap gap-2">
-                            <button
-                                class="text-xs bg-gray-100 hover:bg-gray-200 text-gray-700 py-1 px-3 rounded-full transition-all">What
-                                are Kelana's skills?</button>
-                            <button
-                                class="text-xs bg-gray-100 hover:bg-gray-200 text-gray-700 py-1 px-3 rounded-full transition-all">Tell
-                                me about his experience</button>
-                            <button
-                                class="text-xs bg-gray-100 hover:bg-gray-200 text-gray-700 py-1 px-3 rounded-full transition-all">What
-                                projects has he worked on?</button>
-                            <button
-                                class="text-xs bg-gray-100 hover:bg-gray-200 text-gray-700 py-1 px-3 rounded-full transition-all">How
-                                can I contact him?</button>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Features Highlights -->
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-8">
-                    <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-100 flex items-start">
-                        <div
-                            class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center mr-3 flex-shrink-0">
-                            <i class="fas fa-brain text-blue-500"></i>
-                        </div>
-                        <div>
-                            <h4 class="font-medium text-gray-800">Knowledge Base</h4>
-                            <p class="text-sm text-gray-600">Trained on Kelana's experience, skills and projects</p>
-                        </div>
-                    </div>
-                    <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-100 flex items-start">
-                        <div
-                            class="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center mr-3 flex-shrink-0">
-                            <i class="fas fa-bolt text-green-500"></i>
-                        </div>
-                        <div>
-                            <h4 class="font-medium text-gray-800">Real-time Answers</h4>
-                            <p class="text-sm text-gray-600">Get immediate responses to your questions</p>
-                        </div>
-                    </div>
-                    <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-100 flex items-start">
-                        <div
-                            class="w-10 h-10 rounded-full bg-purple-100 flex items-center justify-center mr-3 flex-shrink-0">
-                            <i class="fas fa-comment-dots text-purple-500"></i>
-                        </div>
-                        <div>
-                            <h4 class="font-medium text-gray-800">Natural Conversation</h4>
-                            <p class="text-sm text-gray-600">Chat naturally as if talking to Kelana himself</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
+        <div class="chips suggestions" id="chat-suggestions" role="group" aria-label="Suggested questions">
+          <button class="chip chip-suggest" type="button" data-question="What are Kelana's skills?">What are Kelana's skills?</button>
+          <button class="chip chip-suggest" type="button" data-question="Tell me about his experience">Tell me about his experience</button>
+          <button class="chip chip-suggest" type="button" data-question="What projects has he worked on?">What projects has he worked on?</button>
+          <button class="chip chip-suggest" type="button" data-question="How can I contact him?">How can I contact him?</button>
         </div>
-    </section>
-
-    <!-- About Section -->
-    <section id="about" class="py-16 md:py-24 bg-white">
-        <div class="container mx-auto px-4">
-            <div class="mb-12 text-center">
-                <h2 class="text-3xl md:text-4xl font-bold mb-2">About Me</h2>
-                <div class="w-24 h-1 bg-gradient mx-auto"></div>
+        <form id="ask-form" class="ask-form">
+          <div class="field">
+            <label for="chat-input">Your question</label>
+            <div class="ask-row">
+              <input id="chat-input" name="question" type="text" maxlength="600" autocomplete="off" placeholder="Ask about skills, projects, or experience…" required>
+              <button class="btn btn-solid" type="submit">Send question</button>
             </div>
+          </div>
+        </form>
+        <noscript><p class="ask-noscript">The assistant needs JavaScript. Email <a href="mailto:kelanachandra7@gmail.com">kelanachandra7@gmail.com</a> instead.</p></noscript>
+      </div>
+    </div>
+  </div>
+</section>
 
-            <div class="flex flex-col md:flex-row items-center">
-                <!-- Profile Image: Improved sizing with constraints and elegant styling -->
-                <div class="md:w-1/3 mb-8 md:mb-0 md:pr-8">
-                    <div class="relative mx-auto max-w-xs">
-                        <!-- Main image with elegant styling -->
-                        <div class="rounded-lg overflow-hidden shadow-lg border-4 border-white">
-                            <div class="aspect-ratio-box" style="padding-bottom: 120%;">
-                                <img src="/web/public/images/gambar.jpg" alt="Profile Image"
-                                    class="absolute top-0 left-0 w-full h-full object-cover object-center">
-                            </div>
-                        </div>
-                        <!-- Decorative elements for elegance -->
-                        <div class="absolute -bottom-4 -right-4 w-24 h-24 bg-gradient rounded-full opacity-20 z-0">
-                        </div>
-                        <div class="absolute -top-4 -left-4 w-16 h-16 border-2 border-primary-600 rounded-full z-0">
-                        </div>
-                    </div>
-                </div>
+<section class="sheet" id="about" aria-labelledby="about-title">
+  <div class="wrap">
+    <div class="sheet-head">
+      <h2 class="sheet-title" id="about-title">About</h2>
+      <p class="sheet-note">Background, personal details and the stack I work with day to day.</p>
+    </div>
 
-                <!-- Bio Content -->
-                <div class="md:w-2/3">
-                    <h3 class="text-2xl font-bold mb-4">Hello, I'm Kelana</h3>
-                    <p class="text-gray-700 mb-6 leading-relaxed text-justify">
-                        I am a Product Engineer driven by the challenge of bridging scalable backend architecture with robust security practices. With a strong foundation in Go and Node.js, I specialize in building end-to-end solutions from engineering resilient APIs and managing containerized production environments using Docker, to integrating modern DevSecOps workflows.
-                        <br><br>
-                        Beyond daily application development, I am deeply passionate about infrastructure and continuous learning, frequently experimenting with homelab setups and automation systems. I strongly believe that code isn't complete until it's documented. Whether mapping out complex system architectures or formulating technical workarounds, I actively translate my learnings into comprehensive technical articles and documentation. My ultimate focus is on building efficient, secure, and maintainable software that directly aligns with product goals and delivers tangible business value.
-                    </p>
-
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
-                        <div class="flex items-center">
-                            <i class="fas fa-envelope text-primary-600 mr-3"></i>
-                            <span>kelanachandra7@gmail.com</span>
-                        </div>
-                        <div class="flex items-center">
-                            <i class="fas fa-graduation-cap text-primary-600 mr-3"></i>
-                            <span>Informatics, Jenderal Soedirman University</span>
-                        </div>
-                    </div>
-
-                    <div class="mt-6 flex flex-col md:flex-row space-y-4 md:space-y-0 md:space-x-4">
-                        <a href="https://drive.google.com/drive/folders/1uwR4Ksk2246u6aORfrnS_MziJ4gPIyRw?usp=sharing" class="inline-flex items-center justify-center px-6 py-3 bg-gradient text-white font-medium rounded-full shadow-lg hover:shadow-xl transition-all transform hover:-translate-y-1 download-button" target="_blank">
-                            <i class="fas fa-file-download mr-2"></i>
-                            <span>Download CV</span>
-                        </a>
-                        <a href="#contact" class="inline-flex items-center justify-center px-6 py-3 bg-white text-primary-600 font-medium rounded-full shadow-md hover:shadow-lg transition-all border border-primary-600 transform hover:-translate-y-1">
-                            <i class="fas fa-paper-plane mr-2"></i>
-                            <span>Contact Me</span>
-                        </a>
-                    </div>
-                </div>
-            </div>
+    <div class="about-grid">
+      <figure class="portrait">
+        <div class="portrait-frame">
+          <img src="/assets/images/me-portrait-white.webp" alt="Kelana Chandra Helyandika" width="640" height="800" loading="lazy" decoding="async">
         </div>
-    </section>
-
-    <!-- Experience Section -->
-    <section id="experience" class="py-16 md:py-24 bg-gray-50">
-        <div class="container mx-auto px-4">
-            <div class="mb-12 text-center">
-                <h2 class="text-3xl md:text-4xl font-bold mb-2">Experience & Achievements</h2>
-                <div class="w-24 h-1 bg-gradient mx-auto"></div>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 text-justify">
-                <!-- Professional Experience -->
-                <div class="bg-white rounded-lg shadow-md p-8">
-                    <h3 class="text-2xl font-semibold mb-6 flex items-center">
-                        <i class="fas fa-briefcase text-primary-600 mr-3"></i>
-                        Professional Experience
-                    </h3>
-
-                    <div class="space-y-10">
-
-                        <div class="timeline-item pb-6">
-                            <h4 class="text-xl font-semibold text-gray-800">Junior Product Engineer</h4>
-                            <p class="text-primary-600 font-medium">Protergo | Dec 2025 - Now </p>
-                            <p class="text-gray-500 italic mb-3"><b>Jakarta</b> - Contract</p>
-                            <ul class="space-y-2 text-gray-600">
-                                <li class="flex">
-                                    <i class="fas fa-check-circle text-primary-600 mt-1 mr-2"></i>
-                                    <span><b>Architecture Modernization & Single Source of Truth (SSOT):</b> Redesigned the SOAR automation architecture by repositioning the low-code platform purely as a workflow proxy. By shifting 100% of log visibility and Environment Variable (ENV) controls back to the main application, the team achieved a true SSOT. This architectural pivot reduced complex operational monitoring and cut error investigation times by 50%.</span>
-                                </li>
-                                <li class="flex">
-                                    <i class="fas fa-check-circle text-primary-600 mt-1 mr-2"></i>
-                                    <span><b>Infrastructure Efficiency & Migration:</b> Successfully migrated legacy automation tools (Shuffle) to a self-hosted n8n environment. Engineered a "one-click" setup script that seamlessly loads predefined workflows. This optimization reduced the recommended production infrastructure by 50% (scaling down from 4 vCPU/8GB to 2 vCPU/4GB) while maximizing open-source community tools to achieve zero licensing costs.</span>
-                                </li>
-                                <li class="flex">
-                                    <i class="fas fa-check-circle text-primary-600 mt-1 mr-2"></i>
-                                    <span><b>Centralized Security Data & 100% Dev Load Reduction:</b> Developed an "EDL Formatter" API designed for flexible SOAR processing. Instead of hardcoding bespoke integrations for each client's firewall ecosystem, this API serves as a unified IOC database. It provides flexible payloads (JSON/Text) backed by comprehensive documentation, effectively reducing per-client integration development by 100%.</span>
-                                </li>
-                                <li class="flex">
-                                    <i class="fas fa-check-circle text-primary-600 mt-1 mr-2"></i>
-                                    <span><b>Zero-Cost Operational Integrations:</b> Architected a centralized IP Reputation Database integrating APIVoid, VirusTotal, and AbuseIPDB. Additionally, deployed the open-source WAHA (WhatsApp API) for system alerts, completely eliminating legacy reliance on paid 3rd-party notification subscriptions and driving operational costs down to zero.</span>
-                                </li>
-                            </ul>
-                        </div>
-
-                        <div class="timeline-item pb-6">
-                            <h4 class="text-xl font-semibold text-gray-800">Technical Writer</h4>
-                            <p class="text-primary-600 font-medium">Protergo | Jan 2025 - Now </p>
-                            <p class="text-gray-500 italic mb-3"><b>Jakarta</b> - Internship</p>
-                            <ul class="space-y-2 text-gray-600">
-                                <li class="flex">
-                                    <i class="fas fa-check-circle text-primary-600 mt-1 mr-2"></i>
-                                    <span>Drove team alignment and knowledge management by documenting weekly meetings, creating bi-weekly summary decks, and maintaining up-to-date technical & user documentation for all software releases.</span>
-                                </li>
-                                <li class="flex">
-                                    <i class="fas fa-check-circle text-primary-600 mt-1 mr-2"></i>
-                                    <span>Spearheaded product and technology research initiatives, from mapping user flows for new AI features to conducting comparative analyses of security tools (e.g., Semgrep, Nuclei, Comparative result semgrep vs sonarqube), delivering clear briefs to guide cross-functional decisions.</span>
-                                </li>
-                                <li class="flex">
-                                    <i class="fas fa-check-circle text-primary-600 mt-1 mr-2"></i>
-                                    <span>Engineered custom Python tools to resolve critical operational challenges, including developing a threat-intelligence scanner with the VirusTotal API and a custom API proxy to fix a key SMTP connectivity issue.</span>
-                                </li>
-                            </ul>
-                        </div>
-
-                        <!-- Experience 1 -->
-                        <div class="timeline-item pb-6">
-                            <h4 class="text-xl font-semibold text-gray-800">Software Development Engineer in Test</h4>
-                            <p class="text-primary-600 font-medium">Moladin | Feb - May 2024</p>
-                            <p class="text-gray-500 italic mb-3"><b>Remote</b> - Internship</p>
-                            <ul class="space-y-2 text-gray-600">
-                                <li class="flex">
-                                    <i class="fas fa-check-circle text-primary-600 mt-1 mr-2"></i>
-                                    <span>Achieved 100% unit test coverage for multiple repository modules using Jest
-                                        and streamlined the migration process of Faker data testing generators to
-                                        improve efficiency.</span>
-                                </li>
-                                <li class="flex">
-                                    <i class="fas fa-check-circle text-primary-600 mt-1 mr-2"></i>
-                                    <span>Conducted performance testing on API endpoints using K6, analyzing results to
-                                        optimize service performance thresholds.</span>
-                                </li>
-                                <li class="flex">
-                                    <i class="fas fa-check-circle text-primary-600 mt-1 mr-2"></i>
-                                    <span>Collaborated with team members to develop data testing monitoring dashboards
-                                        on Grafana, enhancing test visibility.</span>
-                                </li>
-                            </ul>
-                        </div>
-
-                        <!-- Experience 2 -->
-                        <div class="timeline-item pb-6">
-                            <h4 class="text-xl font-semibold text-gray-800">API Engineer Quality Assurance Engineer</h4>
-                            <p class="text-primary-600 font-medium">PT Bank Rakyat Indonesia (Persero) Tbk | Aug - Dec
-                                2023</p>
-                            <p class="text-gray-500 italic mb-3"><b>Jakarta</b> - Internship</p>
-                            <ul class="space-y-2 text-gray-600">
-                                <li class="flex">
-                                    <i class="fas fa-check-circle text-primary-600 mt-1 mr-2"></i>
-                                    <span>Developed an internal website with PHP CodeIgniter 4 to design an efficient
-                                        and user-friendly internal website tailored to company needs to support CRM
-                                        digitalization, reducing manual tasks by 60% through automation and optimizing
-                                        tracking processes.</span>
-                                </li>
-                                <li class="flex">
-                                    <i class="fas fa-check-circle text-primary-600 mt-1 mr-2"></i>
-                                    <span>Created and maintained APIs with Golang (Gin), streamlining communication
-                                        among 200+ offices, and ensured seamless functionality through UAT
-                                        testing.</span>
-                                </li>
-                            </ul>
-                        </div>
-
-                        <!-- Experience 3 -->
-                        <div class="timeline-item">
-                            <h4 class="text-xl font-semibold text-gray-800">Cloud Computing Student</h4>
-                            <p class="text-primary-600 font-medium">Bangkit Academy led by Google, Tokopedia, Gojek, &
-                                Traveloka | Feb - Jul 2023</p>
-                            <p class="text-gray-500 italic mb-3"><b>Remote</b> - Student Track Programme</p>
-                            <ul class="space-y-2 text-gray-600">
-                                <li class="flex">
-                                    <i class="fas fa-check-circle text-primary-600 mt-1 mr-2"></i>
-                                    <span>Spearheaded the creation of "Fruitarians," a mobile marketplace integrating
-                                        machine learning for fruit freshness detection and deployed its API on Google
-                                        Cloud Platform using Node.js, Firebase, and Cloud Storage.</span>
-                                </li>
-                                <li class="flex">
-                                    <i class="fas fa-check-circle text-primary-600 mt-1 mr-2"></i>
-                                    <span>Played a key role in backend and API development, leveraging GCP's App Engine
-                                        for robust deployment.</span>
-                                </li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Achievements -->
-                <div class="bg-white rounded-lg shadow-md p-8">
-                    <h3 class="text-2xl font-semibold mb-6 flex items-center">
-                        <i class="fas fa-trophy text-accent-600 mr-3"></i>
-                        Achievements
-                    </h3>
-
-                    <div class="space-y-10">
-                        <!-- Achievement 1 -->
-                        <div class="timeline-item achievement-item pb-6">
-                            <h4 class="text-xl font-semibold text-gray-800">Program Kreativitas Mahasiswa - Artikel
-                                Ilmiah (PKM-AI)</h4>
-                            <p class="text-accent-600 font-medium">2024</p>
-                            <p class="text-gray-600 mt-2">
-                                Successfully secured funding for the research project titled "Pengaruh Adaptive dan
-                                Non-Adaptive Learning Rate pada Model MLP, 1D-CNN, dan Ensemble Method untuk Prediksi
-                                Harga Berlian" exploring the impacts of learning rate strategies on model accuracy and
-                                performance.
-                            </p>
-                        </div>
-
-                        <!-- Achievement 2 -->
-                        <div class="timeline-item achievement-item pb-6">
-                            <h4 class="text-xl font-semibold text-gray-800">Astranauts by AstraDigital</h4>
-                            <p class="text-accent-600 font-medium">Top 7 Finalist Business Challenge (AGAK LAEN Team) |
-                                2024</p>
-                            <ul class="space-y-2 text-gray-600 mt-2">
-                                <li class="flex">
-                                    <i class="fas fa-check-circle text-accent-600 mt-1 mr-2"></i>
-                                    <span>Designed a mobile app prototype to address the challenge provided by PT
-                                        Pamapersada Nusantara, focusing on real-time monitoring of coal shipments, stock
-                                        levels, and quality.</span>
-                                </li>
-                                <li class="flex">
-                                    <i class="fas fa-check-circle text-accent-600 mt-1 mr-2"></i>
-                                    <span>Contributed to designing system schema to solve another issue related to
-                                        real-time coal quality calculation, utilizing cloud services for scalable
-                                        solutions, RESTful APIs and Apache Kafka for data communication, and PostgreSQL
-                                        for database management.</span>
-                                </li>
-                            </ul>
-                        </div>
-
-                        <!-- Achievement 3 -->
-                        <div class="timeline-item achievement-item">
-                            <h4 class="text-xl font-semibold text-gray-800">Indonesia International Applied Science
-                                Project Olympiad (I2ASPO)</h4>
-                            <p class="text-accent-600 font-medium">Gold Medal for Research on Children with Special
-                                Needs Category | 2023</p>
-                            <ul class="space-y-2 text-gray-600 mt-2">
-                                <li class="flex">
-                                    <i class="fas fa-check-circle text-accent-600 mt-1 mr-2"></i>
-                                    <span>Create Mobile App project named Equisafe: Innovation in Natural Disaster
-                                        Literacy for Children with Disabilities through Video Animation and Games with
-                                        Sign Language Translation Features</span>
-                                </li>
-                                <li class="flex">
-                                    <i class="fas fa-check-circle text-accent-600 mt-1 mr-2"></i>
-                                    <span>Contributed to designing, developing, and documenting APIs for the Equisafe
-                                        mobile app project using Node.js (Express) and MongoDB for the database.
-                                        Utilized Google Cloud Platform for object storage using cloud storage and
-                                        responsible for API deployment using App Engine. <a
-                                            href="https://github.com/momokii/iaspo-equisafe-api" target="_blank"
-                                            class="text-primary-600 hover:underline">(API Repository)</a></span>
-                                </li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-            </div>
+        <figcaption>Fig. 00 — Kelana Chandra Helyandika</figcaption>
+      </figure>
+      <div class="about-copy">
+        <p class="about-lead">I am a Product Engineer driven by the challenge of bridging scalable backend architecture with robust security practices. With a strong foundation in Go and Node.js, I specialize in building end-to-end solutions: engineering resilient APIs, managing containerized production environments with Docker, and integrating modern DevSecOps workflows.</p>
+        <p>Beyond daily application development, I am deeply passionate about infrastructure and continuous learning, frequently experimenting with homelab setups and automation systems. I strongly believe that code isn't complete until it's documented. Whether mapping out complex system architectures or formulating technical workarounds, I actively translate my learnings into technical articles and documentation. My focus is on building efficient, secure and maintainable software that aligns with product goals and delivers tangible business value.</p>
+        <div class="chips about-links">
+          <a class="chip" href="mailto:kelanachandra7@gmail.com">Email</a>
+          <a class="chip" href="https://github.com/momokii">GitHub</a>
+          <a class="chip" href="https://www.linkedin.com/in/kelanach">LinkedIn</a>
+          <a class="chip" href="https://medium.com/@kelanach">Medium</a>
+          <a class="chip" href="https://www.instagram.com/kelanach/">Instagram</a>
+          <a class="chip" href="https://drive.google.com/drive/folders/1uwR4Ksk2246u6aORfrnS_MziJ4gPIyRw?usp=sharing">CV (PDF)</a>
         </div>
-    </section>
+      </div>
 
-    <!-- Skills Section -->
-    <section id="skills" class="py-16 md:py-24 bg-white">
-        <div class="container mx-auto px-4">
-            <div class="mb-12 text-center">
-                <h2 class="text-3xl md:text-4xl font-bold mb-2">Skills & Technologies</h2>
-                <div class="w-24 h-1 bg-gradient mx-auto"></div>
-            </div>
+      <aside class="facts" aria-label="Personal details">
+        <dl class="fact-list">
+          <div><dt>Location</dt><dd>Gemuruh, Banjarnegara, Central Java, Indonesia (UTC+7)</dd></div>
+          <div><dt>Age</dt><dd>24</dd></div>
+          <div><dt>Languages</dt><dd>Indonesian (professional working), English</dd></div>
+          <div><dt>Education</dt><dd>B.Sc. Information Technology, Jenderal Soedirman University (2020–2025), GPA 3.81</dd></div>
+          <div><dt>School</dt><dd>SMA Negeri 1 Banjarnegara (2017–2020)</dd></div>
+          <div><dt>Email</dt><dd><a href="mailto:kelanachandra7@gmail.com">kelanachandra7@gmail.com</a></dd></div>
+        </dl>
+      </aside>
+    </div>
 
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                <!-- Backend Development Skills - Improved responsiveness -->
-                <div class="bg-gray-50 rounded-lg p-6 md:p-8">
-                    <h3 class="text-xl font-semibold mb-6 flex items-center">
-                        <i class="fas fa-server text-primary-600 mr-3"></i>
-                        Backend Development
-                    </h3>
+    <div class="skills-block">
+      <h3 class="sub-title">Skills &amp; technologies</h3>
+      <dl class="skill-rows">
+        <div><dt>Languages &amp; frameworks</dt><dd>Node.js (Express), Go (Gin, Fiber), PHP (CodeIgniter 4), Python</dd></div>
+        <div><dt>Databases</dt><dd>PostgreSQL, MySQL, MongoDB, Firebase / Firestore</dd></div>
+        <div><dt>API &amp; testing</dt><dd>RESTful APIs, Postman, Jest, Playwright, K6</dd></div>
+        <div><dt>DevOps &amp; cloud</dt><dd>Google Cloud Platform, Docker, CI/CD, Grafana, n8n</dd></div>
+        <div><dt>Practice</dt><dd>Technical writing, documentation-first, project management, team collaboration</dd></div>
+        <div><dt>Design tools</dt><dd>Adobe Photoshop, Illustrator, InDesign</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 md:gap-6">
-                        <!-- Skill Card 1 -->
-                        <div class="bg-white rounded-lg p-4 shadow-sm hover:shadow-md transition-all">
-                            <div class="flex items-center mb-3">
-                                <div
-                                    class="min-w-10 w-10 h-10 sm:w-12 sm:h-12 bg-blue-100 rounded-full flex items-center justify-center mr-3">
-                                    <i class="fab fa-node-js text-primary-600 text-lg sm:text-xl"></i>
-                                </div>
-                                <div class="flex-1">
-                                    <h4 class="font-semibold text-sm sm:text-base">Node.js</h4>
-                                    <p class="text-xs sm:text-sm text-gray-500">Express Framework</p>
-                                </div>
-                            </div>
-                            <div class="flex gap-1 mt-2">
-                                <span class="inline-block w-full h-1.5 bg-primary-600 rounded-full"></span>
-                                <span class="inline-block w-full h-1.5 bg-primary-600 rounded-full"></span>
-                                <span class="inline-block w-full h-1.5 bg-primary-600 rounded-full"></span>
-                                <span class="inline-block w-full h-1.5 bg-primary-600 rounded-full"></span>
-                                <span class="inline-block w-full h-1.5 bg-primary-600/30 rounded-full"></span>
-                            </div>
-                        </div>
-
-                        <!-- Skill Card 2 -->
-                        <div class="bg-white rounded-lg p-4 shadow-sm hover:shadow-md transition-all">
-                            <div class="flex items-center mb-3">
-                                <div
-                                    class="min-w-10 w-10 h-10 sm:w-12 sm:h-12 bg-blue-100 rounded-full flex items-center justify-center mr-3">
-                                    <i class="fas fa-code text-primary-600 text-lg sm:text-xl"></i>
-                                </div>
-                                <div class="flex-1">
-                                    <h4 class="font-semibold text-sm sm:text-base">Golang</h4>
-                                    <p class="text-xs sm:text-sm text-gray-500">Gin/Fiber Frameworks</p>
-                                </div>
-                            </div>
-                            <div class="flex gap-1 mt-2">
-                                <span class="inline-block w-full h-1.5 bg-primary-600 rounded-full"></span>
-                                <span class="inline-block w-full h-1.5 bg-primary-600 rounded-full"></span>
-                                <span class="inline-block w-full h-1.5 bg-primary-600 rounded-full"></span>
-                                <span class="inline-block w-full h-1.5 bg-primary-600 rounded-full"></span>
-                                <span class="inline-block w-full h-1.5 bg-primary-600/30 rounded-full"></span>
-                            </div>
-                        </div>
-
-                        <!-- Skill Card 3 -->
-                        <div class="bg-white rounded-lg p-4 shadow-sm hover:shadow-md transition-all">
-                            <div class="flex items-center mb-3">
-                                <div
-                                    class="min-w-10 w-10 h-10 sm:w-12 sm:h-12 bg-blue-100 rounded-full flex items-center justify-center mr-3">
-                                    <i class="fas fa-network-wired text-primary-600 text-lg sm:text-xl"></i>
-                                </div>
-                                <div class="flex-1">
-                                    <h4 class="font-semibold text-sm sm:text-base">RESTful APIs</h4>
-                                    <p class="text-xs sm:text-sm text-gray-500">Design & Development</p>
-                                </div>
-                            </div>
-                            <div class="flex gap-1 mt-2">
-                                <span class="inline-block w-full h-1.5 bg-primary-600 rounded-full"></span>
-                                <span class="inline-block w-full h-1.5 bg-primary-600 rounded-full"></span>
-                                <span class="inline-block w-full h-1.5 bg-primary-600 rounded-full"></span>
-                                <span class="inline-block w-full h-1.5 bg-primary-600 rounded-full"></span>
-                                <span class="inline-block w-full h-1.5 bg-primary-600 rounded-full"></span>
-                            </div>
-                        </div>
-
-                        <!-- Skill Card 4 -->
-                        <div class="bg-white rounded-lg p-4 shadow-sm hover:shadow-md transition-all">
-                            <div class="flex items-center mb-3">
-                                <div
-                                    class="min-w-10 w-10 h-10 sm:w-12 sm:h-12 bg-blue-100 rounded-full flex items-center justify-center mr-3">
-                                    <i class="fab fa-php text-primary-600 text-lg sm:text-xl"></i>
-                                </div>
-                                <div class="flex-1">
-                                    <h4 class="font-semibold text-sm sm:text-base">PHP</h4>
-                                    <p class="text-xs sm:text-sm text-gray-500">CodeIgniter Framework</p>
-                                </div>
-                            </div>
-                            <div class="flex gap-1 mt-2">
-                                <span class="inline-block w-full h-1.5 bg-primary-600 rounded-full"></span>
-                                <span class="inline-block w-full h-1.5 bg-primary-600 rounded-full"></span>
-                                <span class="inline-block w-full h-1.5 bg-primary-600 rounded-full"></span>
-                                <span class="inline-block w-full h-1.5 bg-primary-600/30 rounded-full"></span>
-                                <span class="inline-block w-full h-1.5 bg-primary-600/30 rounded-full"></span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Databases Skills - Improved grid for better mobile layout -->
-                    <h3 class="text-xl font-semibold my-6 flex items-center">
-                        <i class="fas fa-database text-primary-600 mr-3"></i>
-                        Databases
-                    </h3>
-
-                    <div class="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
-                        <!-- Database Skill 1 -->
-                        <div
-                            class="text-center bg-white p-3 sm:p-4 rounded-lg shadow-sm hover:shadow-md transition-all">
-                            <div
-                                class="w-10 h-10 sm:w-14 sm:h-14 mx-auto bg-blue-100 rounded-full flex items-center justify-center mb-2 sm:mb-3">
-                                <i class="fas fa-database text-primary-600 text-base sm:text-xl"></i>
-                            </div>
-                            <h4 class="font-medium text-xs sm:text-sm">MySQL</h4>
-                            <div class="flex justify-center mt-1 sm:mt-2">
-                                <div class="flex space-x-1">
-                                    <div class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-primary-600"></div>
-                                    <div class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-primary-600"></div>
-                                    <div class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-primary-600"></div>
-                                    <div class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-primary-600"></div>
-                                    <div class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-primary-600/30"></div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Database Skill 2 -->
-                        <div
-                            class="text-center bg-white p-3 sm:p-4 rounded-lg shadow-sm hover:shadow-md transition-all">
-                            <div
-                                class="w-10 h-10 sm:w-14 sm:h-14 mx-auto bg-blue-100 rounded-full flex items-center justify-center mb-2 sm:mb-3">
-                                <i class="fas fa-database text-primary-600 text-base sm:text-xl"></i>
-                            </div>
-                            <h4 class="font-medium text-xs sm:text-sm">PostgreSQL</h4>
-                            <div class="flex justify-center mt-1 sm:mt-2">
-                                <div class="flex space-x-1">
-                                    <div class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-primary-600"></div>
-                                    <div class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-primary-600"></div>
-                                    <div class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-primary-600"></div>
-                                    <div class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-primary-600"></div>
-                                    <div class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-primary-600/30"></div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Database Skill 3 -->
-                        <div
-                            class="text-center bg-white p-3 sm:p-4 rounded-lg shadow-sm hover:shadow-md transition-all">
-                            <div
-                                class="w-10 h-10 sm:w-14 sm:h-14 mx-auto bg-blue-100 rounded-full flex items-center justify-center mb-2 sm:mb-3">
-                                <i class="fas fa-leaf text-primary-600 text-base sm:text-xl"></i>
-                            </div>
-                            <h4 class="font-medium text-xs sm:text-sm">MongoDB</h4>
-                            <div class="flex justify-center mt-1 sm:mt-2">
-                                <div class="flex space-x-1">
-                                    <div class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-primary-600"></div>
-                                    <div class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-primary-600"></div>
-                                    <div class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-primary-600"></div>
-                                    <div class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-primary-600/30"></div>
-                                    <div class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-primary-600/30"></div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Database Skill 4 -->
-                        <div
-                            class="text-center bg-white p-3 sm:p-4 rounded-lg shadow-sm hover:shadow-md transition-all">
-                            <div
-                                class="w-10 h-10 sm:w-14 sm:h-14 mx-auto bg-blue-100 rounded-full flex items-center justify-center mb-2 sm:mb-3">
-                                <i class="fas fa-fire text-primary-600 text-base sm:text-xl"></i>
-                            </div>
-                            <h4 class="font-medium text-xs sm:text-sm">Firebase</h4>
-                            <div class="flex justify-center mt-1 sm:mt-2">
-                                <div class="flex space-x-1">
-                                    <div class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-primary-600"></div>
-                                    <div class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-primary-600"></div>
-                                    <div class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-primary-600"></div>
-                                    <div class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-primary-600/30"></div>
-                                    <div class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-primary-600/30"></div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Testing & DevOps Skills - Improved responsiveness -->
-                <div class="bg-gray-50 rounded-lg p-6 md:p-8">
-                    <h3 class="text-xl font-semibold mb-6 flex items-center">
-                        <i class="fas fa-vial text-primary-600 mr-3"></i>
-                        Testing & QA
-                    </h3>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 md:gap-6">
-                        <!-- Testing Skill 1 -->
-                        <div class="bg-white rounded-lg p-4 shadow-sm hover:shadow-md transition-all">
-                            <div class="flex items-center mb-3">
-                                <div
-                                    class="min-w-10 w-10 h-10 sm:w-12 sm:h-12 bg-blue-100 rounded-full flex items-center justify-center mr-3">
-                                    <i class="fas fa-check-double text-primary-600 text-lg sm:text-xl"></i>
-                                </div>
-                                <div class="flex-1">
-                                    <h4 class="font-semibold text-sm sm:text-base">Jest</h4>
-                                    <p class="text-xs sm:text-sm text-gray-500">Unit Testing</p>
-                                </div>
-                            </div>
-                            <div class="flex gap-1 mt-2">
-                                <span class="inline-block w-full h-1.5 bg-primary-600 rounded-full"></span>
-                                <span class="inline-block w-full h-1.5 bg-primary-600 rounded-full"></span>
-                                <span class="inline-block w-full h-1.5 bg-primary-600 rounded-full"></span>
-                                <span class="inline-block w-full h-1.5 bg-primary-600 rounded-full"></span>
-                                <span class="inline-block w-full h-1.5 bg-primary-600 rounded-full"></span>
-                            </div>
-                        </div>
-
-                        <!-- Testing Skill 2 -->
-                        <div class="bg-white rounded-lg p-4 shadow-sm hover:shadow-md transition-all">
-                            <div class="flex items-center mb-3">
-                                <div
-                                    class="min-w-10 w-10 h-10 sm:w-12 sm:h-12 bg-blue-100 rounded-full flex items-center justify-center mr-3">
-                                    <i class="fas fa-tachometer-alt text-primary-600 text-lg sm:text-xl"></i>
-                                </div>
-                                <div class="flex-1">
-                                    <h4 class="font-semibold text-sm sm:text-base">K6</h4>
-                                    <p class="text-xs sm:text-sm text-gray-500">Performance Testing</p>
-                                </div>
-                            </div>
-                            <div class="flex gap-1 mt-2">
-                                <span class="inline-block w-full h-1.5 bg-primary-600 rounded-full"></span>
-                                <span class="inline-block w-full h-1.5 bg-primary-600 rounded-full"></span>
-                                <span class="inline-block w-full h-1.5 bg-primary-600 rounded-full"></span>
-                                <span class="inline-block w-full h-1.5 bg-primary-600 rounded-full"></span>
-                                <span class="inline-block w-full h-1.5 bg-primary-600/30 rounded-full"></span>
-                            </div>
-                        </div>
-
-                        <!-- Testing Skill 3 -->
-                        <div class="bg-white rounded-lg p-4 shadow-sm hover:shadow-md transition-all">
-                            <div class="flex items-center mb-3">
-                                <div
-                                    class="min-w-10 w-10 h-10 sm:w-12 sm:h-12 bg-blue-100 rounded-full flex items-center justify-center mr-3">
-                                    <i class="fas fa-robot text-primary-600 text-lg sm:text-xl"></i>
-                                </div>
-                                <div class="flex-1">
-                                    <h4 class="font-semibold text-sm sm:text-base">Playwright</h4>
-                                    <p class="text-xs sm:text-sm text-gray-500">API Testing</p>
-                                </div>
-                            </div>
-                            <div class="flex gap-1 mt-2">
-                                <span class="inline-block w-full h-1.5 bg-primary-600 rounded-full"></span>
-                                <span class="inline-block w-full h-1.5 bg-primary-600 rounded-full"></span>
-                                <span class="inline-block w-full h-1.5 bg-primary-600 rounded-full"></span>
-                                <span class="inline-block w-full h-1.5 bg-primary-600 rounded-full"></span>
-                                <span class="inline-block w-full h-1.5 bg-primary-600/30 rounded-full"></span>
-                            </div>
-                        </div>
-
-                        <!-- Testing Skill 4 -->
-                        <div class="bg-white rounded-lg p-4 shadow-sm hover:shadow-md transition-all">
-                            <div class="flex items-center mb-3">
-                                <div
-                                    class="min-w-10 w-10 h-10 sm:w-12 sm:h-12 bg-blue-100 rounded-full flex items-center justify-center mr-3">
-                                    <i class="fas fa-paper-plane text-primary-600 text-lg sm:text-xl"></i>
-                                </div>
-                                <div class="flex-1">
-                                    <h4 class="font-semibold text-sm sm:text-base">Postman</h4>
-                                    <p class="text-xs sm:text-sm text-gray-500">API Client & Testing</p>
-                                </div>
-                            </div>
-                            <div class="flex gap-1 mt-2">
-                                <span class="inline-block w-full h-1.5 bg-primary-600 rounded-full"></span>
-                                <span class="inline-block w-full h-1.5 bg-primary-600 rounded-full"></span>
-                                <span class="inline-block w-full h-1.5 bg-primary-600 rounded-full"></span>
-                                <span class="inline-block w-full h-1.5 bg-primary-600 rounded-full"></span>
-                                <span class="inline-block w-full h-1.5 bg-primary-600 rounded-full"></span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- DevOps & Cloud Skills - Improved mobile layout -->
-                    <h3 class="text-xl font-semibold my-6 flex items-center">
-                        <i class="fas fa-cloud text-primary-600 mr-3"></i>
-                        DevOps & Cloud
-                    </h3>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <!-- DevOps Skill Card 1 -->
-                        <div class="bg-white rounded-lg p-4 shadow-sm hover:shadow-md transition-all">
-                            <div class="flex items-center">
-                                <div
-                                    class="min-w-10 w-10 h-10 sm:w-12 sm:h-12 bg-blue-100 rounded-full flex items-center justify-center mr-3">
-                                    <i class="fab fa-google text-primary-600 text-lg sm:text-xl"></i>
-                                </div>
-                                <div class="flex-1">
-                                    <h4 class="font-semibold text-sm sm:text-base">Google Cloud Platform</h4>
-                                    <div class="flex gap-0.5 mt-2">
-                                        <div class="w-full h-1.5 bg-primary-600 rounded-full"></div>
-                                        <div class="w-full h-1.5 bg-primary-600 rounded-full"></div>
-                                        <div class="w-full h-1.5 bg-primary-600 rounded-full"></div>
-                                        <div class="w-full h-1.5 bg-primary-600/30 rounded-full"></div>
-                                        <div class="w-full h-1.5 bg-primary-600/30 rounded-full"></div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- DevOps Skill Card 2 -->
-                        <div class="bg-white rounded-lg p-4 shadow-sm hover:shadow-md transition-all">
-                            <div class="flex items-center">
-                                <div
-                                    class="min-w-10 w-10 h-10 sm:w-12 sm:h-12 bg-blue-100 rounded-full flex items-center justify-center mr-3">
-                                    <i class="fab fa-docker text-primary-600 text-lg sm:text-xl"></i>
-                                </div>
-                                <div class="flex-1">
-                                    <h4 class="font-semibold text-sm sm:text-base">Docker</h4>
-                                    <div class="flex gap-0.5 mt-2">
-                                        <div class="w-full h-1.5 bg-primary-600 rounded-full"></div>
-                                        <div class="w-full h-1.5 bg-primary-600 rounded-full"></div>
-                                        <div class="w-full h-1.5 bg-primary-600 rounded-full"></div>
-                                        <div class="w-full h-1.5 bg-primary-600/30 rounded-full"></div>
-                                        <div class="w-full h-1.5 bg-primary-600/30 rounded-full"></div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- DevOps Skill Card 3 -->
-                        <div class="bg-white rounded-lg p-4 shadow-sm hover:shadow-md transition-all">
-                            <div class="flex items-center">
-                                <div
-                                    class="min-w-10 w-10 h-10 sm:w-12 sm:h-12 bg-blue-100 rounded-full flex items-center justify-center mr-3">
-                                    <i class="fas fa-infinity text-primary-600 text-lg sm:text-xl"></i>
-                                </div>
-                                <div class="flex-1">
-                                    <h4 class="font-semibold text-sm sm:text-base">CI/CD</h4>
-                                    <div class="flex gap-0.5 mt-2">
-                                        <div class="w-full h-1.5 bg-primary-600 rounded-full"></div>
-                                        <div class="w-full h-1.5 bg-primary-600 rounded-full"></div>
-                                        <div class="w-full h-1.5 bg-primary-600 rounded-full"></div>
-                                        <div class="w-full h-1.5 bg-primary-600/30 rounded-full"></div>
-                                        <div class="w-full h-1.5 bg-primary-600/30 rounded-full"></div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- DevOps Skill Card 4 -->
-                        <div class="bg-white rounded-lg p-4 shadow-sm hover:shadow-md transition-all">
-                            <div class="flex items-center">
-                                <div
-                                    class="min-w-10 w-10 h-10 sm:w-12 sm:h-12 bg-blue-100 rounded-full flex items-center justify-center mr-3">
-                                    <i class="fas fa-chart-line text-primary-600 text-lg sm:text-xl"></i>
-                                </div>
-                                <div class="flex-1">
-                                    <h4 class="font-semibold text-sm sm:text-base">Grafana</h4>
-                                    <div class="flex gap-0.5 mt-2">
-                                        <div class="w-full h-1.5 bg-primary-600 rounded-full"></div>
-                                        <div class="w-full h-1.5 bg-primary-600 rounded-full"></div>
-                                        <div class="w-full h-1.5 bg-primary-600 rounded-full"></div>
-                                        <div class="w-full h-1.5 bg-primary-600/30 rounded-full"></div>
-                                        <div class="w-full h-1.5 bg-primary-600/30 rounded-full"></div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- DevOps Skill Card 5 - n8n -->
-                        <div class="bg-white rounded-lg p-4 shadow-sm hover:shadow-md transition-all">
-                            <div class="flex items-center">
-                                <div
-                                    class="min-w-10 w-10 h-10 sm:w-12 sm:h-12 bg-blue-100 rounded-full flex items-center justify-center mr-3">
-                                    <svg viewBox="0 0 100 100" class="w-5 h-5 sm:w-6 sm:h-6 text-primary-600"
-                                        fill="currentColor" aria-hidden="true" role="img">
-                                        <path d="M88 41.5c-3.4-2-7.4-2-10.7-.4l-13 6.5-11-18c-1.5-2.5-4.1-4-6.9-4s-5.4 1.5-6.9 4l-11 18-13-6.5c-3.4-1.6-7.4-1.6-10.7.4-3.4 2-5.4 5.6-5.4 9.5s2 7.5 5.4 9.5c3.4 2 7.4 2 10.7.4l13-6.5 11 18c1.5 2.5 4.1 4 6.9 4s5.4-1.5 6.9-4l11-18 13 6.5c3.4 1.6 7.4 1.6 10.7-.4 3.4-2 5.4-5.6 5.4-9.5s-2-7.5-5.4-9.5z" />
-                                    </svg>
-                                </div>
-                                <div class="flex-1">
-                                    <h4 class="font-semibold text-sm sm:text-base">n8n</h4>
-                                    <div class="flex gap-0.5 mt-2">
-                                        <div class="w-full h-1.5 bg-primary-600 rounded-full"></div>
-                                        <div class="w-full h-1.5 bg-primary-600 rounded-full"></div>
-                                        <div class="w-full h-1.5 bg-primary-600 rounded-full"></div>
-                                        <div class="w-full h-1.5 bg-primary-600 rounded-full"></div>
-                                        <div class="w-full h-1.5 bg-primary-600/30 rounded-full"></div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Soft Skills - Kept as is as they are already responsive -->
-            <div class="mt-12">
-                <h3 class="text-xl font-semibold mb-8 text-center flex items-center justify-center">
-                    <i class="fas fa-users text-primary-600 mr-3"></i>
-                    Soft Skills & Project Management
-                </h3>
-
-                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
-                    <!-- Soft Skill 1 -->
-                    <div class="bg-white shadow-md rounded-lg p-4 md:p-6 text-center hover:shadow-lg transition-all">
-                        <div
-                            class="w-12 h-12 md:w-16 md:h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-3 md:mb-4">
-                            <i class="fas fa-tasks text-primary-600 text-lg md:text-xl"></i>
-                        </div>
-                        <h4 class="font-semibold text-sm md:text-base text-gray-800">Project Management</h4>
-                    </div>
-
-                    <!-- Soft Skill 2 -->
-                    <div class="bg-white shadow-md rounded-lg p-4 md:p-6 text-center hover:shadow-lg transition-all">
-                        <div
-                            class="w-12 h-12 md:w-16 md:h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-3 md:mb-4">
-                            <i class="fas fa-comments text-primary-600 text-lg md:text-xl"></i>
-                        </div>
-                        <h4 class="font-semibold text-sm md:text-base text-gray-800">Communication</h4>
-                    </div>
-
-                    <!-- Soft Skill 3 -->
-                    <div class="bg-white shadow-md rounded-lg p-4 md:p-6 text-center hover:shadow-lg transition-all">
-                        <div
-                            class="w-12 h-12 md:w-16 md:h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-3 md:mb-4">
-                            <i class="fas fa-users-cog text-primary-600 text-lg md:text-xl"></i>
-                        </div>
-                        <h4 class="font-semibold text-sm md:text-base text-gray-800">Team Collaboration</h4>
-                    </div>
-
-                    <!-- Soft Skill 4 -->
-                    <div class="bg-white shadow-md rounded-lg p-4 md:p-6 text-center hover:shadow-lg transition-all">
-                        <div
-                            class="w-12 h-12 md:w-16 md:h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-3 md:mb-4">
-                            <i class="fas fa-pen-fancy text-primary-600 text-lg md:text-xl"></i>
-                        </div>
-                        <h4 class="font-semibold text-sm md:text-base text-gray-800">Content & Technical Writing</h4>
-                    </div>
-                </div>
-            </div>
+<section class="sheet" id="work" aria-labelledby="work-title">
+  <div class="wrap">
+    <div class="sheet-head">
+      <h2 class="sheet-title" id="work-title">Selected work</h2>
+      <p class="sheet-note">Seven projects with the number that mattered. Each card links to the source or the live site.</p>
+    </div>
+    <ol class="project-grid">
+      <li class="project" id="work-higth">
+        <figure class="fig fig-card">
+          <div class="fig-frame"><svg viewBox="0 0 480 300" role="img" aria-label="Latency curve falling from 200 ms to 5 ms beside BRIN index blocks and a Redis cache-aside label">
+            <rect width="480" height="300" fill="url(#gridp)"/>
+            <path class="ln-thin" d="M54 34 V228 H446"/>
+            <text class="t-label" x="64" y="30">QUERY LATENCY / P95</text>
+            <circle cx="78" cy="66" r="4.5" class="fill-blue"/>
+            <path class="ln-dash" d="M78 66 H446"/>
+            <text x="88" y="58">200 ms</text>
+            <path class="ln-accent" d="M78 66 C 150 78, 210 120, 268 168 S 388 212, 416 218"/>
+            <circle cx="178" cy="100" r="3.5" class="fill-blue"/>
+            <circle cx="282" cy="182" r="3.5" class="fill-blue"/>
+            <circle cx="416" cy="218" r="5.5" class="fill-accent"/>
+            <text class="t-big" x="330" y="184">5 ms</text>
+            <text class="t-label" x="332" y="200">AFTER</text>
+            <rect x="60" y="246" width="11" height="11" class="fill-blue"/>
+            <text class="t-label" x="78" y="255">BRIN INDEX</text>
+            <rect x="168" y="246" width="15" height="11" class="ln-dash"/>
+            <text class="t-label" x="190" y="255">REDIS CACHE-ASIDE</text>
+          </svg></div>
+        </figure>
+        <div class="project-body">
+          <h3>Higth</h3>
+          <p class="project-desc">Time-series store for 50 million IoT rows, queried in under 5 ms.</p>
+          <div class="metric">
+            <span class="metric-before">200 ms</span>
+            <svg class="metric-arrow" viewBox="0 0 28 12" fill="none" aria-hidden="true"><path d="M1 6h24M19 1l6 5-6 5" stroke="currentColor" stroke-width="1.6"/></svg>
+            <span class="sr">changed to</span>
+            <span class="metric-after">5 ms</span>
+            <span class="metric-note">p95 query</span>
+          </div>
+          <div class="project-foot">
+            <span class="stack">Go, PostgreSQL BRIN, Redis</span>
+            <span class="proj-links"><a class="chip chip-sm" href="https://github.com/momokii/highth">Source</a></span>
+          </div>
         </div>
-    </section>
-
-    <!-- Portfolio Section -->
-    <section id="portfolio" class="py-16 md:py-24 bg-gray-50">
-        <div class="container mx-auto px-4">
-            <div class="mb-12 text-center">
-                <h2 class="text-3xl md:text-4xl font-bold mb-2">Portfolio & Blog</h2>
-                <div class="w-24 h-1 bg-gradient mx-auto"></div>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 text-justify">
-                <!-- GitHub Card - Enhanced clickable area + better contrast -->
-                <a href="https://github.com/momokii" class="group block h-full relative" target="_blank">
-                    <div
-                        class="bg-white shadow-md rounded-lg overflow-hidden h-full border border-gray-200 transition-all duration-300 group-hover:shadow-xl group-hover:-translate-y-2 flex flex-col">
-                        <div class="p-6 relative bg-gray-800">
-                            <div class="flex justify-center items-center">
-                                <img src="web/public/images/githublogo.png" alt="GitHub" class="h-16 md:h-20">
-                            </div>
-                            <div
-                                class="absolute top-2 right-2 bg-white/20 p-2 rounded-full transform transition-transform group-hover:rotate-12">
-                                <i class="fas fa-external-link-alt text-white"></i>
-                            </div>
-                        </div>
-                        <div class="p-6 flex-grow flex flex-col">
-                            <div>
-                                <h3 class="text-xl font-bold mb-2 group-hover:text-primary-600 transition-colors">GitHub
-                                    Projects</h3>
-                                <p class="text-gray-600">Explore my open source projects and contributions on GitHub. Check out my 
-                                    code repositories and development work.</p>
-                            </div>
-                            <div class="mt-auto pt-4 flex items-center text-primary-600">
-                                <span class="group-hover:font-medium transition-all">View Projects</span>
-                                <i class="fas fa-arrow-right ml-2 transition-transform group-hover:translate-x-1"></i>
-                            </div>
-                        </div>
-                        <!-- Overlay for click area -->
-                        <div class="absolute inset-0 cursor-pointer z-10 opacity-0">
-                            <span class="sr-only">View GitHub Projects</span>
-                        </div>
-                    </div>
-                </a>
-
-                <!-- Medium Card - Enhanced clickable area + improved contrast for white background -->
-                <a href="https://medium.com/@kelanach" class="group block h-full relative" target="_blank">
-                    <div
-                        class="bg-white shadow-md rounded-lg overflow-hidden h-full border border-gray-200 transition-all duration-300 group-hover:shadow-xl group-hover:-translate-y-2 flex flex-col">
-                        <div class="p-6 relative bg-gray-800 border-b-2 border-gray-200">
-                            <div class="flex justify-center items-center">
-                                <img src="web/public/images/mediumlogo.png" alt="Medium" class="h-16 md:h-20">
-                            </div>
-                            <div
-                                class="absolute top-2 right-2 bg-black/10 p-2 rounded-full transform transition-transform group-hover:rotate-12">
-                                <i class="fas fa-external-link-alt text-white"></i>
-                            </div>
-                        </div>
-                        <div class="p-6 flex-grow flex flex-col">
-                            <div>
-                                <h3 class="text-xl font-bold mb-2 group-hover:text-primary-600 transition-colors">Medium
-                                    Articles</h3>
-                                <p class="text-gray-600">Read my articles about software development, cloud technologies,
-                                    and best practices. Insights and experiences from my technical journey.</p>
-                            </div>
-                            <div class="mt-auto pt-4 flex items-center text-primary-600">
-                                <span class="group-hover:font-medium transition-all">Read Articles</span>
-                                <i class="fas fa-arrow-right ml-2 transition-transform group-hover:translate-x-1"></i>
-                            </div>
-                        </div>
-                        <!-- Overlay for click area -->
-                        <div class="absolute inset-0 cursor-pointer z-10 opacity-0">
-                            <span class="sr-only">Read Medium Articles</span>
-                        </div>
-                    </div>
-                </a>
-
-                <!-- SSO CARDS-->
-                <a href="https://sso.kelanach.xyz/home" class="group block h-full relative" target="_blank">
-                    <div
-                        class="bg-white shadow-md rounded-lg overflow-hidden h-full border border-gray-200 transition-all duration-300 group-hover:shadow-xl group-hover:-translate-y-2 flex flex-col">
-                        <div class="p-6 relative bg-gray-100 border-b-2 border-gray-200">
-                            <div class="flex justify-center items-center">
-                                <img src="web/public/images/sso-logo.png" alt="Medium" class="h-16 md:h-20">
-                            </div>
-                            <div
-                                class="absolute top-2 right-2 bg-black/10 p-2 rounded-full transform transition-transform group-hover:rotate-12">
-                                <i class="fas fa-external-link-alt text-white"></i>
-                            </div>
-                        </div>
-                        <div class="p-6 flex-grow flex flex-col">
-                            <div>
-                                <h3 class="text-xl font-bold mb-2 group-hover:text-primary-600 transition-colors">Go SSO
-                                </h3>
-                                <p class="text-gray-600">Check out my SSO dashboard where I showcase my mini-projects. It's where I experiment with web development and connect my portfolio with my GitHub work.</p>
-                            </div>
-                            <div class="mt-auto pt-4 flex items-center text-primary-600">
-                                <span class="group-hover:font-medium transition-all">Let's Go!</span>
-                                <i class="fas fa-arrow-right ml-2 transition-transform group-hover:translate-x-1"></i>
-                            </div>
-                        </div>
-                        <!-- Overlay for click area -->
-                        <div class="absolute inset-0 cursor-pointer z-10 opacity-0">
-                            <span class="sr-only">Visit SSO Website</span>
-                        </div>
-                    </div>
-                </a>
-
-
-                <!-- CODEDCHECK CARDS-->
-                <a href="https://codecheck.kelanach.xyz" class="group block h-full relative" target="_blank">
-                    <div
-                        class="bg-white shadow-md rounded-lg overflow-hidden h-full border border-gray-200 transition-all duration-300 group-hover:shadow-xl group-hover:-translate-y-2 flex flex-col">
-                        <div class="p-6 relative bg-gray-100 border-b-2 border-gray-200">
-                            <div class="flex justify-center items-center">
-                                <img src="web/public/images/codecheck-logo.png" alt="Medium" class="h-16 md:h-20 rounded-lg">
-                            </div>
-                            <div
-                                class="absolute top-2 right-2 bg-black/10 p-2 rounded-full transform transition-transform group-hover:rotate-12">
-                                <i class="fas fa-external-link-alt text-white"></i>
-                            </div>
-                        </div>
-                        <div class="p-6 flex-grow flex flex-col">
-                            <div>
-                                <h3 class="text-xl font-bold mb-2 group-hover:text-primary-600 transition-colors">Codecheck
-                                </h3>
-                                <p class="text-gray-600">Codecheck puts enterprise-grade security in your hands. This free and powerful desktop application integrates Semgrep's analysis engine directly into your local development workflow. Scan your code, find vulnerabilities, and track improvements, all before you even commit.</p>
-                            </div>
-                            <div class="mt-auto pt-4 flex items-center text-primary-600">
-                                <span class="group-hover:font-medium transition-all">Let's Go!</span>
-                                <i class="fas fa-arrow-right ml-2 transition-transform group-hover:translate-x-1"></i>
-                            </div>
-                        </div>
-                        <!-- Overlay for click area -->
-                        <div class="absolute inset-0 cursor-pointer z-10 opacity-0">
-                            <span class="sr-only">Visit SSO Website</span>
-                        </div>
-                    </div>
-                </a>
-
-                <!-- THERMAVIBE CARDS -->
-                <a href="https://thermavibe.kelanach.xyz" class="group block h-full relative" target="_blank">
-                    <div
-                        class="bg-white shadow-md rounded-lg overflow-hidden h-full border border-gray-200 transition-all duration-300 group-hover:shadow-xl group-hover:-translate-y-2 flex flex-col">
-                        <div class="p-6 relative bg-gray-100 border-b-2 border-gray-200">
-                            <div class="flex justify-center items-center">
-                                <img src="web/public/images/defaultprojectimage.png" alt="Thermavibe" class="h-16 md:h-20 rounded-lg">
-                            </div>
-                            <div
-                                class="absolute top-2 right-2 bg-black/10 p-2 rounded-full transform transition-transform group-hover:rotate-12">
-                                <i class="fas fa-external-link-alt text-white"></i>
-                            </div>
-                        </div>
-                        <div class="p-6 flex-grow flex flex-col">
-                            <div>
-                                <h3 class="text-xl font-bold mb-2 group-hover:text-primary-600 transition-colors">Thermavibe
-                                </h3>
-                                <p class="text-gray-600">Turn ordinary webcams and thermal printers into fully autonomous, monetizable AI photobooths. This open-source kiosk software combines a provider-agnostic Generative AI processing layer with secure QRIS micro-transactions to deliver a seamless, privacy-first user experience.</p>
-                            </div>
-                            <div class="mt-auto pt-4 flex items-center text-primary-600">
-                                <span class="group-hover:font-medium transition-all">Let's Go!</span>
-                                <i class="fas fa-arrow-right ml-2 transition-transform group-hover:translate-x-1"></i>
-                            </div>
-                        </div>
-                        <!-- Overlay for click area -->
-                        <div class="absolute inset-0 cursor-pointer z-10 opacity-0">
-                            <span class="sr-only">Visit Thermavibe Website</span>
-                        </div>
-                    </div>
-                </a>
-
-                <!-- ZERODROP CARDS-->
-                <a href="https://github.com/momokii/zerodrop" class="group block h-full relative" target="_blank">
-                    <div
-                        class="bg-white shadow-md rounded-lg overflow-hidden h-full border border-gray-200 transition-all duration-300 group-hover:shadow-xl group-hover:-translate-y-2 flex flex-col">
-                        <div class="p-6 relative bg-gray-100 border-b-2 border-gray-200">
-                            <div class="flex justify-center items-center">
-                                <img src="web/public/images/defaultprojectimage.png" alt="Zerodrop" class="h-16 md:h-20 rounded-lg">
-                            </div>
-                            <div
-                                class="absolute top-2 right-2 bg-black/10 p-2 rounded-full transform transition-transform group-hover:rotate-12">
-                                <i class="fas fa-external-link-alt text-white"></i>
-                            </div>
-                        </div>
-                        <div class="p-6 flex-grow flex flex-col">
-                            <div>
-                                <h3 class="text-xl font-bold mb-2 group-hover:text-primary-600 transition-colors">Zerodrop
-                                </h3>
-                                <p class="text-gray-600">Share sensitive credentials with absolute zero-knowledge. This air-gapped terminal encrypts data directly in the browser and outputs it as a physical QR code via a thermal printer. Built with a strict 'Burn Protocol', ensuring data exists only in RAM and can be decrypted entirely offline with zero attack surface.</p>
-                            </div>
-                            <div class="mt-auto pt-4 flex items-center text-primary-600">
-                                <span class="group-hover:font-medium transition-all">Let's Go!</span>
-                                <i class="fas fa-arrow-right ml-2 transition-transform group-hover:translate-x-1"></i>
-                            </div>
-                        </div>
-                        <!-- Overlay for click area -->
-                        <div class="absolute inset-0 cursor-pointer z-10 opacity-0">
-                            <span class="sr-only">Visit Zerodrop Repo</span>
-                        </div>
-                    </div>
-                </a>
-
-                <!-- HIGTH CARDS-->
-                <a href="https://github.com/momokii/highth" class="group block h-full relative" target="_blank">
-                    <div
-                        class="bg-white shadow-md rounded-lg overflow-hidden h-full border border-gray-200 transition-all duration-300 group-hover:shadow-xl group-hover:-translate-y-2 flex flex-col">
-                        <div class="p-6 relative bg-gray-100 border-b-2 border-gray-200">
-                            <div class="flex justify-center items-center">
-                                <img src="web/public/images/defaultprojectimage.png" alt="Higth" class="h-16 md:h-20 rounded-lg">
-                            </div>
-                            <div
-                                class="absolute top-2 right-2 bg-black/10 p-2 rounded-full transform transition-transform group-hover:rotate-12">
-                                <i class="fas fa-external-link-alt text-white"></i>
-                            </div>
-                        </div>
-                        <div class="p-6 flex-grow flex flex-col">
-                            <div>
-                                <h3 class="text-xl font-bold mb-2 group-hover:text-primary-600 transition-colors">Higth (High-Performance Time-Series Database)
-                                </h3>
-                                <p class="text-gray-600">Query 50 million rows of time-series IoT data in milliseconds. This high-throughput Go backend leverages advanced PostgreSQL BRIN indexing and Redis cache-aside patterns to slash complex query times from 200ms to under 5ms. Fully containerized for robust production deployment, ensuring enterprise-grade scalability and real-time observability under massive concurrent loads.</p>
-                            </div>
-                            <div class="mt-auto pt-4 flex items-center text-primary-600">
-                                <span class="group-hover:font-medium transition-all">Let's Go!</span>
-                                <i class="fas fa-arrow-right ml-2 transition-transform group-hover:translate-x-1"></i>
-                            </div>
-                        </div>
-                        <!-- Overlay for click area -->
-                        <div class="absolute inset-0 cursor-pointer z-10 opacity-0">
-                            <span class="sr-only">Visit HighTH Repo</span>
-                        </div>
-                    </div>
-                </a>
-
-                <!-- GRAFA MONIT CARDS-->
-                <a href="https://github.com/momokii/grafa-monit" class="group block h-full relative" target="_blank">
-                    <div
-                        class="bg-white shadow-md rounded-lg overflow-hidden h-full border border-gray-200 transition-all duration-300 group-hover:shadow-xl group-hover:-translate-y-2 flex flex-col">
-                        <div class="p-6 relative bg-gray-100 border-b-2 border-gray-200">
-                            <div class="flex justify-center items-center">
-                                <img src="web/public/images/defaultprojectimage.png" alt="Zerodrop" class="h-16 md:h-20 rounded-lg">
-                            </div>
-                            <div
-                                class="absolute top-2 right-2 bg-black/10 p-2 rounded-full transform transition-transform group-hover:rotate-12">
-                                <i class="fas fa-external-link-alt text-white"></i>
-                            </div>
-                        </div>
-                        <div class="p-6 flex-grow flex flex-col">
-                            <div>
-                                <h3 class="text-xl font-bold mb-2 group-hover:text-primary-600 transition-colors">Grafana Monitor Setup
-                                </h3>
-                                <p class="text-gray-600">Transform server oversight with a centralized observability stack built for robust production environments. Engineered with a highly optimized Docker Compose architecture, this platform features autonomous remote VM discovery, advanced log aggregation, and an interactive CLI wizard to instantly provision custom multi-channel alerts with zero friction.</p>
-                            </div>
-                            <div class="mt-auto pt-4 flex items-center text-primary-600">
-                                <span class="group-hover:font-medium transition-all">Let's Go!</span>
-                                <i class="fas fa-arrow-right ml-2 transition-transform group-hover:translate-x-1"></i>
-                            </div>
-                        </div>
-                        <!-- Overlay for click area -->
-                        <div class="absolute inset-0 cursor-pointer z-10 opacity-0">
-                            <span class="sr-only">Visit Grafana Monitor Setup Repo</span>
-                        </div>
-                    </div>
-                </a>
-
-                <!-- GO CLI NOTES CARDS-->
-                <a href="https://cli-notes.kelanach.xyz" class="group block h-full relative" target="_blank">
-                    <div
-                        class="bg-white shadow-md rounded-lg overflow-hidden h-full border border-gray-200 transition-all duration-300 group-hover:shadow-xl group-hover:-translate-y-2 flex flex-col">
-                        <div class="p-6 relative bg-gray-100 border-b-2 border-gray-200">
-                            <div class="flex justify-center items-center">
-                                <img src="web/public/images/defaultprojectimage.png" alt="Go CLI Notes" class="h-16 md:h-20 rounded-lg">
-                            </div>
-                            <div
-                                class="absolute top-2 right-2 bg-black/10 p-2 rounded-full transform transition-transform group-hover:rotate-12">
-                                <i class="fas fa-external-link-alt text-white"></i>
-                            </div>
-                        </div>
-                        <div class="p-6 flex-grow flex flex-col">
-                            <div>
-                                <h3 class="text-xl font-bold mb-2 group-hover:text-primary-600 transition-colors">Go CLI Notes
-                                </h3>
-                                <p class="text-gray-600">Streamline knowledge management across multiple remote environments. Developed as a stress-test for AI-orchestrated "vibe coding," this Go-based CLI tool centralizes technical documentation and configurations via a secure API. Featuring VIM integration and bidirectional wiki linking, it ensures critical context follows you across any server session.</p>
-                            </div>
-                            <div class="mt-auto pt-4 flex items-center text-primary-600">
-                                <span class="group-hover:font-medium transition-all">Let's Go!</span>
-                                <i class="fas fa-arrow-right ml-2 transition-transform group-hover:translate-x-1"></i>
-                            </div>
-                        </div>
-                        <!-- Overlay for click area -->
-                        <div class="absolute inset-0 cursor-pointer z-10 opacity-0">
-                            <span class="sr-only">Visit Go CLI Notes Website</span>
-                        </div>
-                    </div>
-                </a>
-
-            </div>
-
-            <!-- Medium Latest Posts Section -->
-            <div class="mt-16">
-                <div class="mb-8 text-center">
-                    <h3 class="text-2xl font-bold mb-2">Latest Medium Articles</h3>
-                    <p class="text-gray-600">Catch up with my latest posts and insights</p>
-                </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-                    {{if .Medium}}
-                    {{range .Medium}}
-                    <div
-                        class="bg-white rounded-lg shadow-md overflow-hidden transition-all duration-300 hover:shadow-xl hover:-translate-y-2">
-                        <a href="{{.Link}}" target="_blank" class="block">
-                            <div class="h-48 overflow-hidden relative">
-                                <img src="{{.Image}}" alt="{{.Title}}"
-                                    class="w-full h-full object-cover transition-transform duration-500 hover:scale-110">
-                                <div
-                                    class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 hover:opacity-100 transition-opacity duration-300">
-                                </div>
-                            </div>
-                            <div class="p-6">
-                                <div class="text-gray-500 text-sm mb-2">{{.Date}}</div>
-                                <h4
-                                    class="font-bold text-lg mb-2 line-clamp-2 hover:text-primary-600 transition-colors">
-                                    {{.Title}}</h4>
-                                <div class="flex items-center mt-4 text-primary-600">
-                                    <span class="text-sm">Read Article</span>
-                                    <i
-                                        class="fas fa-arrow-right ml-2 text-xs transition-transform group-hover:translate-x-1"></i>
-                                </div>
-                            </div>
-                        </a>
-                    </div>
-                    {{end}}
-                    {{else}}
-                    <div class="col-span-full text-center py-12">
-                        <div class="text-gray-400 text-lg">No articles found at the moment.</div>
-                        <a href="https://medium.com/@kelanach" target="_blank"
-                            class="inline-block mt-4 text-primary-600 hover:underline">Visit my Medium profile</a>
-                    </div>
-                    {{end}}
-                </div>
-            </div>
+      </li>
+      <li class="project" id="work-zerodrop">
+        <figure class="fig fig-card">
+          <div class="fig-frame"><svg viewBox="0 0 480 300" role="img" aria-label="Thermal receipt carrying a QR code and a burn-on-read stamp, next to a padlock">
+            <rect width="480" height="300" fill="url(#gridp)"/>
+            <rect x="160" y="24" width="180" height="14" class="fill-paper"/>
+            <rect x="160" y="24" width="180" height="14" class="ln"/>
+            <path class="fill-white" d="M170 44 H330 V258 l-20 12 -20 -12 -20 12 -20 -12 -20 12 -20 -12 -20 12 -20 -12 Z" stroke="#1546B8" stroke-width="1.5"/>
+            <text class="t-label" x="250" y="64" text-anchor="middle">ZERODROP</text>
+            <path class="ln-thin" d="M186 72 H314"/>
+            <rect x="196" y="86" width="28" height="28" fill="#0B1B36"/>
+            <rect x="202" y="92" width="16" height="16" fill="#FFFFFF"/>
+            <rect x="206" y="96" width="8" height="8" fill="#0B1B36"/>
+            <rect x="258" y="86" width="28" height="28" fill="#0B1B36"/>
+            <rect x="264" y="92" width="16" height="16" fill="#FFFFFF"/>
+            <rect x="268" y="96" width="8" height="8" fill="#0B1B36"/>
+            <rect x="196" y="148" width="28" height="28" fill="#0B1B36"/>
+            <rect x="202" y="154" width="16" height="16" fill="#FFFFFF"/>
+            <rect x="206" y="158" width="8" height="8" fill="#0B1B36"/>
+            <rect x="232" y="88" width="6" height="6" fill="#0B1B36"/>
+            <rect x="246" y="100" width="6" height="6" fill="#0B1B36"/>
+            <rect x="232" y="114" width="6" height="6" fill="#0B1B36"/>
+            <rect x="246" y="128" width="6" height="6" fill="#0B1B36"/>
+            <rect x="232" y="142" width="6" height="6" class="fill-accent"/>
+            <rect x="264" y="146" width="6" height="6" fill="#0B1B36"/>
+            <rect x="278" y="158" width="6" height="6" fill="#0B1B36"/>
+            <rect x="244" y="164" width="6" height="6" fill="#0B1B36"/>
+            <rect x="262" y="172" width="6" height="6" fill="#0B1B36"/>
+            <text class="t-label" x="250" y="198" text-anchor="middle">SCAN TO DECRYPT</text>
+            <path class="ln-dash" d="M190 206 H310"/>
+            <path class="ln-thin" d="M196 220 H304"/>
+            <path class="ln-thin" d="M196 232 H282"/>
+            <text class="t-accent" x="250" y="258" text-anchor="middle" font-family="Archivo, sans-serif" font-weight="800" font-size="14" transform="rotate(-4 250 254)">BURN ON READ</text>
+            <path class="ln" d="M78 160 V138 a18 18 0 0 1 36 0 V160"/>
+            <rect x="68" y="160" width="56" height="44" class="fill-white"/>
+            <rect x="68" y="160" width="56" height="44" class="ln"/>
+            <circle cx="96" cy="178" r="5" class="fill-accent"/>
+            <path d="M96 183 V194" stroke="#D8410F" stroke-width="3"/>
+            <path class="ln-dash" d="M126 174 H166"/>
+            <text class="t-label" x="36" y="52">BROWSER ENCRYPTS</text>
+            <text class="t-label" x="36" y="66">SERVER SEES ZERO</text>
+          </svg></div>
+        </figure>
+        <div class="project-body">
+          <h3>Zerodrop</h3>
+          <p class="project-desc">Browser-encrypted credentials printed as a QR code on thermal paper, wiped on read.</p>
+          <div class="metric">
+            <span class="metric-before">server-side bytes</span>
+            <svg class="metric-arrow" viewBox="0 0 28 12" fill="none" aria-hidden="true"><path d="M1 6h24M19 1l6 5-6 5" stroke="currentColor" stroke-width="1.6"/></svg>
+            <span class="sr">changed to</span>
+            <span class="metric-after">0</span>
+            <span class="metric-note">zero knowledge</span>
+          </div>
+          <div class="project-foot">
+            <span class="stack">Browser crypto, thermal printer</span>
+            <span class="proj-links"><a class="chip chip-sm" href="https://github.com/momokii/zerodrop">Source</a></span>
+          </div>
         </div>
-    </section>
-
-    <!-- Contact Section -->
-    <section id="contact" class="py-16 md:py-24 bg-white">
-        <div class="container mx-auto px-4">
-            <div class="mb-12 text-center">
-                <h2 class="text-3xl md:text-4xl font-bold mb-2">Get In Touch</h2>
-                <div class="w-24 h-1 bg-gradient mx-auto"></div>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-                <!-- Contact Info Cards -->
-                <div class="md:col-span-3 grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
-                    <!-- Contact Card 1 -->
-                    <div class="bg-gray-50 rounded-lg p-6 text-center">
-                        <div class="w-14 h-14 bg-gradient rounded-full flex items-center justify-center mx-auto mb-4">
-                            <i class="fas fa-map-marker-alt text-white text-xl"></i>
-                        </div>
-                        <h3 class="text-lg font-semibold mb-2">Location</h3>
-                        <p class="text-gray-600">Jakarta, Indonesia</p>
-                    </div>
-
-                    <!-- Contact Card 2 -->
-                    <div class="bg-gray-50 rounded-lg p-6 text-center transition-transform hover:-translate-y-1 hover:shadow-md">
-                        <div class="w-14 h-14 bg-gradient rounded-full flex items-center justify-center mx-auto mb-4 transform transition-transform hover:scale-110">
-                            <i class="fas fa-envelope text-white text-xl"></i>
-                        </div>
-                        <h3 class="text-lg font-semibold mb-2">Email</h3>
-                        <a href="mailto:kelanachandra7@gmail.com" class="group inline-flex items-center justify-center">
-                            <span class="text-gray-600 group-hover:text-primary-600 transition-all">Send Email!</span>
-                            <i class="fas fa-arrow-right ml-2 text-primary-600 opacity-30 group-hover:opacity-100 transform group-hover:translate-x-1 transition-all"></i>
-                        </a>
-                    </div>
-
-                    <!-- Contact Card 3 -->
-                    <div class="bg-gray-50 rounded-lg p-6 text-center transition-transform hover:-translate-y-1 hover:shadow-md">
-                        <div class="w-14 h-14 bg-gradient rounded-full flex items-center justify-center mx-auto mb-4 transform transition-transform hover:scale-110">
-                            <i class="fab fa-linkedin-in text-white text-xl"></i>
-                        </div>
-                        <h3 class="text-lg font-semibold mb-2">LinkedIn</h3>
-                        <a href="https://www.linkedin.com/in/kelanach/" target="_blank" class="group inline-flex items-center justify-center">
-                            <span class="text-gray-600 group-hover:text-primary-600 transition-all">Kelana LinkedIn</span>
-                            <i class="fas fa-external-link-alt ml-2 text-primary-600 opacity-30 group-hover:opacity-100 transform group-hover:translate-x-1 transition-all text-sm"></i>
-                        </a>
-                    </div>
-                </div>
-
-                <!-- Social Media -->
-                <div class="md:col-span-3 text-center">
-                    <h3 class="text-lg font-semibold mb-6">Connect With Me</h3>
-                    <div class="flex justify-center gap-6">
-                        <a href="https://github.com/momokii" target="_blank"
-                            class="w-12 h-12 bg-gray-200 rounded-full flex items-center justify-center hover:bg-primary-600 hover:text-white transition-all">
-                            <i class="fab fa-github text-xl"></i>
-                        </a>
-                        <a href="https://medium.com/@kelanach" target="_blank"
-                            class="w-12 h-12 bg-gray-200 rounded-full flex items-center justify-center hover:bg-primary-600 hover:text-white transition-all">
-                            <i class="fab fa-medium-m text-xl"></i>
-                        </a>
-                        <a href="https://www.linkedin.com/in/kelanach" target="_blank"
-                            class="w-12 h-12 bg-gray-200 rounded-full flex items-center justify-center hover:bg-primary-600 hover:text-white transition-all">
-                            <i class="fab fa-linkedin-in text-xl"></i>
-                        </a>
-                        <a href="https://www.instagram.com/kelanach/" target="_blank"
-                            class="w-12 h-12 bg-gray-200 rounded-full flex items-center justify-center hover:bg-primary-600 hover:text-white transition-all">
-                            <i class="fab fa-instagram text-xl"></i>
-                        </a>
-                    </div>
-                </div>
-            </div>
+      </li>
+      <li class="project" id="work-codecheck">
+        <figure class="fig fig-card">
+          <div class="fig-frame"><svg viewBox="0 0 480 300" role="img" aria-label="Editor window with a highlighted vulnerable line under a scan bracket and a verified shield">
+            <rect width="480" height="300" fill="url(#gridp)"/>
+            <rect x="48" y="42" width="320" height="204" class="fill-white"/>
+            <rect x="48" y="42" width="320" height="204" class="ln"/>
+            <path class="ln-thin" d="M48 70 H368"/>
+            <rect x="61" y="52" width="8" height="8" class="fill-blue"/>
+            <rect x="75" y="52" width="8" height="8" class="fill-blue"/>
+            <rect x="89" y="52" width="8" height="8" class="fill-blue"/>
+            <text class="t-label" x="110" y="62">SCAN.GO</text>
+            <path d="M70 92 H196" class="ln" stroke-opacity=".65"/>
+            <path d="M88 112 H258" class="ln" stroke-opacity=".65"/>
+            <path d="M88 132 H214" class="ln" stroke-opacity=".65"/>
+            <rect x="78" y="142" width="204" height="20" fill="#FFE1D4"/>
+            <path d="M96 152 H246" class="ln-accent"/>
+            <path d="M88 174 H238" class="ln" stroke-opacity=".65"/>
+            <path d="M88 194 H168" class="ln" stroke-opacity=".65"/>
+            <path d="M70 214 H130" class="ln" stroke-opacity=".65"/>
+            <path class="ln-accent" d="M72 150 V138 H86"/>
+            <path class="ln-accent" d="M288 150 V162 H274"/>
+            <path class="ln-accent" d="M72 154 V166 H86"/>
+            <path class="ln-accent" d="M288 154 V142 H274"/>
+            <circle cx="152" cy="152" r="15" fill="none" stroke="#D8410F" stroke-width="2.4"/>
+            <path d="M163 163 L180 180" stroke="#D8410F" stroke-width="2.6"/>
+            <path class="fill-paper" d="M410 52 L442 70 V106 L410 124 L378 106 V70 Z" stroke="#1546B8" stroke-width="2"/>
+            <path d="M394 88 l11 11 l22 -24" fill="none" stroke="#D8410F" stroke-width="3"/>
+            <path class="ln-dash" d="M368 130 H376"/>
+            <text class="t-label" x="48" y="272">SEMGREP ENGINE / LOCAL SCAN</text>
+            <text class="t-label" x="48" y="286">PRE-COMMIT / SQLITE HISTORY</text>
+          </svg></div>
+        </figure>
+        <div class="project-body">
+          <h3>Codecheck</h3>
+          <p class="project-desc">Desktop scanner that runs Semgrep locally, so vulnerabilities surface before a commit.</p>
+          <div class="project-foot">
+            <span class="stack">Semgrep, desktop app, SQLite</span>
+            <span class="proj-links"><a class="chip chip-sm" href="https://codecheck.kelanach.xyz">Site</a></span>
+          </div>
         </div>
-    </section>
-
-    <!-- Footer -->
-    <footer class="bg-gray-900 text-white py-8">
-        <div class="container mx-auto px-4 text-center">
-            <p>&copy; 2025 Kelana Chandra Helyandika. All rights reserved.</p>
+      </li>
+      <li class="project" id="work-thermavibe">
+        <figure class="fig fig-card">
+          <div class="fig-frame"><svg viewBox="0 0 480 300" role="img" aria-label="Webcam feeding a thermal printer that outputs a portrait receipt with a QRIS payment mark">
+            <rect width="480" height="300" fill="url(#gridp)"/>
+            <path class="ln-accent" d="M38 60 V48 H50"/>
+            <path class="ln-accent" d="M124 60 V48 H112"/>
+            <path class="ln-accent" d="M38 132 V144 H50"/>
+            <path class="ln-accent" d="M124 132 V144 H112"/>
+            <circle cx="81" cy="96" r="33" class="fill-white"/>
+            <circle cx="81" cy="96" r="33" class="ln"/>
+            <circle cx="81" cy="96" r="15" class="fill-blue"/>
+            <path class="ln-dash" d="M116 112 H160"/>
+            <circle cx="132" cy="112" r="2.5" class="fill-accent"/>
+            <path class="fill-white" d="M160 196 V100 l17 -12 17 12 17 -12 17 12 17 -12 17 12 17 -12 17 12 0 96 Z" stroke="#1546B8" stroke-width="1.5"/>
+            <rect x="196" y="104" width="64" height="70" fill="none" stroke="#1546B8" stroke-opacity=".45" stroke-width="1"/>
+            <circle cx="228" cy="130" r="13" class="fill-paper"/>
+            <circle cx="228" cy="130" r="13" class="ln"/>
+            <path class="fill-paper" d="M207 164 c0 -14 9 -24 21 -24 s21 10 21 24" stroke="#1546B8" stroke-width="2"/>
+            <rect x="262" y="146" width="24" height="24" fill="none" stroke="#D8410F" stroke-width="2"/>
+            <rect x="268" y="152" width="5" height="5" class="fill-accent"/>
+            <rect x="276" y="158" width="5" height="5" class="fill-accent"/>
+            <rect x="266" y="162" width="6" height="6" class="fill-accent"/>
+            <text class="t-label" x="274" y="186" text-anchor="middle">QRIS</text>
+            <rect x="120" y="196" width="230" height="66" class="fill-white"/>
+            <rect x="120" y="196" width="230" height="66" class="ln"/>
+            <rect x="152" y="206" width="140" height="6" class="fill-blue"/>
+            <circle cx="328" cy="222" r="4" class="fill-accent"/>
+            <path class="ln-thin" d="M156 246 H226"/>
+            <path class="ln-thin" d="M156 252 H204"/>
+            <text class="t-label" x="44" y="164">WEBCAM</text>
+            <text class="t-label" x="128" y="284">AI PHOTOBOOTH / THERMAL PRINT</text>
+          </svg></div>
+        </figure>
+        <div class="project-body">
+          <h3>Thermavibe</h3>
+          <p class="project-desc">Webcam plus thermal printer turned into an autonomous AI photobooth with QRIS payments.</p>
+          <div class="project-foot">
+            <span class="stack">Go, generative AI, QRIS, thermal printer</span>
+            <span class="proj-links"><a class="chip chip-sm" href="https://thermavibe.kelanach.xyz">Site</a></span>
+          </div>
         </div>
-    </footer>
-
-    <!-- Now Listening widget (Last.fm) — populated by the script below -->
-    <div id="np-widget" role="complementary" aria-label="Now playing"></div>
-
-    <!-- JavaScript -->
-    <script>
-        $(document).ready(async function() {
-            const user_chat = []
-
-            // Mobile menu toggle
-            $('#mobileMenuButton').on('click', function() {
-                $('#mobileMenu').toggleClass('hidden');
-            });
-
-            // Typing effect
-            const textElement = $('#typedText');
-            const texts = [
-                'Backend Architecture & DevSecOps',
-                'Product Engineer',
-                'Tech Explorer',
-            ];
-            let textIndex = 0;
-            let charIndex = 0;
-            let isDeleting = false;
-            let typingSpeed = 100;
-
-            function typeText() {
-                const currentText = texts[textIndex];
-
-                if (isDeleting) {
-                    textElement.text(currentText.substring(0, charIndex - 1));
-                    charIndex--;
-                    typingSpeed = 50;
-                } else {
-                    textElement.text(currentText.substring(0, charIndex + 1));
-                    charIndex++;
-                    typingSpeed = 100;
-                }
-
-                if (!isDeleting && charIndex === currentText.length) {
-                    isDeleting = true;
-                    typingSpeed = 1500; // Pause at end
-                } else if (isDeleting && charIndex === 0) {
-                    isDeleting = false;
-                    textIndex = (textIndex + 1) % texts.length;
-                    typingSpeed = 500; // Pause before typing next
-                }
-
-                setTimeout(typeText, typingSpeed);
-            }
-
-            // Start typing effect
-            setTimeout(typeText, 1000);
-
-            // Scroll progress bar
-            $(window).on('scroll', function() {
-                const scrollTop = $(document).scrollTop();
-                const scrollHeight = $(document).height() - $(window).height();
-                const scrollProgress = (scrollTop / scrollHeight) * 100;
-                $('#scrollProgressBar').css('width', scrollProgress + '%');
-
-                // Active nav link based on scroll position
-                $('section').each(function() {
-                    const sectionTop = $(this).offset().top - 100;
-                    const sectionHeight = $(this).outerHeight();
-                    const sectionId = $(this).attr('id');
-
-                    if (scrollTop >= sectionTop && scrollTop < sectionTop + sectionHeight) {
-                        $('.nav-link').removeClass('text-primary-600');
-                        $('.nav-link[href="#' + sectionId + '"]').addClass('text-primary-600');
-                    }
-                });
-
-                // Header shadow on scroll
-                if (scrollTop > 50) {
-                    $('header').addClass('shadow-md').removeClass('shadow-sm');
-                } else {
-                    $('header').removeClass('shadow-md').addClass('shadow-sm');
-                }
-            });
-
-            // Smooth scroll for anchor links
-            $('a[href^="#"]').on('click', function(e) {
-                e.preventDefault();
-
-                const targetId = $(this).attr('href');
-                const targetElement = $(targetId);
-
-                if (targetElement.length) {
-                    $('html, body').animate({
-                        scrollTop: targetElement.offset().top - 80
-                    }, 800);
-
-                    // Close mobile menu after clicking
-                    if (!$('#mobileMenu').hasClass('hidden')) {
-                        $('#mobileMenu').addClass('hidden');
-                    }
-                }
-            });
-
-            // Initialize with active class for current section
-            $(window).trigger('scroll');
-
-            // Chat Assistant JavaScript
-            const chatForm = $('#chat-form');
-            const chatInput = $('#chat-input');
-            const chatMessages = $('#chat-messages');
-            const chatSubmitBtn = $('#chat-submit-btn');
-
-            // Function to add user message to chat
-            function addUserMessage(message) {
-                const messageDiv = $('<div>').addClass('user-message message-appear');
-                messageDiv.html(`
-                    <div class="user-message-bubble">
-                        <p>${message}</p>
-                    </div>
-                `);
-                chatMessages.append(messageDiv);
-                chatMessages.scrollTop(chatMessages[0].scrollHeight);
-            }
-
-            // Function to add assistant message to chat
-            function addAssistantMessage(message) {
-                // Format message to properly display line breaks and markdown-style elements
-                const formattedMessage = formatAIResponse(message);
-                
-                const messageDiv = $('<div>').addClass('flex items-start message-appear');
-                messageDiv.html(`
-                    <div class="w-8 h-8 rounded-full bg-gradient flex items-center justify-center flex-shrink-0 mr-3">
-                        <i class="fas fa-robot text-white text-xs"></i>
-                    </div>
-                    <div class="assistant-message-bubble">
-                        <div>${formattedMessage}</div>
-                        <div class="chat-timestamp">Just now</div>
-                    </div>
-                `);
-                chatMessages.append(messageDiv);
-                chatMessages.scrollTop(chatMessages[0].scrollHeight);
-            }
-
-            // Format AI response with proper line breaks and markdown-style elements
-            function formatAIResponse(text) {
-                if (!text) return '';
-                
-                // Convert line breaks to HTML
-                let formatted = text.replace(/\n\n/g, '</p><p>').replace(/\n/g, '<br>');
-                
-                // Wrap in paragraph if not already
-                if (!formatted.startsWith('<p>')) {
-                    formatted = '<p>' + formatted;
-                }
-                if (!formatted.endsWith('</p>')) {
-                    formatted = formatted + '</p>';
-                }
-                
-                // Handle markdown links [text](url)
-                formatted = formatted.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" class="text-primary-600 hover:underline">$1</a>');
-                
-                // Handle bold text (markdown-style **)
-                formatted = formatted.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
-                
-                // Handle italic text (markdown-style *)
-                formatted = formatted.replace(/\*(.*?)\*/g, '<em>$1</em>');
-                
-                // Handle bullet points
-                formatted = formatted.replace(/- (.*?)(<br>|<\/p>)/g, '<li>$1</li>$2');
-                formatted = formatted.replace(/<li>(.*?)<\/li><br>/g, '<li>$1</li>');
-                formatted = formatted.replace(/<p><li>/g, '<ul><li>');
-                formatted = formatted.replace(/<\/li><\/p>/g, '</li></ul>');
-                
-                return formatted;
-            }
-
-            // Function to add typing indicator
-            function showTypingIndicator() {
-                const typingDiv = $('<div>').addClass('flex items-start message-appear').attr('id', 'typing-indicator');
-                typingDiv.html(`
-                    <div class="w-8 h-8 rounded-full bg-gradient flex items-center justify-center flex-shrink-0 mr-3">
-                        <i class="fas fa-robot text-white text-xs"></i>
-                    </div>
-                    <div class="bg-white p-3 rounded-lg shadow-sm">
-                        <div class="typing-indicator">
-                            <span></span>
-                            <span></span>
-                            <span></span>
-                        </div>
-                    </div>
-                `);
-                chatMessages.append(typingDiv);
-                chatMessages.scrollTop(chatMessages[0].scrollHeight);
-            }
-
-            // Function to remove typing indicator
-            function removeTypingIndicator() {
-                $('#typing-indicator').remove();
-            }
-
-            // Function to generate response based on user input
-            async function generateResponse(userInput) {
-                let answer = ''
-                let error = false
-
-                const new_question = {
-                    role: "user",
-                    content: userInput
-                }
-
-                // add new question to user_chat for make context
-                user_chat.push(new_question)
-
-                try {
-
-                    const response = await fetch('/api/bot', {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json'
-                        },
-                        body: JSON.stringify({messages: user_chat})
-                    })
-
-                    const resp = await response.json()
-                    
-                    if (response.error) {
-                        error = true
-                    } else {
-                        answer = resp.data.content
-                    }
-
-                    return {error, answer}
-
-                } catch(e) {
-
-                    return {error: true, answer: ''}
-                }
-            }
-
-            // Handle form submission
-            chatForm.on('submit', async function(e) {
-                e.preventDefault();
-
-                const userMessage = chatInput.val().trim();
-                if (!userMessage) return;
-
-                // Disable input while processing
-                chatInput.val('').prop('disabled', true);
-                chatSubmitBtn.prop('disabled', true);
-
-                // Add user message to chat
-                addUserMessage(userMessage);
-
-                // Show typing indicator
-                showTypingIndicator();
-
-                try {
-                    // Generate response
-                    const {error, answer} = await generateResponse(userMessage);
-                    
-                    // Remove typing indicator
-                    removeTypingIndicator();
-
-                    if(error) {
-                        addAssistantMessage('Sorry, I am unable to process your request at the moment, please reload the page and try again!');
-                    } else {
-                        // add new answer messages to chat history with roles assistant
-                        user_chat.push({
-                            role: "assistant",
-                            content: answer
-                        });
-                        
-                        // Add AI response with slight delay to simulate typing
-                        addAssistantMessage(answer);
-                    }
-                } catch (err) {
-                    removeTypingIndicator();
-                    addAssistantMessage('Sorry, something went wrong. Please try again.');
-                }
-
-                // Re-enable input
-                chatInput.prop('disabled', false);
-                chatSubmitBtn.prop('disabled', false);
-                chatInput.focus();
-            });
-
-            // Mobile Menu Toggle 
-            $('#mobileMenuButton').on('click', function() {
-                $('#mobileMenu').toggleClass('hidden');
-            });
-            
-            // Close mobile menu when clicking on a nav link
-            $('#mobileMenu a').on('click', function() {
-                $('#mobileMenu').addClass('hidden');
-            });
-            
-            // Close mobile menu when clicking outside
-            $(document).on('click', function(event) {
-                if (!$('#mobileMenu').is(event.target) && $('#mobileMenu').has(event.target).length === 0 && 
-                    !$('#mobileMenuButton').is(event.target) && $('#mobileMenuButton').has(event.target).length === 0) {
-                    $('#mobileMenu').addClass('hidden');
-                }
-            });
-
-            // Suggested questions click handlers
-            $('.mt-3 button').on('click', function() {
-                const questionText = $(this).text();
-                chatInput.val(questionText);
-                chatForm.submit();
-            });
-        });
-    </script>
-
-    <!-- Now Listening widget — SWR cache, single fetch on load, graceful degradation -->
-    <script>
-        (function () {
-            "use strict";
-            var ROOT = document.getElementById('np-widget');
-            if (!ROOT) return;
-
-            var KEY_DATA = 'lastFmData_v2';
-            var KEY_TS = 'lastFmTimestamp_v2';
-            var KEY_EXPANDED = 'lastFmExpanded';
-            var TTL = 60000; // 60s — matches the server cache
-            var isExpanded = localStorage.getItem(KEY_EXPANDED) === 'true';
-            var currentData = null;
-            var currentTopArtistCache = null;
-
-            // generic music-note placeholder for missing/broken artwork
-            var PLACEHOLDER = "data:image/svg+xml," + encodeURIComponent(
-                "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='#9ca3af'><path d='M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z'/></svg>"
-            );
-
-            function show() { ROOT.classList.add('np-visible'); }
-            function hide() { ROOT.classList.remove('np-visible'); }
-
-            function toggleExpand() {
-                isExpanded = !isExpanded;
-                localStorage.setItem(KEY_EXPANDED, String(isExpanded));
-                // re-render to show/hide details
-                if (currentData) {
-                    render(currentData, currentTopArtistCache);
-                }
-            }
-
-            function esc(s) {
-                return (s == null ? '' : String(s))
-                    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-                    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-            }
-
-            // format time ago: "now", "3m ago", "2h ago", "5d ago"
-            function formatTime(timestamp) {
-                if (!timestamp) return '';
-                var now = Math.floor(Date.now() / 1000);
-                var diff = now - timestamp;
-
-                if (diff < 60) return 'now';
-                if (diff < 3600) return Math.floor(diff / 60) + 'm ago';
-                if (diff < 86400) return Math.floor(diff / 3600) + 'h ago';
-                return Math.floor(diff / 86400) + 'd ago';
-            }
-
-            // swap any <img> that fails to load for the placeholder and suppress the icon
-            function bindImgs() {
-                var imgs = ROOT.querySelectorAll('img');
-                for (var i = 0; i < imgs.length; i++) {
-                    imgs[i].onerror = function () {
-                        this.onerror = null;
-                        this.src = PLACEHOLDER;
-                    };
-                }
-            }
-
-            function render(data, topArtistCache) {
-                // store for toggleExpand
-                currentData = data;
-                currentTopArtistCache = topArtistCache;
-
-                if (!data || !data.state || data.state === 'off') {
-                    ROOT.innerHTML = '';
-                    hide();
-                    return;
-                }
-
-                var label, artClass = 'np-art', statusHtml = '';
-                if (data.state === 'active') {
-                    label = 'Now Listening';
-                    statusHtml = '<span class="np-dot"></span>';
-                } else if (data.state === 'idle') {
-                    label = 'Recently Played';
-                    artClass = 'np-art np-art-idle';
-                } else { // fallback
-                    label = "This Week's Top Artist";
-                }
-
-                var title = data.state === 'fallback' ? data.artist : data.track;
-                var subtitle = data.state === 'fallback' ? '' : data.artist;
-                var album = data.album || '';
-                var timeStr = formatTime(data.timestamp);
-                var eqHtml = data.state === 'active'
-                    ? '<span class="np-eq"><span></span><span></span><span></span></span>'
-                    : '';
-                var imgSrc = data.image_url ? data.image_url : PLACEHOLDER;
-
-                // expose toggleExpand to global scope for onclick
-                window.__np_toggleExpand = toggleExpand;
-
-                // link wraps only the content, NOT the expand button
-                var pillInner =
-                    '<img class="' + artClass + '" src="' + esc(imgSrc) + '" alt="" referrerpolicy="no-referrer">' +
-                    '<span class="np-meta">' +
-                        '<span class="np-status">' + statusHtml + esc(label) + '</span>' +
-                        '<span class="np-track">' + esc(title || '—') + '</span>' +
-                        '<span class="np-artist">' + esc(subtitle || '') + '</span>' +
-                        (album ? '<span class="np-album">' + esc(album) + '</span>' : '') +
-                        (timeStr ? '<span class="np-time">' + esc(timeStr) + '</span>' : '') +
-                    '</span>' +
-                    eqHtml;
-
-                var linkTag;
-                if (data.url) {
-                    linkTag = '<a class="np-pill" href="' + esc(data.url) + '" target="_blank" rel="noopener">' + pillInner + '</a>';
-                } else {
-                    linkTag = '<div class="np-pill">' + pillInner + '</div>';
-                }
-
-                // expand button is OUTSIDE the link
-                var expandBtn = '<button class="np-expand" onclick="window.__np_toggleExpand(); return false;" aria-label="Toggle details">' +
-                    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 12"></polyline></svg>' +
-                    '</button>';
-
-                ROOT.innerHTML =
-                    '<div class="np-row">' +
-                        linkTag +
-                        expandBtn +
-                    '</div>' +
-                    (isExpanded ? renderDetails(data) : '');
-
-                bindImgs();
-                // apply expanded state class
-                if (isExpanded) {
-                    ROOT.classList.add('np-expanded');
-                } else {
-                    ROOT.classList.remove('np-expanded');
-                }
-                show();
-            }
-
-            function renderDetails(data) {
-                var html = '<div class="np-details">';
-
-                // top artists this week
-                var top = (data.top_artists && data.top_artists.length) ? data.top_artists : [];
-                if (top.length) {
-                    html += '<div class="np-list-section">' +
-                        '<span class="np-list-title">Top This Week</span>' +
-                        '<ul class="np-mini-list">';
-                    for (var i = 0; i < top.length; i++) {
-                        html += renderListItem(top[i].name, '', top[i].url);
-                    }
-                    html += '</ul></div>';
-                }
-
-                // recent scrobbles
-                var recent = (data.recent_tracks && data.recent_tracks.length) ? data.recent_tracks : [];
-                if (recent.length) {
-                    html += '<div class="np-list-section">' +
-                        '<span class="np-list-title">Recent Scrobbles</span>' +
-                        '<ul class="np-mini-list">';
-                    for (var j = 0; j < recent.length; j++) {
-                        html += renderListItem(recent[j].name, recent[j].artist, recent[j].url);
-                    }
-                    html += '</ul></div>';
-                }
-
-                html += '</div>';
-                return html;
-            }
-
-            function renderListItem(primary, secondary, url) {
-                var inner = '<span class="np-mini-primary">' + esc(primary || '—') + '</span>' +
-                    (secondary ? '<span class="np-mini-secondary">' + esc(secondary) + '</span>' : '');
-                if (url) {
-                    return '<li class="np-mini-item"><a href="' + esc(url) + '" target="_blank" rel="noopener">' + inner + '</a></li>';
-                }
-                return '<li class="np-mini-item">' + inner + '</li>';
-            }
-
-            function skeleton() {
-                ROOT.innerHTML =
-                    '<div class="np-pill np-skeleton">' +
-                        '<span class="np-art"></span>' +
-                        '<span class="np-meta">' +
-                            '<span class="np-sk-line np-sk-wide"></span>' +
-                            '<span class="np-sk-line np-sk-thin"></span>' +
-                        '</span>' +
-                    '</div>';
-                show();
-            }
-
-            function readCache() {
-                try {
-                    var ts = parseInt(localStorage.getItem(KEY_TS) || '0', 10);
-                    var raw = localStorage.getItem(KEY_DATA);
-                    if (!raw || !ts) return null;
-                    return { data: JSON.parse(raw), age: Date.now() - ts };
-                } catch (e) {
-                    return null; // private mode / bad JSON -> treat as no cache
-                }
-            }
-
-            // separate cache for top artist (for the badge)
-            function readTopArtistCache() {
-                try {
-                    var raw = localStorage.getItem('lastFmTopArtist');
-                    if (!raw) return null;
-                    return JSON.parse(raw);
-                } catch (e) {
-                    return null;
-                }
-            }
-
-            function writeCache(data) {
-                try {
-                    localStorage.setItem(KEY_DATA, JSON.stringify(data));
-                    localStorage.setItem(KEY_TS, String(Date.now()));
-
-                    // cache top artist separately for badge
-                    if (data && (data.state === 'active' || data.state === 'idle') && data.artist) {
-                        localStorage.setItem('lastFmTopArtist', JSON.stringify({artist: data.artist}));
-                    }
-                } catch (e) { /* quota / private mode -> ignore */ }
-            }
-
-            function fetchNow() {
-                fetch('/api/nowplaying', { cache: 'no-store' })
-                    .then(function (r) { return r.ok ? r.json() : null; })
-                    .then(function (j) {
-                        if (!j || !j.state || j.state === 'off') {
-                            ROOT.innerHTML = '';
-                            hide();
-                            return;
-                        }
-                        writeCache(j); // write first to populate top artist cache
-                        var topArtistCache = readTopArtistCache(); // then read for badge
-                        render(j, topArtistCache);
-                    })
-                    .catch(function () { // adblock / network / blocked -> hide silently
-                        ROOT.innerHTML = '';
-                        hide();
-                    });
-            }
-
-            // SWR — runs exactly once on load. No polling, no intervals (Cloud Run
-            // scale-to-zero friendly: nothing keeps the instance warm).
-            var cached = readCache();
-            var topArtistCache = readTopArtistCache();
-            if (cached && cached.age < TTL) {
-                render(cached.data, topArtistCache);          // fresh: instant render, no request
-            } else if (cached) {
-                render(cached.data, topArtistCache);          // stale: render instantly, revalidate in background
-                fetchNow();
-            } else {
-                skeleton();                   // no cache: skeleton + single fetch
-                fetchNow();
-            }
-        })();
-    </script>
+      </li>
+      <li class="project" id="work-grafana">
+        <figure class="fig fig-card">
+          <div class="fig-frame"><svg viewBox="0 0 480 300" role="img" aria-label="Monitor showing a latency chart, throughput bars and an alert log">
+            <rect width="480" height="300" fill="url(#gridp)"/>
+            <rect x="56" y="40" width="368" height="198" class="fill-white"/>
+            <rect x="56" y="40" width="368" height="198" class="ln"/>
+            <path class="ln" d="M240 238 V258"/>
+            <path class="ln" d="M198 258 H282"/>
+            <rect x="72" y="56" width="150" height="88" class="fill-paper" stroke="#1546B8" stroke-opacity=".35" stroke-width="1"/>
+            <text class="t-label" x="82" y="72">LATENCY</text>
+            <path class="ln-thin" d="M82 88 H212"/>
+            <path class="ln-thin" d="M82 108 H212"/>
+            <path class="ln-accent" d="M82 124 L104 110 L122 118 L144 92 L166 102 L188 82 L210 88"/>
+            <rect x="232" y="56" width="176" height="88" class="fill-paper" stroke="#1546B8" stroke-opacity=".35" stroke-width="1"/>
+            <text class="t-label" x="242" y="72">THROUGHPUT</text>
+            <rect x="244" y="112" width="12" height="22" class="fill-blue"/>
+            <rect x="264" y="102" width="12" height="32" class="fill-blue"/>
+            <rect x="284" y="116" width="12" height="18" class="fill-blue"/>
+            <rect x="304" y="94" width="12" height="40" class="fill-blue"/>
+            <rect x="324" y="106" width="12" height="28" class="fill-blue"/>
+            <rect x="344" y="86" width="12" height="48" class="fill-accent"/>
+            <rect x="364" y="100" width="12" height="34" class="fill-blue"/>
+            <rect x="72" y="154" width="336" height="70" class="fill-paper" stroke="#1546B8" stroke-opacity=".35" stroke-width="1"/>
+            <text class="t-label" x="82" y="170">LOGS / ALERTS</text>
+            <circle cx="88" cy="184" r="3" class="fill-blue"/>
+            <path class="ln-thin" d="M100 184 H250"/>
+            <circle cx="88" cy="198" r="3" class="fill-accent"/>
+            <path class="ln-accent" d="M100 198 H312"/>
+            <circle cx="88" cy="212" r="3" class="fill-blue"/>
+            <path class="ln-thin" d="M100 212 H214"/>
+            <text class="t-label" x="56" y="286">DOCKER COMPOSE / REMOTE DISCOVERY / MULTI-CHANNEL ALERTS</text>
+          </svg></div>
+        </figure>
+        <div class="project-body">
+          <h3>Grafana Monitor Setup</h3>
+          <p class="project-desc">CLI wizard that provisions a Docker Compose observability stack with alerts.</p>
+          <div class="project-foot">
+            <span class="stack">Docker Compose, Prometheus, Grafana</span>
+            <span class="proj-links"><a class="chip chip-sm" href="https://github.com/momokii/grafa-monit">Source</a></span>
+          </div>
+        </div>
+      </li>
+      <li class="project" id="work-cli-notes">
+        <figure class="fig fig-card">
+          <div class="fig-frame"><svg viewBox="0 0 480 300" role="img" aria-label="Terminal syncing notes beside two linked note cards">
+            <rect width="480" height="300" fill="url(#gridp)"/>
+            <rect x="36" y="44" width="236" height="196" class="fill-white"/>
+            <rect x="36" y="44" width="236" height="196" class="ln"/>
+            <path class="ln-thin" d="M36 70 H272"/>
+            <rect x="49" y="53" width="8" height="8" class="fill-blue"/>
+            <rect x="63" y="53" width="8" height="8" class="fill-blue"/>
+            <text class="t-label" x="82" y="62">NOTES</text>
+            <text x="52" y="98"><tspan class="t-accent">$</tspan> notes sync</text>
+            <text x="52" y="122"><tspan class="t-accent">$</tspan> notes link grafana</text>
+            <text x="52" y="146"><tspan class="t-accent">$</tspan> notes push</text>
+            <rect x="52" y="162" width="130" height="6" class="fill-blue" opacity=".28"/>
+            <rect x="52" y="176" width="96" height="6" class="fill-blue" opacity=".28"/>
+            <rect x="52" y="190" width="158" height="6" class="fill-blue" opacity=".28"/>
+            <rect x="52" y="212" width="8" height="12" class="fill-blue"/>
+            <rect x="306" y="70" width="138" height="80" class="fill-white"/>
+            <rect x="306" y="70" width="138" height="80" class="ln"/>
+            <text class="t-label" x="320" y="90">GRAFANA</text>
+            <path class="ln-thin" d="M320 102 H410"/>
+            <path class="ln-thin" d="M320 114 H386"/>
+            <path class="ln-thin" d="M320 126 H398"/>
+            <rect x="306" y="178" width="138" height="80" class="fill-white"/>
+            <rect x="306" y="178" width="138" height="80" class="ln"/>
+            <text class="t-label" x="320" y="198">LOKI</text>
+            <path class="ln-thin" d="M320 210 H410"/>
+            <path class="ln-thin" d="M320 222 H372"/>
+            <path class="ln-thin" d="M320 234 H396"/>
+            <path class="ln-accent" d="M375 154 V174"/>
+            <path d="M369 160 L375 154 L381 160" fill="none" stroke="#D8410F" stroke-width="2"/>
+            <path d="M369 168 L375 174 L381 168" fill="none" stroke="#D8410F" stroke-width="2"/>
+            <text class="t-label" x="36" y="272">VIM / TWO-WAY LINKS / REMOTE SYNC</text>
+          </svg></div>
+        </figure>
+        <div class="project-body">
+          <h3>Go CLI Notes</h3>
+          <p class="project-desc">Terminal notes synced across servers, with Vim integration and two-way wiki links.</p>
+          <div class="project-foot">
+            <span class="stack">Go, Vim, API</span>
+            <span class="proj-links"><a class="chip chip-sm" href="https://cli-notes.kelanach.xyz">Site</a></span>
+          </div>
+        </div>
+      </li>
+      <li class="project" id="work-sso">
+        <figure class="fig fig-card">
+          <div class="fig-frame"><svg viewBox="0 0 480 300" role="img" aria-label="Keyhole at the centre of four connected project apps">
+            <rect width="480" height="300" fill="url(#gridp)"/>
+            <circle cx="240" cy="150" r="82" class="ln-dash" stroke-opacity=".45"/>
+            <path class="ln-thin" d="M193 136 L168 100 H150"/>
+            <path class="ln-thin" d="M287 136 L312 100 H330"/>
+            <path class="ln-thin" d="M193 168 L168 204 H150"/>
+            <path class="ln-thin" d="M287 168 L312 204 H330"/>
+            <circle cx="150" cy="100" r="3" class="fill-blue"/>
+            <circle cx="330" cy="100" r="3" class="fill-blue"/>
+            <circle cx="150" cy="204" r="3" class="fill-blue"/>
+            <circle cx="330" cy="204" r="3" class="fill-blue"/>
+            <path class="fill-white" d="M240 96 L288 123 V177 L240 204 L192 177 V123 Z" stroke="#1546B8" stroke-width="2"/>
+            <circle cx="240" cy="142" r="11" class="fill-accent"/>
+            <path class="fill-accent" d="M233 150 h14 l4 24 h-22 Z"/>
+            <rect x="54" y="72" width="96" height="42" class="fill-white"/>
+            <rect x="54" y="72" width="96" height="42" class="ln"/>
+            <text class="t-label" x="102" y="98" text-anchor="middle">GITHUB</text>
+            <rect x="330" y="72" width="96" height="42" class="fill-white"/>
+            <rect x="330" y="72" width="96" height="42" class="ln"/>
+            <text class="t-label" x="378" y="98" text-anchor="middle">PROJECTS</text>
+            <rect x="54" y="196" width="96" height="42" class="fill-white"/>
+            <rect x="54" y="196" width="96" height="42" class="ln"/>
+            <text class="t-label" x="102" y="222" text-anchor="middle">CLI NOTES</text>
+            <rect x="330" y="196" width="96" height="42" class="fill-white"/>
+            <rect x="330" y="196" width="96" height="42" class="ln"/>
+            <text class="t-label" x="378" y="222" text-anchor="middle">MEDIUM</text>
+            <text class="t-label" x="240" y="254" text-anchor="middle">ONE KEY / MANY APPS</text>
+          </svg></div>
+        </figure>
+        <div class="project-body">
+          <h3>Go SSO</h3>
+          <p class="project-desc">One login across my side projects, wired into my GitHub work.</p>
+          <div class="project-foot">
+            <span class="stack">Go, SSO</span>
+            <span class="proj-links"><a class="chip chip-sm" href="https://sso.kelanach.xyz/home">Site</a></span>
+          </div>
+        </div>
+      </li>
+      <li class="project project-cta sheet-dark" id="work-more">
+        <div class="project-body">
+          <span class="cta-mark" aria-hidden="true">K</span>
+          <h3>More on GitHub</h3>
+          <p class="project-desc">LLM bridges, WhatsApp notifiers and older experiments live in the repositories.</p>
+          <div class="project-foot">
+            <span class="stack">github.com/momokii</span>
+            <span class="proj-links"><a class="chip chip-sm" href="https://github.com/momokii">Open GitHub</a></span>
+          </div>
+        </div>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="sheet" id="experience" aria-labelledby="exp-title">
+  <div class="wrap">
+    <div class="sheet-head">
+      <h2 class="sheet-title" id="exp-title">Experience</h2>
+      <p class="sheet-note">Roles by month, 2023 to today. Hover, focus or select a bar to preview; the orange caps mark current roles.</p>
+    </div>
+
+    <div class="timeline" id="timeline" data-timeline>
+      <p class="timeline-hint">Hover or focus a bar to preview the role. Select it to jump to the details.</p>
+      <div class="timeline-axis" aria-hidden="true">
+        <span class="axis-spacer"></span>
+        <div class="years"><span>2023</span><span>2024</span><span>2025</span><span>2026</span></div>
+      </div>
+      <ol class="timeline-rows">
+        <li class="trow">
+          <span class="trow-label">Bangkit Academy</span>
+          <span class="trow-track">
+            <a class="tbar tbar--bangkit" href="#role-bangkit" data-role="bangkit">
+              <span class="tbar-label">Student</span><span class="sr">, Cloud Computing Student at Bangkit Academy, February to July 2023, remote</span>
+              <span class="tbar-tip" aria-hidden="true">
+                <span class="tip-title">Cloud Computing Student</span>
+                <span class="tip-meta">Bangkit Academy, Feb–Jul 2023, Remote</span>
+                <span class="tip-note">Co-built Fruitarians; API on App Engine.</span>
+              </span>
+            </a>
+          </span>
+        </li>
+        <li class="trow">
+          <span class="trow-label">Bank BRI</span>
+          <span class="trow-track">
+            <a class="tbar tbar--bri" href="#role-bri" data-role="bri">
+              <span class="tbar-label">API / QA</span><span class="sr">, Engineer at Bank Rakyat Indonesia, August to December 2023, Jakarta</span>
+              <span class="tbar-tip" aria-hidden="true">
+                <span class="tip-title">API &amp; QA Engineer</span>
+                <span class="tip-meta">Bank Rakyat Indonesia, Aug–Dec 2023, Jakarta</span>
+                <span class="tip-note">Golang APIs for 200+ offices; 60% less manual tracking.</span>
+              </span>
+            </a>
+          </span>
+        </li>
+        <li class="trow">
+          <span class="trow-label">Moladin</span>
+          <span class="trow-track">
+            <a class="tbar tbar--moladin" href="#role-moladin" data-role="moladin">
+              <span class="tbar-label">SDET</span><span class="sr">, Software Development Engineer in Test at Moladin, February to May 2024, remote</span>
+              <span class="tbar-tip" aria-hidden="true">
+                <span class="tip-title">Software Development Engineer in Test</span>
+                <span class="tip-meta">Moladin, Feb–May 2024, Remote</span>
+                <span class="tip-note">100% unit coverage in Jest; K6 performance tests.</span>
+              </span>
+            </a>
+          </span>
+        </li>
+        <li class="trow">
+          <span class="trow-label">Protergo (TW)</span>
+          <span class="trow-track">
+            <a class="tbar tbar--tw is-current" href="#role-protergo-tw" data-role="protergo-tw">
+              <span class="tbar-label">Technical Writer</span><span class="sr">, at Protergo, January 2025 to now, Jakarta</span>
+              <span class="tbar-tip" aria-hidden="true">
+                <span class="tip-title">Technical Writer</span>
+                <span class="tip-meta">Protergo, Jan 2025–now, Jakarta</span>
+                <span class="tip-note">Release docs, tool research and Python tools.</span>
+              </span>
+            </a>
+          </span>
+        </li>
+        <li class="trow">
+          <span class="trow-label">Protergo (PE)</span>
+          <span class="trow-track">
+            <a class="tbar tbar--pe is-current" href="#role-protergo-pe" data-role="protergo-pe">
+              <span class="tbar-label">Product Engineer</span><span class="sr">, Junior Product Engineer at Protergo, December 2025 to now, Jakarta</span>
+              <span class="tbar-tip" aria-hidden="true">
+                <span class="tip-title">Junior Product Engineer</span>
+                <span class="tip-meta">Protergo, Dec 2025–now, Jakarta</span>
+                <span class="tip-note">−50% error investigation; infrastructure halved.</span>
+              </span>
+            </a>
+          </span>
+        </li>
+      </ol>
+      <p class="timeline-caption">Fig. 08 — Roles by month, February 2023 to December 2026. Orange caps mark current roles.</p>
+    </div>
+
+    <ol class="roles">
+      <li class="role" id="role-protergo-pe" data-role="protergo-pe">
+        <div class="role-when">
+          <time datetime="2025-12">Dec 2025 — now</time>
+          <span class="loc">Jakarta</span>
+        </div>
+        <div class="role-body">
+          <h3>Junior Product Engineer <span class="role-org">at Protergo</span></h3>
+          <p>Moved SOAR log visibility and environment control back into the main application, halving error investigation time; replaced a 4 vCPU / 8 GB Shuffle deployment with self-hosted n8n on 2 vCPU / 4 GB; and replaced per-client firewall integrations with one IOC API.</p>
+          <details>
+            <summary>Details</summary>
+            <ul class="details-list">
+              <li>Redesigned the SOAR architecture so the low-code platform acts purely as a workflow proxy; log visibility and environment controls moved back into the main application for a single source of truth.</li>
+              <li>Migrated Shuffle to self-hosted n8n with a one-click setup script that loads predefined workflows, cutting recommended infrastructure from 4 vCPU / 8 GB to 2 vCPU / 4 GB with zero licensing costs.</li>
+              <li>Built the EDL Formatter API: one IOC database serving JSON and text payloads, with documentation, replacing per-client firewall integrations.</li>
+              <li>Centralised IP reputation lookups across APIVoid, VirusTotal and AbuseIPDB, and deployed WAHA for WhatsApp alerting to remove paid notification subscriptions.</li>
+            </ul>
+          </details>
+        </div>
+      </li>
+      <li class="role" id="role-protergo-tw" data-role="protergo-tw">
+        <div class="role-when">
+          <time datetime="2025-01">Jan 2025 — now</time>
+          <span class="loc">Jakarta</span>
+        </div>
+        <div class="role-body">
+          <h3>Technical Writer <span class="role-org">at Protergo</span></h3>
+          <p>Documents every release, runs tool comparisons such as Semgrep versus SonarQube, and built a VirusTotal scanner plus an internal API proxy in Python.</p>
+          <details>
+            <summary>Details</summary>
+            <ul class="details-list">
+              <li>Documented weekly meetings, bi-weekly summary decks, and technical and user documentation for every software release.</li>
+              <li>Mapped user flows for new AI features and compared security tools including Semgrep, Nuclei and SonarQube.</li>
+              <li>Built Python tooling: a VirusTotal threat-intelligence scanner and an internal API proxy that fixed an SMTP connectivity issue.</li>
+            </ul>
+          </details>
+        </div>
+      </li>
+      <li class="role" id="role-moladin" data-role="moladin">
+        <div class="role-when">
+          <time datetime="2024-02">Feb 2024 — May 2024</time>
+          <span class="loc">Remote</span>
+        </div>
+        <div class="role-body">
+          <h3>Software Development Engineer in Test <span class="role-org">at Moladin</span></h3>
+          <p>Reached 100% unit-test coverage on multiple modules in Jest and ran K6 performance tests on API endpoints.</p>
+          <details>
+            <summary>Details</summary>
+            <ul class="details-list">
+              <li>Reached 100% unit-test coverage on multiple repository modules using Jest.</li>
+              <li>Ran K6 performance tests on API endpoints and analysed the results to set service thresholds.</li>
+              <li>Built data-testing monitoring dashboards in Grafana and migrated Faker test-data generators.</li>
+            </ul>
+          </details>
+        </div>
+      </li>
+      <li class="role" id="role-bri" data-role="bri">
+        <div class="role-when">
+          <time datetime="2023-08">Aug 2023 — Dec 2023</time>
+          <span class="loc">Jakarta</span>
+        </div>
+        <div class="role-body">
+          <h3>API &amp; QA Engineer <span class="role-org">at Bank Rakyat Indonesia (Persero) Tbk</span></h3>
+          <p>Built Golang (Gin) APIs used across 200+ offices, and an internal CodeIgniter 4 site that cut manual tracking work by 60%.</p>
+          <details>
+            <summary>Details</summary>
+            <ul class="details-list">
+              <li>Built an internal CodeIgniter 4 site for CRM digitalisation, cutting manual requests and tracking work by 60%.</li>
+              <li>Created and maintained Golang (Gin) APIs used by 200+ branch offices, 18 regional offices and the head office.</li>
+              <li>Ran UAT to keep functionality aligned with the design.</li>
+            </ul>
+          </details>
+        </div>
+      </li>
+      <li class="role" id="role-bangkit" data-role="bangkit">
+        <div class="role-when">
+          <time datetime="2023-02">Feb 2023 — Jul 2023</time>
+          <span class="loc">Remote</span>
+        </div>
+        <div class="role-body">
+          <h3>Cloud Computing Student <span class="role-org">at Bangkit Academy</span></h3>
+          <p>Co-built Fruitarians, a mobile marketplace with ML fruit-freshness detection, with its API deployed on App Engine.</p>
+          <details>
+            <summary>Details</summary>
+            <ul class="details-list">
+              <li>Co-built Fruitarians, a mobile marketplace with machine-learning fruit-freshness detection.</li>
+              <li>Designed and deployed the API on Google App Engine with Node.js, Express and Firebase.</li>
+              <li>Used Google Cloud Storage for object file storage.</li>
+            </ul>
+          </details>
+        </div>
+      </li>
+    </ol>
+
+    <details class="awards">
+      <summary>Selected awards</summary>
+      <ul class="details-list">
+        <li>PKM-AI 2024 — funding recipient (Kemenristekdikti) for “The Impact of Adaptive and Non-Adaptive Learning Rates on MLP, 1D-CNN, and Ensemble Methods for Diamond Price Prediction”.</li>
+        <li>Astranauts by AstraDigital 2024 — Top 7 business-challenge finalist out of 2,000+ registrants; real-time coal shipment, stock and quality monitoring (REST APIs, Apache Kafka, PostgreSQL).</li>
+        <li>I2ASPO 2023 — gold medal for Equisafe: disaster literacy for children with disabilities through animation, games and sign-language translation (Node.js, Express, MongoDB, App Engine).</li>
+      </ul>
+    </details>
+  </div>
+</section>
+
+<section class="sheet" id="writing" aria-labelledby="writing-title">
+  <div class="wrap">
+    <div class="sheet-head">
+      <h2 class="sheet-title" id="writing-title">Writing</h2>
+      <p class="sheet-note">Posts on Go, deployment and logging pipelines. <a href="https://medium.com/@kelanach">All posts on Medium</a>.</p>
+    </div>
+    {{if .Medium}}
+    <ol class="posts">
+      {{range .Medium}}
+      <li>
+        <a class="post" href="{{.Link}}">
+          <span class="post-thumb-wrap">{{if .Image}}<img class="post-thumb" src="{{.Image}}" alt="" width="320" height="213" loading="lazy" decoding="async" referrerpolicy="no-referrer">{{end}}</span>
+          <span class="post-body">
+            <span class="post-top">{{.Date}}</span>
+            <span class="post-title">{{.Title}}</span>
+          </span>
+        </a>
+      </li>
+      {{end}}
+    </ol>
+    {{else}}
+    <p class="empty-note">No articles loaded right now. Read older posts on <a href="https://medium.com/@kelanach">Medium</a>.</p>
+    {{end}}
+  </div>
+</section>
+
+<section class="closing sheet-dark" id="contact" aria-labelledby="contact-cta-title">
+  <div class="wrap">
+    <div class="closing-grid">
+      <div>
+        <h2 id="contact-cta-title">Have a project, or a system to fix?</h2>
+        <p class="cta-lede">Open to conversations about backend work, automation and observability. Email is the fastest way to reach me.</p>
+        <div class="contact-links">
+          <a class="btn btn-solid" href="mailto:kelanachandra7@gmail.com">Email me</a>
+          <button class="btn btn-ghost btn-copy" type="button" data-copy="kelanachandra7@gmail.com">Copy email</button>
+          <a class="btn btn-ghost" href="https://www.linkedin.com/in/kelanach">LinkedIn</a>
+          <a class="btn btn-ghost" href="https://github.com/momokii">GitHub</a>
+        </div>
+        <span class="sr" id="copy-status" role="status" aria-live="polite"></span>
+      </div>
+      <dl class="contact-facts">
+        <div><dt>Location</dt><dd>Gemuruh, Banjarnegara, Central Java, Indonesia (UTC+7)</dd></div>
+        <div><dt>Email</dt><dd><a href="mailto:kelanachandra7@gmail.com">kelanachandra7@gmail.com</a></dd></div>
+        <div><dt>Open to</dt><dd>Backend, automation and observability conversations</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="site-foot">
+    <div class="wrap">
+      <div class="foot-grid">
+        <div>
+          <p class="foot-brand">Kelana Chandra Helyandika</p>
+          <p class="foot-note">Product Engineer — Indonesia</p>
+        </div>
+        <ul class="foot-links" aria-label="Contact links">
+          <li><a href="mailto:kelanachandra7@gmail.com">Email</a></li>
+          <li><a href="https://github.com/momokii">GitHub</a></li>
+          <li><a href="https://www.linkedin.com/in/kelanach">LinkedIn</a></li>
+          <li><a href="https://medium.com/@kelanach">Medium</a></li>
+          <li><a href="https://www.instagram.com/kelanach/">Instagram</a></li>
+          <li><a href="https://drive.google.com/drive/folders/1uwR4Ksk2246u6aORfrnS_MziJ4gPIyRw?usp=sharing">CV (PDF)</a></li>
+        </ul>
+      </div>
+    </div>
+</footer>
 </body>
-
 </html>

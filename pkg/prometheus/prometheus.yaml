@@ -11,4 +11,3 @@ scrape_configs:
     static_configs:
       - targets:
           - myapp:3001
-          - myapp:3082

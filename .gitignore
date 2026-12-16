@@ -1,7 +1,7 @@
 cloudbuild.yaml 
-.dockerignore
 .air.toml
 .env
 
 # folder
 tmp
+e2e/node_modules/

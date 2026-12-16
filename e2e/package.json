@@ -1,0 +1,13 @@
+{
+  "name": "personal-web-go-e2e",
+  "private": true,
+  "type": "module",
+  "description": "Playwright + axe-core end-to-end checks for kelanach.xyz",
+  "scripts": {
+    "test": "node run.mjs"
+  },
+  "dependencies": {
+    "axe-core": "^4.14.1",
+    "playwright-core": "^1.66.0"
+  }
+}
