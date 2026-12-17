@@ -267,7 +267,12 @@
   <div class="wrap">
     <div class="sheet-head">
       <h2 class="sheet-title" id="work-title">Selected work</h2>
-      <p class="sheet-note">Seven projects with the number that mattered. Each card links to the source or the live site.</p>
+      <div class="work-head-side">
+        <p class="sheet-note">Seven projects with the number that mattered. Each card carries a live GitHub snapshot; the public repository index sits below.</p>
+        {{if .GitHub.FetchedAt}}
+        <p class="work-live-line"><span class="live-dot" aria-hidden="true"></span><span>GitHub live: <strong>{{.GitHub.Profile.PublicRepos}} public repos</strong> · last push <time datetime="{{.GitHub.LastPush}}" data-relative>{{.GitHub.LastPushLabel}}</time></span><a href="#work-github">Browse index</a></p>
+        {{end}}
+      </div>
     </div>
     <ol class="project-grid">
       <li class="project" id="work-higth">
@@ -588,11 +593,17 @@
         <div class="gh-head-copy">
           <p class="gh-kicker">Fig. 09 — GitHub index</p>
           <h3 id="gh-title">Also on GitHub</h3>
+          {{if .GitHub.FetchedAt}}
+          <p class="gh-summary" data-gh-summary>{{.GitHub.Profile.PublicRepos}} public repositories · last push <time datetime="{{.GitHub.LastPush}}" data-relative>{{.GitHub.LastPushLabel}}</time></p>
+          <div class="gh-hist" data-gh-hist role="list" aria-label="Repository languages across the account">
+            {{range .GitHub.Languages}}<span class="gh-hist-item" role="listitem"><span>{{.Name}}</span><b>{{.Count}}</b></span>{{end}}
+          </div>
+          {{else}}
           <p class="gh-summary" data-gh-summary>Browse public repositories and recent pushes on <a href="https://github.com/momokii">github.com/momokii</a>.</p>
           <div class="gh-hist" data-gh-hist role="list" aria-label="Repository languages across the account" hidden></div>
+          {{end}}
         </div>
         <div class="gh-actions">
-          <button class="btn btn-solid" type="button" data-gh-load hidden>Load repositories</button>
           <a class="btn btn-ghost" href="https://github.com/momokii">GitHub profile</a>
         </div>
       </div>
@@ -888,29 +899,26 @@
 </body>
 </html>
 {{define "repo-live"}}
-<details class="repo-live">
-  <summary>
-    <span class="repo-live-label">Repo snapshot</span>
-    <span class="repo-live-brief">{{.Commits}} commits</span>
-  </summary>
-  <div class="repo-live-body">
-    {{if .Languages}}
-    <p class="sr">Languages: {{.LanguageSummary}}</p>
-    <svg class="lang-bar" viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-      {{range .Languages}}<rect x="{{printf "%.2f" .Start}}" y="0" width="{{printf "%.2f" .Percent}}" height="8"></rect>{{end}}
-    </svg>
-    <ul class="lang-legend">
-      {{range .Languages}}<li><span class="lang-key"><span class="lang-swatch"></span>{{.Name}} <b>{{printf "%.0f" .Percent}}%</b></span></li>{{end}}
-    </ul>
-    {{end}}
-    <dl class="repo-stats">
-      <div><dt>Commits</dt><dd>{{.Commits}}</dd></div>
-      <div><dt>Last push</dt><dd><time datetime="{{.PushedAt}}" data-relative>{{.PushedLabel}}</time></dd></div>
-      {{with .LatestRelease}}<div><dt>Latest release</dt><dd>{{.}}</dd></div>{{end}}
-      {{if gt .Stars 0}}<div><dt>Stars</dt><dd>{{.Stars}}</dd></div>{{end}}
-      {{if gt .Forks 0}}<div><dt>Forks</dt><dd>{{.Forks}}</dd></div>{{end}}
-    </dl>
-    <p class="repo-live-link"><a href="{{.URL}}">View repository on GitHub</a></p>
+<div class="repo-live">
+  <div class="repo-live-head">
+    <span class="repo-live-label">Live GitHub</span>
+    <a class="repo-live-link" href="{{.URL}}">View repository on GitHub</a>
   </div>
-</details>
+  {{if .Languages}}
+  <p class="sr">Languages: {{.LanguageSummary}}</p>
+  <svg class="lang-bar" viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+    {{range .Languages}}<rect x="{{printf "%.2f" .Start}}" y="0" width="{{printf "%.2f" .Percent}}" height="8"></rect>{{end}}
+  </svg>
+  <ul class="lang-legend">
+    {{range .Languages}}<li><span class="lang-key"><span class="lang-swatch"></span>{{.Name}} <b>{{printf "%.0f" .Percent}}%</b></span></li>{{end}}
+  </ul>
+  {{end}}
+  <dl class="repo-stats">
+    <div><dt>Commits</dt><dd>{{.Commits}}</dd></div>
+    <div><dt>Last push</dt><dd><time datetime="{{.PushedAt}}" data-relative>{{.PushedLabel}}</time></dd></div>
+    {{with .LatestRelease}}<div><dt>Latest release</dt><dd>{{.}}</dd></div>{{end}}
+    {{if gt .Stars 0}}<div><dt>Stars</dt><dd>{{.Stars}}</dd></div>{{end}}
+    {{if gt .Forks 0}}<div><dt>Forks</dt><dd>{{.Forks}}</dd></div>{{end}}
+  </dl>
+</div>
 {{end}}

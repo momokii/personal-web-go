@@ -181,7 +181,6 @@
   // --- GitHub project explorer (one same-origin fetch, client-side filter/sort) ---
   var explorer = document.querySelector("[data-gh-explorer]");
   if (explorer) {
-    var loadBtn = explorer.querySelector("[data-gh-load]");
     var ghPanel = explorer.querySelector("[data-gh-panel]");
     var ghStatus = explorer.querySelector("[data-gh-status]");
     var ghError = explorer.querySelector("[data-gh-error]");
@@ -210,8 +209,6 @@
       showAll: false,
       pageSize: 6
     };
-
-    if (loadBtn) loadBtn.hidden = false;
 
     function setStatus(text) {
       if (ghStatus) ghStatus.textContent = text || "";
@@ -365,7 +362,6 @@
     function loadGitHub() {
       if (ghState.loading || ghState.loaded) return;
       ghState.loading = true;
-      if (loadBtn) { loadBtn.disabled = true; loadBtn.textContent = "Loading…"; }
       if (retryBtn) retryBtn.disabled = true;
       showError(false);
       setStatus("Loading repositories…");
@@ -384,7 +380,6 @@
           ghState.profile = data.profile || {};
           ghState.lastPush = data.last_push || "";
           if (typeof data.username === "string" && data.username) ghState.username = data.username;
-          if (loadBtn) loadBtn.hidden = true;
           if (ghPanel) ghPanel.hidden = false;
           renderSummary();
           renderChips();
@@ -394,11 +389,9 @@
         .catch(function () {
           setStatus("");
           showError(true);
-          if (loadBtn) loadBtn.hidden = false;
         })
         .then(function () {
           ghState.loading = false;
-          if (loadBtn) { loadBtn.disabled = false; loadBtn.textContent = "Load repositories"; }
           if (retryBtn) retryBtn.disabled = false;
         });
     }
@@ -433,8 +426,8 @@
       syncChips();
       renderRepos();
     });
-    if (loadBtn) loadBtn.addEventListener("click", loadGitHub);
     if (retryBtn) retryBtn.addEventListener("click", loadGitHub);
+    loadGitHub();
   }
 
   // --- assistant chat (multi-turn, KB-backed by /api/bot via OpenCode Go) ---

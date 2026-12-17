@@ -246,3 +246,28 @@ Catatan penting untuk desain:
   `/repos/momokii/{highth,zerodrop,go-codecheck,thermavibe,grafa-monit,go-cli-notes,go-sso-web}`,
   `/repos/.../languages`, `/repos/.../releases/latest`,
   `/repos/.../commits?per_page=1`, `/rate_limit`
+
+---
+
+## 7. Iteration 2 — visibility feedback (2026-12-17)
+
+Umpan balik pengguna setelah implementasi lokal: reload halaman terasa "masih sama saja".
+Akar masalahnya bukan fetch/cache (API mengembalikan 7 featured + 30 recent): data GitHub
+disembunyikan di balik `<details>` yang terlipat (hanya baris kecil "Repo snapshot · 39
+commits · +") dan explorer harus diklik serta berada setelah tujuh kartu tinggi.
+
+Perbaikan presentasi (kontrak API, scoring, dan budget panggilan tidak berubah):
+
+- Panel **Live GitHub** selalu terlihat di tiap kartu proyek: SVG language bar, legend,
+  commits, last push relatif, release, dan stars/forks bila > 0.
+- Header **Selected work** menampilkan ringkasan live dari snapshot server + anchor ke index.
+- Explorer dirender dengan summary + histogram dari snapshot server lalu auto-hydrate
+  `/api/github` saat load (tanpa tombol klik); baseline tetap terbaca tanpa JS, sesuai
+  prinsip *progressive enhancement* — "a baseline of essential content and functionality"
+  dengan pengalaman lebih kaya lewat JS
+  ([MDN: Progressive Enhancement](https://developer.mozilla.org/en-US/docs/Glossary/Progressive_Enhancement)).
+- Tombol **Try again** dipertahankan untuk kegagalan fetch; snapshot tetap satu-satunya
+  sumber data UI.
+
+Sumber utama tetap GitHub REST docs di §6 (rate limit, ETag 304, pagination, repos,
+fields) dan data empiris akun `momokii` (§2); tidak ada klaim API baru pada iterasi ini.

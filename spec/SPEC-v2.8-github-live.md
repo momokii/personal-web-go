@@ -4,6 +4,21 @@ Status: implemented (2026-12-17; disetujui lewat "$implement")
 Tanggal: 2026-12-16
 Riset: `docs/GITHUB-LIVE-RESEARCH.md`
 
+## Revision 2026-12-17 — visibility pass (UX feedback lokal)
+
+Karena implementasi awal menyembunyikan fakta GitHub di dalam `<details>` yang terlipat
+dan explorer baru muncul setelah klik di bawah tujuh kartu, tampilan lokal terlihat hampir
+sama saat reload. Revisi ini mengubah presentasi tanpa mengubah kontrak API/scoring/cache:
+
+- Kartu proyek menampilkan panel **Live GitHub** yang selalu terlihat: SVG language bar,
+  legend, commits, last push relatif, latest release, stars/forks (bila > 0), link repo.
+  Tidak ada `<details>` untuk data repo.
+- Header sheet **Selected work** menampilkan baris live dari snapshot server
+  (`GitHub live: N public repos · last push … · Browse index`).
+- Explorer merender summary + histogram bahasa dari snapshot server, lalu JS
+  auto-hydrate `/api/github` sekali saat page load; tombol **Load repositories** dihapus.
+  Tombol **Try again** tetap tersedia untuk state error.
+
 ## Objective
 
 Membuat section **Selected work** dan eksplorasi proyek tidak lagi statis: ambil data

@@ -252,6 +252,15 @@ h2.sheet-title {
 }
 .sheet-note { font-family: var(--mono); font-size: 12px; line-height: 1.65; color: var(--muted); max-width: 38ch; letter-spacing: .02em; }
 .sheet-head .sheet-note { text-align: right; }
+.work-head-side { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; max-width: 46ch; }
+.work-live-line {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px 10px;
+  font-family: var(--mono); font-size: 10.5px; line-height: 1.6; letter-spacing: .03em;
+  text-transform: uppercase; color: var(--muted);
+}
+.work-live-line strong { color: var(--ink); font-weight: 600; }
+.work-live-line a { font-weight: 600; letter-spacing: .06em; }
+.live-dot { display: inline-block; width: 7px; height: 7px; background: var(--flame); flex: none; }
 
 /* about */
 .about-grid {
@@ -326,20 +335,15 @@ h2.sheet-title {
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 
 /* github live snapshot inside project cards */
-.repo-live { margin-top: 12px; border-top: 1px dashed var(--line); padding-top: 2px; }
-.repo-live > summary {
-  display: flex; align-items: center; gap: 10px; min-height: 40px; cursor: pointer;
-  list-style: none; font-family: var(--mono); font-size: 10px; font-weight: 600;
-  letter-spacing: .09em; text-transform: uppercase; color: var(--blue-600);
-}
-.repo-live > summary::-webkit-details-marker { display: none; }
-.repo-live-label { display: inline-flex; align-items: center; gap: 7px; }
+.repo-live { margin-top: 12px; border: 1px solid var(--line); background: var(--paper); padding: 10px 12px 12px; }
+.repo-live-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 10px; }
+.repo-live-label { display: inline-flex; align-items: center; gap: 7px; font-family: var(--mono); font-size: 9.5px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--blue-600); }
 .repo-live-label::before { content: ""; width: 7px; height: 7px; background: var(--flame); flex: none; }
-.repo-live-brief { margin-left: auto; color: var(--muted); letter-spacing: .05em; }
-.repo-live > summary::after { content: "+"; width: 16px; text-align: center; font-size: 14px; line-height: 1; color: var(--blue-600); }
-.repo-live[open] > summary::after { content: "−"; }
-.repo-live > summary:hover { color: var(--blue-700); }
-.repo-live-body { padding: 4px 0 2px; }
+.repo-live-link { font-family: var(--mono); font-size: 9.5px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); text-decoration: none; }
+.repo-live-link:hover { color: var(--blue-600); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.repo-live .lang-bar { margin: 8px 0 9px; }
+.repo-live .lang-legend { margin-bottom: 10px; }
+.repo-live .repo-stats { margin-bottom: 0; }
 .lang-bar { display: block; width: 100%; height: 10px; margin: 8px 0 10px; border: 1px solid var(--line); background: var(--paper); }
 .lang-bar rect:nth-child(1), .lang-legend li:nth-child(1) .lang-swatch { fill: var(--blue-600); background: var(--blue-600); }
 .lang-bar rect:nth-child(2), .lang-legend li:nth-child(2) .lang-swatch { fill: var(--orange); background: var(--orange); }
@@ -354,7 +358,6 @@ h2.sheet-title {
 .repo-stats > div { border-top: 1px solid var(--line); padding-top: 6px; min-width: 0; }
 .repo-stats dt { font-family: var(--mono); font-size: 9px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
 .repo-stats dd { font-size: 13px; line-height: 1.35; color: var(--ink); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.repo-live-link { margin: 0; font-family: var(--mono); font-size: 10px; letter-spacing: .07em; text-transform: uppercase; }
 
 /* github explorer — paper index table under the project grid */
 .gh-explorer {
@@ -641,7 +644,7 @@ button.chip { background: transparent; cursor: pointer; }
   .msg, .tdot { animation: none; }
   .tdot { opacity: .7; transform: none; }
   .btn:active:not(:disabled), .chip:active { transform: none; }
-  a, .btn, .chip, .post, .fig-frame, .nav a::after, .tbar, .tbar-tip, .role, .gh-repo, .repo-live > summary { transition: none; }
+  a, .btn, .chip, .post, .fig-frame, .nav a::after, .tbar, .tbar-tip, .role, .gh-repo { transition: none; }
 }
 
 /* ---------- responsive ---------- */
@@ -668,6 +671,8 @@ button.chip { background: transparent; cursor: pointer; }
   .role { grid-template-columns: 1fr; gap: 10px; padding: 22px 16px; }
   .sheet-head .sheet-note { text-align: left; }
   .sheet-head { flex-direction: column; align-items: flex-start; }
+  .work-head-side { align-items: flex-start; max-width: none; }
+  .work-live-line { justify-content: flex-start; }
   .kb-list > div { grid-template-columns: 1fr; gap: 2px; }
   .gh-repos { grid-template-columns: 1fr; }
 }

@@ -80,10 +80,14 @@ gofmt -l .
   `User-Agent` and optional `Authorization` headers; ETag/`If-None-Match` reuses cached
   bodies on 304; 403/429 honor `Retry-After`/`X-RateLimit-Reset` and serve the stale
   snapshot; upstream failures degrade cards to static content and the explorer to an
-  error state. `/api/github` serves only the cache and holds no secrets. The explorer
-  excludes the profile repo, `personal-web-go`, forks/archived repos and the seven
-  featured repos, requires a 20+ character description, and ranks repos with a
-  deterministic 0–100 score (recency 55, description 20, homepage 8, license 7, stars 10).
+  error state. `/api/github` serves only the cache and holds no secrets. Work cards render
+  an always-visible "Live GitHub" panel (SVG language bar, legend, commits, last push,
+  release, stars/forks when present); the work header shows a live summary anchor, and the
+  explorer auto-hydrates from `/api/github` on page load (SSR summary + histogram, no
+  click needed). The explorer excludes the profile repo, `personal-web-go`, forks/archived
+  repos and the seven featured repos, requires a 20+ character description, and ranks
+  repos with a deterministic 0–100 score (recency 55, description 20, homepage 8,
+  license 7, stars 10).
 - Known deferred: `cloudbuild.yaml` stays outside the repo (deploy parameters live in GCP);
   Fiber v2 is deprecated upstream (v3 migration is a separate project).
 
@@ -109,16 +113,16 @@ E2E_URL=http://100.124.184.116:3002 npm test
 
 It covers landmarks/content invariants, portrait and Medium thumbnails, timeline hover/
 click/Escape, copy email, scrollspy, chat contract (stubbed), the GitHub explorer
-(stubbed `/api/github`: load button, error/retry, search, language chips, sort, show all,
-reset, empty state, expander details when cached), 320–2560 px layouts, reduced motion,
-console errors and axe-core (desktop + mobile).
+(stubbed `/api/github`: auto-load, error/retry, search, language chips, sort, show all,
+reset, empty state, always-visible live card snapshots and header summary when cached),
+320–2560 px layouts, reduced motion, console errors and axe-core (desktop + mobile).
 
 ## Frontend notes
 
 - CSS/JS URLs carry `?v=<sha256 prefix>` computed at startup (`computeAssetVersion`); HTML is
   `Cache-Control: no-cache`, versioned CSS/JS are immutable.
 - Accessibility: skip link, labelled controls, `aria-live` chat log, keyboard-operable timeline
-  with tooltips, native `<details>` repo snapshots with SVG language bars (no inline styles,
+  with tooltips, always-visible live repo snapshots with SVG language bars (no inline styles,
   CSP-safe), labelled explorer controls with `aria-pressed` filter chips, `prefers-reduced-motion`
   support; verified with Playwright and axe-core.
 - Deploy target: Cloud Run (`asia-southeast1`) behind Cloudflare; deploy config is managed

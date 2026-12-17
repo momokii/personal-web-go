@@ -216,7 +216,7 @@ func TestDashboardViewRendersWorkingDrawings(t *testing.T) {
 		`class="project-grid"`,
 		`id="work-github" data-gh-explorer`,
 		`id="gh-title">Also on GitHub</h3>`,
-		`data-gh-load hidden>Load repositories</button>`,
+		`data-gh-summary>Browse public repositories and recent pushes on`,
 		`for="gh-search">Search repositories</label>`,
 		`aria-label="Filter by language"`,
 		`href="https://github.com/momokii/go-codecheck">Source</a>`,
@@ -267,6 +267,9 @@ func TestDashboardViewRendersWorkingDrawings(t *testing.T) {
 		"More on GitHub",
 		`class="project-cta`,
 		`class="repo-live"`,
+		`class="work-live-line"`,
+		`data-gh-load`,
+		"Load repositories",
 	}
 	for _, needle := range unwanted {
 		if strings.Contains(body, needle) {
@@ -763,9 +766,16 @@ func TestDashboardViewWithGitHubSnapshotRendersLiveDetails(t *testing.T) {
 		t.Fatalf("status = %d, want 200", status)
 	}
 	want := []string{
+		`GitHub live:`,
+		`<strong>78 public repos</strong>`,
+		`href="#work-github">Browse index</a>`,
+		`data-gh-summary>78 public repositories · last push`,
+		`datetime="2026-12-16T14:18:57Z"`,
+		`<span>Go</span><b>16</b>`,
+		`<span>TypeScript</span><b>13</b>`,
 		`class="repo-live"`,
-		`Repo snapshot`,
-		`39 commits`,
+		`Live GitHub`,
+		`<dt>Commits</dt><dd>39</dd>`,
 		`class="lang-bar" viewBox="0 0 100 8"`,
 		`x="70.00"`,
 		`width="30.00"`,
@@ -788,6 +798,11 @@ func TestDashboardViewWithGitHubSnapshotRendersLiveDetails(t *testing.T) {
 	// Only the featured repo present in the snapshot should render a live block.
 	if got := strings.Count(body, `class="repo-live"`); got != 1 {
 		t.Errorf("repo-live count = %d, want 1", got)
+	}
+	for _, unwanted := range []string{`<details class="repo-live"`, `data-gh-load`} {
+		if strings.Contains(body, unwanted) {
+			t.Errorf("rendered home should not contain hidden control %q", unwanted)
+		}
 	}
 }
 

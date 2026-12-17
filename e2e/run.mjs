@@ -133,11 +133,6 @@ try {
   let ghRequests = 0;
   await page.route("**/api/github", async (route) => {
     ghRequests++;
-    if (ghRequests === 1) {
-      // Simulate an unavailable snapshot without injecting a browser network error.
-      await route.fulfill({ status: 200, contentType: "application/json", body: "{}" });
-      return;
-    }
     await route.fulfill({ status: 200, contentType: "application/json", body: ghFixture });
   });
   const githubApiRequests = [];
@@ -196,55 +191,48 @@ try {
   }
 
   // GitHub explorer + live repo snapshot checks
+  await page.waitForFunction(() => document.querySelectorAll(".gh-repo").length > 0, null, { timeout: 4000 });
   await page.locator("#work-github").scrollIntoViewIfNeeded();
   await page.waitForTimeout(150);
   const sources = await page.evaluate(() => [...document.querySelectorAll(".project .proj-links a")].filter((a) => a.textContent === "Source").length);
   check("source links on all seven project cards", sources === 7, `sources=${sources}`);
   const live = await page.evaluate(() => {
-    const details = [...document.querySelectorAll(".repo-live")];
+    const blocks = [...document.querySelectorAll(".repo-live")];
     return {
-      count: details.length,
-      times: details.map((d) => {
+      count: blocks.length,
+      visible: blocks.filter((d) => d.offsetParent !== null && !d.hidden).length,
+      svgBars: blocks.filter((d) => d.querySelector("svg.lang-bar rect")).length,
+      legendItems: blocks.filter((d) => d.querySelectorAll(".lang-legend li").length > 0).length,
+      statCells: blocks.filter((d) => d.querySelectorAll(".repo-stats > div").length >= 2).length,
+      times: blocks.map((d) => {
         const t = d.querySelector("time");
         return { dt: t && t.getAttribute("datetime"), text: t && t.textContent, title: t && t.getAttribute("title") };
       }),
-      svgBars: details.filter((d) => d.querySelector("svg.lang-bar rect")).length,
+      hasDetails: !!document.querySelector("details.repo-live"),
     };
   });
   if (live.count > 0) {
     check(
-      "github live details rendered for seven cards",
-      live.count === 7 && live.svgBars === 7 && live.times.every((t) => t.dt && t.text && t.title),
-      JSON.stringify(live)
+      "github live snapshots visible on seven cards",
+      live.count === 7 && live.visible === 7 && live.svgBars === 7 && live.legendItems === 7 && live.statCells === 7 && live.times.every((t) => t.dt && t.text && t.title) && !live.hasDetails,
+      JSON.stringify(live).slice(0, 260)
     );
-    const firstLive = page.locator(".repo-live").first();
-    await firstLive.locator("summary").click();
-    const opened = await firstLive.evaluate((el) => ({
-      open: el.open,
-      text: el.textContent,
-      legend: el.querySelectorAll(".lang-legend li").length,
-      hasLink: !!el.querySelector('a[href*="github.com/momokii/"]'),
-    }));
-    check("repo snapshot expander opens", opened.open && opened.text.includes("Commits") && opened.text.includes("Last push") && opened.legend > 0 && opened.hasLink, JSON.stringify(opened).slice(0, 180));
-    await firstLive.locator("summary").click();
+    const workHead = await page.evaluate(() => {
+      const line = document.querySelector(".work-live-line");
+      return {
+        text: line ? line.textContent.replace(/\s+/g, " ").trim() : "",
+        summary: document.querySelector("[data-gh-summary]").textContent.replace(/\s+/g, " ").trim(),
+        hist: [...document.querySelectorAll(".gh-hist-item")].map((el) => ({ name: el.firstChild && el.firstChild.textContent, count: el.lastChild && el.lastChild.textContent })),
+      };
+    });
+    check(
+      "github live summary visible in work header",
+      workHead.text.includes("GitHub live:") && workHead.text.includes("public repos") && workHead.text.includes("Browse index") && workHead.summary.includes("78 public repositories") && workHead.hist.some((h) => h.name === "Go" && h.count === "16"),
+      JSON.stringify(workHead)
+    );
   } else {
-    console.log("note: server GitHub cache is cold; live expander checks skipped");
+    console.log("note: server GitHub cache is cold; live snapshot header checks skipped");
   }
-  check("github explorer does not fetch on page load", ghRequests === 0, `requests=${ghRequests}`);
-  await page.locator("[data-gh-load]").click();
-  await page.waitForTimeout(150);
-  const ghErr = await page.evaluate(() => {
-    const err = document.querySelector("[data-gh-error]");
-    return {
-      visible: !err.hidden && err.offsetParent !== null,
-      text: err.textContent.replace(/\s+/g, " ").trim(),
-      retryVisible: !document.querySelector("[data-gh-retry]").hidden && err.offsetParent !== null,
-      cards: document.querySelectorAll(".gh-repo").length,
-    };
-  });
-  check("github explorer error state + retry affordance", ghErr.visible && ghErr.text.includes("GitHub data is unavailable right now") && ghErr.retryVisible && ghErr.cards === 0, JSON.stringify(ghErr));
-  await page.locator("[data-gh-retry]").click();
-  await page.waitForFunction(() => document.querySelectorAll(".gh-repo").length > 0, null, { timeout: 3000 });
   const ghLoaded = await page.evaluate(() => ({
     cards: document.querySelectorAll(".gh-repo").length,
     names: [...document.querySelectorAll(".gh-repo-name")].map((el) => el.textContent),
@@ -252,12 +240,12 @@ try {
     summary: document.querySelector("[data-gh-summary]").textContent,
     hist: [...document.querySelectorAll(".gh-hist-item")].map((el) => ({ name: el.firstChild && el.firstChild.textContent, count: el.lastChild && el.lastChild.textContent })),
     status: document.querySelector("[data-gh-status]").textContent,
-    loadHidden: document.querySelector("[data-gh-load]").hidden,
     showAllVisible: !document.querySelector("[data-gh-show-all]").hidden,
     showAllText: document.querySelector("[data-gh-show-all]").textContent,
     errorHidden: document.querySelector("[data-gh-error]").hidden,
+    hasLoadButton: !!document.querySelector("[data-gh-load]"),
   }));
-  check("github explorer loads once with six repos", ghRequests === 2 && ghLoaded.loadHidden && ghLoaded.errorHidden && ghLoaded.cards === 6, JSON.stringify(ghLoaded));
+  check("github explorer auto-loads once with six repos", ghRequests === 1 && ghLoaded.hasLoadButton === false && ghLoaded.errorHidden && ghLoaded.cards === 6, JSON.stringify(ghLoaded));
   check("github explorer default signal order", ghLoaded.names[0] === "kevelry" && ghLoaded.firstHref === "https://github.com/momokii/kevelry", JSON.stringify(ghLoaded.names));
   check("github explorer summary + histogram", ghLoaded.summary.includes("78 public repositories") && ghLoaded.summary.includes("last push") && ghLoaded.hist.some((h) => h.name === "Go" && h.count === "16"), JSON.stringify({ summary: ghLoaded.summary, hist: ghLoaded.hist }));
   check("github explorer show-all affordance", ghLoaded.showAllVisible && ghLoaded.showAllText === "Show all 8 repositories", JSON.stringify(ghLoaded.showAllText));
@@ -313,7 +301,7 @@ try {
   }));
   check("github explorer show all", ghAll.cards === 8 && ghAll.showAllHidden && ghAll.status.includes("Showing 8 of 8"), JSON.stringify(ghAll));
   await page.locator("[data-gh-reset]").click();
-  check("github explorer reuses single snapshot", ghRequests === 2, `requests=${ghRequests}`);
+  check("github explorer reuses single snapshot", ghRequests === 1, `requests=${ghRequests}`);
 
   // timeline interaction
   await page.locator("#experience").scrollIntoViewIfNeeded();
@@ -394,6 +382,38 @@ try {
   check("no console errors", consoleErrors.length === 0, consoleErrors.slice(0, 2).join(" | "));
   await ctx.close();
 
+  // ---------- github explorer error + retry (auto-load failure) ----------
+  {
+    const ectx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    const ep = await ectx.newPage();
+    let attempts = 0;
+    await ep.route("**/api/nowplaying", (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ state: "off" }) }));
+    await ep.route("**/api/github", async (route) => {
+      attempts++;
+      if (attempts === 1) {
+        await route.fulfill({ status: 200, contentType: "application/json", body: "{}" });
+        return;
+      }
+      await route.fulfill({ status: 200, contentType: "application/json", body: ghFixture });
+    });
+    await ep.goto(BASE + "/", { waitUntil: "load" });
+    await ep.waitForFunction(() => !document.querySelector("[data-gh-error]").hidden, null, { timeout: 3000 });
+    const err = await ep.evaluate(() => ({
+      text: document.querySelector("[data-gh-error]").textContent.replace(/\s+/g, " ").trim(),
+      retryVisible: !document.querySelector("[data-gh-retry]").hidden && document.querySelector("[data-gh-error]").offsetParent !== null,
+      cards: document.querySelectorAll(".gh-repo").length,
+    }));
+    check("github explorer error state + retry affordance", err.text.includes("GitHub data is unavailable right now") && err.retryVisible && err.cards === 0, JSON.stringify(err));
+    await ep.locator("[data-gh-retry]").click();
+    await ep.waitForFunction(() => document.querySelectorAll(".gh-repo").length > 0, null, { timeout: 3000 });
+    const recovered = await ep.evaluate(() => ({
+      cards: document.querySelectorAll(".gh-repo").length,
+      errorHidden: document.querySelector("[data-gh-error]").hidden,
+    }));
+    check("github explorer retry recovers", attempts === 2 && recovered.cards === 6 && recovered.errorHidden, JSON.stringify({ attempts, recovered }));
+    await ectx.close();
+  }
+
   // ---------- mobile ----------
   const mctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
   await mctx.addInitScript({ path: AXE_PATH });
@@ -401,9 +421,7 @@ try {
   await mobile.route("**/api/nowplaying", (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ state: "off" }) }));
   await mobile.route("**/api/github", (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(ghSnapshot()) }));
   await mobile.goto(BASE + "/", { waitUntil: "load" });
-  await mobile.waitForTimeout(300);
-  await mobile.locator("[data-gh-load]").click();
-  await mobile.waitForFunction(() => document.querySelectorAll(".gh-repo").length > 0, null, { timeout: 3000 });
+  await mobile.waitForFunction(() => document.querySelectorAll(".gh-repo").length > 0, null, { timeout: 4000 });
   const mob = await mobile.evaluate(() => ({ overflowX: document.documentElement.scrollWidth > window.innerWidth, cards: document.querySelectorAll(".gh-repo").length }));
   check("mobile layout with explorer", !mob.overflowX && mob.cards === 6, JSON.stringify(mob));
   if (!process.env.E2E_SKIP_AXE) {
