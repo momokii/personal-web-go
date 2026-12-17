@@ -96,23 +96,12 @@ func (h *dashboardHandler) NowPlaying(c *fiber.Ctx) error {
 }
 
 // githubSnapshot returns the cached GitHub snapshot (or the cold-cache empty
-// payload) with a non-nil featured index for template lookups. It never
-// touches the network.
+// payload). It never touches the network.
 func (h *dashboardHandler) githubSnapshot() github.Snapshot {
-	gh := github.EmptySnapshot(h.github.Username())
 	if snap, ok := h.github.Cached(); ok {
-		gh = snap
+		return snap
 	}
-	if len(gh.Featured) > 0 {
-		idx := make(map[string]github.Featured, len(gh.Featured))
-		for _, f := range gh.Featured {
-			idx[f.Slug] = f
-		}
-		gh.FeaturedBySlug = idx
-	} else if gh.FeaturedBySlug == nil {
-		gh.FeaturedBySlug = map[string]github.Featured{}
-	}
-	return gh
+	return github.EmptySnapshot(h.github.Username())
 }
 
 // DashboardView renders the single-page portfolio. Medium posts and the GitHub

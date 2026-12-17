@@ -72,45 +72,45 @@
         </div>
       </div>
 
-      <aside class="diagram" aria-label="System map of selected projects">
-        <div class="diagram-head"><span>Fig. A — System map</span><span class="live">Live</span></div>
-        <svg class="schematic" viewBox="0 0 520 460" role="group" aria-label="System map connecting Kelana to seven projects: Higth, Zerodrop, Codecheck, Thermavibe, Grafana, Go CLI Notes and Go SSO">
+      <aside class="diagram" aria-label="Site map">
+        <div class="diagram-head"><span>Fig. A — Site map</span><span class="live">Live</span></div>
+        <svg class="schematic" viewBox="0 0 520 460" role="group" aria-label="System map connecting Kelana to GitHub overview, assistant, about, experience, writing, contact and selected work">
           <rect width="520" height="460" fill="url(#gridb)"/>
 
-          <a class="node" href="#work-higth" aria-label="Higth project">
+          <a class="node" href="#work" aria-label="GitHub overview">
             <path class="wire" pathLength="1" d="M140 62 H162 V212 H180"/>
             <rect x="22" y="40" width="118" height="44"/>
-            <text x="81" y="67" text-anchor="middle">HIGTH</text>
+            <text x="81" y="67" text-anchor="middle">GITHUB</text>
           </a>
-          <a class="node" href="#work-zerodrop" aria-label="Zerodrop project">
+          <a class="node" href="#assistant" aria-label="Assistant">
             <path class="wire" pathLength="1" d="M380 62 H358 V212 H340"/>
             <rect x="380" y="40" width="118" height="44"/>
-            <text x="439" y="67" text-anchor="middle">ZERODROP</text>
+            <text x="439" y="67" text-anchor="middle">ASSISTANT</text>
           </a>
-          <a class="node" href="#work-codecheck" aria-label="Codecheck project">
+          <a class="node" href="#about" aria-label="About">
             <path class="wire" pathLength="1" d="M402 198 H360 V228 H340"/>
             <rect x="402" y="176" width="96" height="44"/>
-            <text x="450" y="203" text-anchor="middle">CODECHECK</text>
+            <text x="450" y="203" text-anchor="middle">ABOUT</text>
           </a>
-          <a class="node" href="#work-thermavibe" aria-label="Thermavibe project">
+          <a class="node" href="#experience" aria-label="Experience">
             <path class="wire" pathLength="1" d="M356 394 H318 V262"/>
             <rect x="356" y="372" width="140" height="44"/>
-            <text x="426" y="399" text-anchor="middle">THERMAVIBE</text>
+            <text x="426" y="399" text-anchor="middle">EXPERIENCE</text>
           </a>
-          <a class="node" href="#work-grafana" aria-label="Grafana Monitor Setup project">
+          <a class="node" href="#writing" aria-label="Writing">
             <path class="wire" pathLength="1" d="M260 398 V262"/>
             <rect x="196" y="398" width="128" height="44"/>
-            <text x="260" y="425" text-anchor="middle">GRAFANA</text>
+            <text x="260" y="425" text-anchor="middle">WRITING</text>
           </a>
-          <a class="node" href="#work-cli-notes" aria-label="Go CLI Notes project">
+          <a class="node" href="#contact" aria-label="Contact">
             <path class="wire" pathLength="1" d="M146 394 H204 V262"/>
             <rect x="24" y="372" width="122" height="44"/>
-            <text x="85" y="399" text-anchor="middle">CLI NOTES</text>
+            <text x="85" y="399" text-anchor="middle">CONTACT</text>
           </a>
-          <a class="node" href="#work-sso" aria-label="Go SSO project">
+          <a class="node" href="#selected-work" aria-label="Work">
             <path class="wire" pathLength="1" d="M118 198 H150 V228 H180"/>
             <rect x="22" y="176" width="96" height="44"/>
-            <text x="70" y="203" text-anchor="middle">GO SSO</text>
+            <text x="70" y="203" text-anchor="middle">WORK</text>
           </a>
 
           <g class="center">
@@ -129,7 +129,7 @@
             <animateMotion dur="5.9s" begin="2.8s" repeatCount="indefinite" path="M356 394 H318 V262"/>
           </circle>
         </svg>
-        <div class="diagram-foot"><span>Select a node to open the case</span><span>Rev {{.Revised}}</span></div>
+        <div class="diagram-foot"><span>Select a node to jump</span><span>Rev {{.Revised}}</span></div>
       </aside>
     </div>
   </div>
@@ -266,377 +266,124 @@
 <section class="sheet" id="work" aria-labelledby="work-title">
   <div class="wrap">
     <div class="sheet-head">
-      <h2 class="sheet-title" id="work-title">Selected work</h2>
+      <h2 class="sheet-title" id="work-title">Open source</h2>
       <div class="work-head-side">
-        <p class="sheet-note">Seven projects with the number that mattered. Each card carries a live GitHub snapshot; the public repository index sits below.</p>
+        <p class="sheet-note">A live reading of my public GitHub: account-level charts first, then the selected work ranked automatically from repository signals.</p>
         {{if .GitHub.FetchedAt}}
-        <p class="work-live-line"><span class="live-dot" aria-hidden="true"></span><span>GitHub live: <strong>{{.GitHub.Profile.PublicRepos}} public repos</strong> · last push <time datetime="{{.GitHub.LastPush}}" data-relative>{{.GitHub.LastPushLabel}}</time></span><a href="#work-github">Browse index</a></p>
+        <p class="work-live-line"><span class="live-dot" aria-hidden="true"></span><span>GitHub live: <strong>{{.GitHub.Profile.PublicRepos}} public repos</strong> · last push <time datetime="{{.GitHub.LastPush}}" data-relative>{{.GitHub.LastPushLabel}}</time></span><a href="#selected-work">Jump to selected work</a></p>
         {{end}}
       </div>
     </div>
-    <ol class="project-grid">
-      <li class="project" id="work-higth">
-        <figure class="fig fig-card">
-          <div class="fig-frame"><svg viewBox="0 0 480 300" role="img" aria-label="Latency curve falling from 200 ms to 5 ms beside BRIN index blocks and a Redis cache-aside label">
-            <rect width="480" height="300" fill="url(#gridp)"/>
-            <path class="ln-thin" d="M54 34 V228 H446"/>
-            <text class="t-label" x="64" y="30">QUERY LATENCY / P95</text>
-            <circle cx="78" cy="66" r="4.5" class="fill-blue"/>
-            <path class="ln-dash" d="M78 66 H446"/>
-            <text x="88" y="58">200 ms</text>
-            <path class="ln-accent" d="M78 66 C 150 78, 210 120, 268 168 S 388 212, 416 218"/>
-            <circle cx="178" cy="100" r="3.5" class="fill-blue"/>
-            <circle cx="282" cy="182" r="3.5" class="fill-blue"/>
-            <circle cx="416" cy="218" r="5.5" class="fill-accent"/>
-            <text class="t-big" x="330" y="184">5 ms</text>
-            <text class="t-label" x="332" y="200">AFTER</text>
-            <rect x="60" y="246" width="11" height="11" class="fill-blue"/>
-            <text class="t-label" x="78" y="255">BRIN INDEX</text>
-            <rect x="168" y="246" width="15" height="11" class="ln-dash"/>
-            <text class="t-label" x="190" y="255">REDIS CACHE-ASIDE</text>
-          </svg></div>
-        </figure>
-        <div class="project-body">
-          <h3>Higth</h3>
-          <p class="project-desc">Time-series store for 50 million IoT rows, queried in under 5 ms.</p>
-          <div class="metric">
-            <span class="metric-before">200 ms</span>
-            <svg class="metric-arrow" viewBox="0 0 28 12" fill="none" aria-hidden="true"><path d="M1 6h24M19 1l6 5-6 5" stroke="currentColor" stroke-width="1.6"/></svg>
-            <span class="sr">changed to</span>
-            <span class="metric-after">5 ms</span>
-            <span class="metric-note">p95 query</span>
-          </div>
-          <div class="project-foot">
-            <span class="stack">Go, PostgreSQL BRIN, Redis</span>
-            <span class="proj-links"><a class="chip chip-sm" href="https://github.com/momokii/highth">Source</a></span>
-          </div>
-          {{with index $.GitHub.FeaturedBySlug "higth"}}{{if .Exists}}{{template "repo-live" .}}{{end}}{{end}}
-        </div>
-      </li>
-      <li class="project" id="work-zerodrop">
-        <figure class="fig fig-card">
-          <div class="fig-frame"><svg viewBox="0 0 480 300" role="img" aria-label="Thermal receipt carrying a QR code and a burn-on-read stamp, next to a padlock">
-            <rect width="480" height="300" fill="url(#gridp)"/>
-            <rect x="160" y="24" width="180" height="14" class="fill-paper"/>
-            <rect x="160" y="24" width="180" height="14" class="ln"/>
-            <path class="fill-white" d="M170 44 H330 V258 l-20 12 -20 -12 -20 12 -20 -12 -20 12 -20 -12 -20 12 -20 -12 Z" stroke="#1546B8" stroke-width="1.5"/>
-            <text class="t-label" x="250" y="64" text-anchor="middle">ZERODROP</text>
-            <path class="ln-thin" d="M186 72 H314"/>
-            <rect x="196" y="86" width="28" height="28" fill="#0B1B36"/>
-            <rect x="202" y="92" width="16" height="16" fill="#FFFFFF"/>
-            <rect x="206" y="96" width="8" height="8" fill="#0B1B36"/>
-            <rect x="258" y="86" width="28" height="28" fill="#0B1B36"/>
-            <rect x="264" y="92" width="16" height="16" fill="#FFFFFF"/>
-            <rect x="268" y="96" width="8" height="8" fill="#0B1B36"/>
-            <rect x="196" y="148" width="28" height="28" fill="#0B1B36"/>
-            <rect x="202" y="154" width="16" height="16" fill="#FFFFFF"/>
-            <rect x="206" y="158" width="8" height="8" fill="#0B1B36"/>
-            <rect x="232" y="88" width="6" height="6" fill="#0B1B36"/>
-            <rect x="246" y="100" width="6" height="6" fill="#0B1B36"/>
-            <rect x="232" y="114" width="6" height="6" fill="#0B1B36"/>
-            <rect x="246" y="128" width="6" height="6" fill="#0B1B36"/>
-            <rect x="232" y="142" width="6" height="6" class="fill-accent"/>
-            <rect x="264" y="146" width="6" height="6" fill="#0B1B36"/>
-            <rect x="278" y="158" width="6" height="6" fill="#0B1B36"/>
-            <rect x="244" y="164" width="6" height="6" fill="#0B1B36"/>
-            <rect x="262" y="172" width="6" height="6" fill="#0B1B36"/>
-            <text class="t-label" x="250" y="198" text-anchor="middle">SCAN TO DECRYPT</text>
-            <path class="ln-dash" d="M190 206 H310"/>
-            <path class="ln-thin" d="M196 220 H304"/>
-            <path class="ln-thin" d="M196 232 H282"/>
-            <text class="t-accent" x="250" y="258" text-anchor="middle" font-family="Archivo, sans-serif" font-weight="800" font-size="14" transform="rotate(-4 250 254)">BURN ON READ</text>
-            <path class="ln" d="M78 160 V138 a18 18 0 0 1 36 0 V160"/>
-            <rect x="68" y="160" width="56" height="44" class="fill-white"/>
-            <rect x="68" y="160" width="56" height="44" class="ln"/>
-            <circle cx="96" cy="178" r="5" class="fill-accent"/>
-            <path d="M96 183 V194" stroke="#D8410F" stroke-width="3"/>
-            <path class="ln-dash" d="M126 174 H166"/>
-            <text class="t-label" x="36" y="52">BROWSER ENCRYPTS</text>
-            <text class="t-label" x="36" y="66">SERVER SEES ZERO</text>
-          </svg></div>
-        </figure>
-        <div class="project-body">
-          <h3>Zerodrop</h3>
-          <p class="project-desc">Browser-encrypted credentials printed as a QR code on thermal paper, wiped on read.</p>
-          <div class="metric">
-            <span class="metric-before">server-side bytes</span>
-            <svg class="metric-arrow" viewBox="0 0 28 12" fill="none" aria-hidden="true"><path d="M1 6h24M19 1l6 5-6 5" stroke="currentColor" stroke-width="1.6"/></svg>
-            <span class="sr">changed to</span>
-            <span class="metric-after">0</span>
-            <span class="metric-note">zero knowledge</span>
-          </div>
-          <div class="project-foot">
-            <span class="stack">Browser crypto, thermal printer</span>
-            <span class="proj-links"><a class="chip chip-sm" href="https://github.com/momokii/zerodrop">Source</a></span>
-          </div>
-          {{with index $.GitHub.FeaturedBySlug "zerodrop"}}{{if .Exists}}{{template "repo-live" .}}{{end}}{{end}}
-        </div>
-      </li>
-      <li class="project" id="work-codecheck">
-        <figure class="fig fig-card">
-          <div class="fig-frame"><svg viewBox="0 0 480 300" role="img" aria-label="Editor window with a highlighted vulnerable line under a scan bracket and a verified shield">
-            <rect width="480" height="300" fill="url(#gridp)"/>
-            <rect x="48" y="42" width="320" height="204" class="fill-white"/>
-            <rect x="48" y="42" width="320" height="204" class="ln"/>
-            <path class="ln-thin" d="M48 70 H368"/>
-            <rect x="61" y="52" width="8" height="8" class="fill-blue"/>
-            <rect x="75" y="52" width="8" height="8" class="fill-blue"/>
-            <rect x="89" y="52" width="8" height="8" class="fill-blue"/>
-            <text class="t-label" x="110" y="62">SCAN.GO</text>
-            <path d="M70 92 H196" class="ln" stroke-opacity=".65"/>
-            <path d="M88 112 H258" class="ln" stroke-opacity=".65"/>
-            <path d="M88 132 H214" class="ln" stroke-opacity=".65"/>
-            <rect x="78" y="142" width="204" height="20" fill="#FFE1D4"/>
-            <path d="M96 152 H246" class="ln-accent"/>
-            <path d="M88 174 H238" class="ln" stroke-opacity=".65"/>
-            <path d="M88 194 H168" class="ln" stroke-opacity=".65"/>
-            <path d="M70 214 H130" class="ln" stroke-opacity=".65"/>
-            <path class="ln-accent" d="M72 150 V138 H86"/>
-            <path class="ln-accent" d="M288 150 V162 H274"/>
-            <path class="ln-accent" d="M72 154 V166 H86"/>
-            <path class="ln-accent" d="M288 154 V142 H274"/>
-            <circle cx="152" cy="152" r="15" fill="none" stroke="#D8410F" stroke-width="2.4"/>
-            <path d="M163 163 L180 180" stroke="#D8410F" stroke-width="2.6"/>
-            <path class="fill-paper" d="M410 52 L442 70 V106 L410 124 L378 106 V70 Z" stroke="#1546B8" stroke-width="2"/>
-            <path d="M394 88 l11 11 l22 -24" fill="none" stroke="#D8410F" stroke-width="3"/>
-            <path class="ln-dash" d="M368 130 H376"/>
-            <text class="t-label" x="48" y="272">SEMGREP ENGINE / LOCAL SCAN</text>
-            <text class="t-label" x="48" y="286">PRE-COMMIT / SQLITE HISTORY</text>
-          </svg></div>
-        </figure>
-        <div class="project-body">
-          <h3>Codecheck</h3>
-          <p class="project-desc">Desktop scanner that runs Semgrep locally, so vulnerabilities surface before a commit.</p>
-          <div class="project-foot">
-            <span class="stack">Semgrep, desktop app, SQLite</span>
-            <span class="proj-links"><a class="chip chip-sm" href="https://codecheck.kelanach.xyz">Site</a><a class="chip chip-sm" href="https://github.com/momokii/go-codecheck">Source</a></span>
-          </div>
-          {{with index $.GitHub.FeaturedBySlug "codecheck"}}{{if .Exists}}{{template "repo-live" .}}{{end}}{{end}}
-        </div>
-      </li>
-      <li class="project" id="work-thermavibe">
-        <figure class="fig fig-card">
-          <div class="fig-frame"><svg viewBox="0 0 480 300" role="img" aria-label="Webcam feeding a thermal printer that outputs a portrait receipt with a QRIS payment mark">
-            <rect width="480" height="300" fill="url(#gridp)"/>
-            <path class="ln-accent" d="M38 60 V48 H50"/>
-            <path class="ln-accent" d="M124 60 V48 H112"/>
-            <path class="ln-accent" d="M38 132 V144 H50"/>
-            <path class="ln-accent" d="M124 132 V144 H112"/>
-            <circle cx="81" cy="96" r="33" class="fill-white"/>
-            <circle cx="81" cy="96" r="33" class="ln"/>
-            <circle cx="81" cy="96" r="15" class="fill-blue"/>
-            <path class="ln-dash" d="M116 112 H160"/>
-            <circle cx="132" cy="112" r="2.5" class="fill-accent"/>
-            <path class="fill-white" d="M160 196 V100 l17 -12 17 12 17 -12 17 12 17 -12 17 12 17 -12 17 12 0 96 Z" stroke="#1546B8" stroke-width="1.5"/>
-            <rect x="196" y="104" width="64" height="70" fill="none" stroke="#1546B8" stroke-opacity=".45" stroke-width="1"/>
-            <circle cx="228" cy="130" r="13" class="fill-paper"/>
-            <circle cx="228" cy="130" r="13" class="ln"/>
-            <path class="fill-paper" d="M207 164 c0 -14 9 -24 21 -24 s21 10 21 24" stroke="#1546B8" stroke-width="2"/>
-            <rect x="262" y="146" width="24" height="24" fill="none" stroke="#D8410F" stroke-width="2"/>
-            <rect x="268" y="152" width="5" height="5" class="fill-accent"/>
-            <rect x="276" y="158" width="5" height="5" class="fill-accent"/>
-            <rect x="266" y="162" width="6" height="6" class="fill-accent"/>
-            <text class="t-label" x="274" y="186" text-anchor="middle">QRIS</text>
-            <rect x="120" y="196" width="230" height="66" class="fill-white"/>
-            <rect x="120" y="196" width="230" height="66" class="ln"/>
-            <rect x="152" y="206" width="140" height="6" class="fill-blue"/>
-            <circle cx="328" cy="222" r="4" class="fill-accent"/>
-            <path class="ln-thin" d="M156 246 H226"/>
-            <path class="ln-thin" d="M156 252 H204"/>
-            <text class="t-label" x="44" y="164">WEBCAM</text>
-            <text class="t-label" x="128" y="284">AI PHOTOBOOTH / THERMAL PRINT</text>
-          </svg></div>
-        </figure>
-        <div class="project-body">
-          <h3>Thermavibe</h3>
-          <p class="project-desc">Webcam plus thermal printer turned into an autonomous AI photobooth with QRIS payments.</p>
-          <div class="project-foot">
-            <span class="stack">Go, generative AI, QRIS, thermal printer</span>
-            <span class="proj-links"><a class="chip chip-sm" href="https://thermavibe.kelanach.xyz">Site</a><a class="chip chip-sm" href="https://github.com/momokii/thermavibe">Source</a></span>
-          </div>
-          {{with index $.GitHub.FeaturedBySlug "thermavibe"}}{{if .Exists}}{{template "repo-live" .}}{{end}}{{end}}
-        </div>
-      </li>
-      <li class="project" id="work-grafana">
-        <figure class="fig fig-card">
-          <div class="fig-frame"><svg viewBox="0 0 480 300" role="img" aria-label="Monitor showing a latency chart, throughput bars and an alert log">
-            <rect width="480" height="300" fill="url(#gridp)"/>
-            <rect x="56" y="40" width="368" height="198" class="fill-white"/>
-            <rect x="56" y="40" width="368" height="198" class="ln"/>
-            <path class="ln" d="M240 238 V258"/>
-            <path class="ln" d="M198 258 H282"/>
-            <rect x="72" y="56" width="150" height="88" class="fill-paper" stroke="#1546B8" stroke-opacity=".35" stroke-width="1"/>
-            <text class="t-label" x="82" y="72">LATENCY</text>
-            <path class="ln-thin" d="M82 88 H212"/>
-            <path class="ln-thin" d="M82 108 H212"/>
-            <path class="ln-accent" d="M82 124 L104 110 L122 118 L144 92 L166 102 L188 82 L210 88"/>
-            <rect x="232" y="56" width="176" height="88" class="fill-paper" stroke="#1546B8" stroke-opacity=".35" stroke-width="1"/>
-            <text class="t-label" x="242" y="72">THROUGHPUT</text>
-            <rect x="244" y="112" width="12" height="22" class="fill-blue"/>
-            <rect x="264" y="102" width="12" height="32" class="fill-blue"/>
-            <rect x="284" y="116" width="12" height="18" class="fill-blue"/>
-            <rect x="304" y="94" width="12" height="40" class="fill-blue"/>
-            <rect x="324" y="106" width="12" height="28" class="fill-blue"/>
-            <rect x="344" y="86" width="12" height="48" class="fill-accent"/>
-            <rect x="364" y="100" width="12" height="34" class="fill-blue"/>
-            <rect x="72" y="154" width="336" height="70" class="fill-paper" stroke="#1546B8" stroke-opacity=".35" stroke-width="1"/>
-            <text class="t-label" x="82" y="170">LOGS / ALERTS</text>
-            <circle cx="88" cy="184" r="3" class="fill-blue"/>
-            <path class="ln-thin" d="M100 184 H250"/>
-            <circle cx="88" cy="198" r="3" class="fill-accent"/>
-            <path class="ln-accent" d="M100 198 H312"/>
-            <circle cx="88" cy="212" r="3" class="fill-blue"/>
-            <path class="ln-thin" d="M100 212 H214"/>
-            <text class="t-label" x="56" y="286">DOCKER COMPOSE / REMOTE DISCOVERY / MULTI-CHANNEL ALERTS</text>
-          </svg></div>
-        </figure>
-        <div class="project-body">
-          <h3>Grafana Monitor Setup</h3>
-          <p class="project-desc">CLI wizard that provisions a Docker Compose observability stack with alerts.</p>
-          <div class="project-foot">
-            <span class="stack">Docker Compose, Prometheus, Grafana</span>
-            <span class="proj-links"><a class="chip chip-sm" href="https://github.com/momokii/grafa-monit">Source</a></span>
-          </div>
-          {{with index $.GitHub.FeaturedBySlug "grafana"}}{{if .Exists}}{{template "repo-live" .}}{{end}}{{end}}
-        </div>
-      </li>
-      <li class="project" id="work-cli-notes">
-        <figure class="fig fig-card">
-          <div class="fig-frame"><svg viewBox="0 0 480 300" role="img" aria-label="Terminal syncing notes beside two linked note cards">
-            <rect width="480" height="300" fill="url(#gridp)"/>
-            <rect x="36" y="44" width="236" height="196" class="fill-white"/>
-            <rect x="36" y="44" width="236" height="196" class="ln"/>
-            <path class="ln-thin" d="M36 70 H272"/>
-            <rect x="49" y="53" width="8" height="8" class="fill-blue"/>
-            <rect x="63" y="53" width="8" height="8" class="fill-blue"/>
-            <text class="t-label" x="82" y="62">NOTES</text>
-            <text x="52" y="98"><tspan class="t-accent">$</tspan> notes sync</text>
-            <text x="52" y="122"><tspan class="t-accent">$</tspan> notes link grafana</text>
-            <text x="52" y="146"><tspan class="t-accent">$</tspan> notes push</text>
-            <rect x="52" y="162" width="130" height="6" class="fill-blue" opacity=".28"/>
-            <rect x="52" y="176" width="96" height="6" class="fill-blue" opacity=".28"/>
-            <rect x="52" y="190" width="158" height="6" class="fill-blue" opacity=".28"/>
-            <rect x="52" y="212" width="8" height="12" class="fill-blue"/>
-            <rect x="306" y="70" width="138" height="80" class="fill-white"/>
-            <rect x="306" y="70" width="138" height="80" class="ln"/>
-            <text class="t-label" x="320" y="90">GRAFANA</text>
-            <path class="ln-thin" d="M320 102 H410"/>
-            <path class="ln-thin" d="M320 114 H386"/>
-            <path class="ln-thin" d="M320 126 H398"/>
-            <rect x="306" y="178" width="138" height="80" class="fill-white"/>
-            <rect x="306" y="178" width="138" height="80" class="ln"/>
-            <text class="t-label" x="320" y="198">LOKI</text>
-            <path class="ln-thin" d="M320 210 H410"/>
-            <path class="ln-thin" d="M320 222 H372"/>
-            <path class="ln-thin" d="M320 234 H396"/>
-            <path class="ln-accent" d="M375 154 V174"/>
-            <path d="M369 160 L375 154 L381 160" fill="none" stroke="#D8410F" stroke-width="2"/>
-            <path d="M369 168 L375 174 L381 168" fill="none" stroke="#D8410F" stroke-width="2"/>
-            <text class="t-label" x="36" y="272">VIM / TWO-WAY LINKS / REMOTE SYNC</text>
-          </svg></div>
-        </figure>
-        <div class="project-body">
-          <h3>Go CLI Notes</h3>
-          <p class="project-desc">Terminal notes synced across servers, with Vim integration and two-way wiki links.</p>
-          <div class="project-foot">
-            <span class="stack">Go, Vim, API</span>
-            <span class="proj-links"><a class="chip chip-sm" href="https://cli-notes.kelanach.xyz">Site</a><a class="chip chip-sm" href="https://github.com/momokii/go-cli-notes">Source</a></span>
-          </div>
-          {{with index $.GitHub.FeaturedBySlug "cli-notes"}}{{if .Exists}}{{template "repo-live" .}}{{end}}{{end}}
-        </div>
-      </li>
-      <li class="project" id="work-sso">
-        <figure class="fig fig-card">
-          <div class="fig-frame"><svg viewBox="0 0 480 300" role="img" aria-label="Keyhole at the centre of four connected project apps">
-            <rect width="480" height="300" fill="url(#gridp)"/>
-            <circle cx="240" cy="150" r="82" class="ln-dash" stroke-opacity=".45"/>
-            <path class="ln-thin" d="M193 136 L168 100 H150"/>
-            <path class="ln-thin" d="M287 136 L312 100 H330"/>
-            <path class="ln-thin" d="M193 168 L168 204 H150"/>
-            <path class="ln-thin" d="M287 168 L312 204 H330"/>
-            <circle cx="150" cy="100" r="3" class="fill-blue"/>
-            <circle cx="330" cy="100" r="3" class="fill-blue"/>
-            <circle cx="150" cy="204" r="3" class="fill-blue"/>
-            <circle cx="330" cy="204" r="3" class="fill-blue"/>
-            <path class="fill-white" d="M240 96 L288 123 V177 L240 204 L192 177 V123 Z" stroke="#1546B8" stroke-width="2"/>
-            <circle cx="240" cy="142" r="11" class="fill-accent"/>
-            <path class="fill-accent" d="M233 150 h14 l4 24 h-22 Z"/>
-            <rect x="54" y="72" width="96" height="42" class="fill-white"/>
-            <rect x="54" y="72" width="96" height="42" class="ln"/>
-            <text class="t-label" x="102" y="98" text-anchor="middle">GITHUB</text>
-            <rect x="330" y="72" width="96" height="42" class="fill-white"/>
-            <rect x="330" y="72" width="96" height="42" class="ln"/>
-            <text class="t-label" x="378" y="98" text-anchor="middle">PROJECTS</text>
-            <rect x="54" y="196" width="96" height="42" class="fill-white"/>
-            <rect x="54" y="196" width="96" height="42" class="ln"/>
-            <text class="t-label" x="102" y="222" text-anchor="middle">CLI NOTES</text>
-            <rect x="330" y="196" width="96" height="42" class="fill-white"/>
-            <rect x="330" y="196" width="96" height="42" class="ln"/>
-            <text class="t-label" x="378" y="222" text-anchor="middle">MEDIUM</text>
-            <text class="t-label" x="240" y="254" text-anchor="middle">ONE KEY / MANY APPS</text>
-          </svg></div>
-        </figure>
-        <div class="project-body">
-          <h3>Go SSO</h3>
-          <p class="project-desc">One login across my side projects, wired into my GitHub work.</p>
-          <div class="project-foot">
-            <span class="stack">Go, SSO</span>
-            <span class="proj-links"><a class="chip chip-sm" href="https://sso.kelanach.xyz/home">Site</a><a class="chip chip-sm" href="https://github.com/momokii/go-sso-web">Source</a></span>
-          </div>
-          {{with index $.GitHub.FeaturedBySlug "sso"}}{{if .Exists}}{{template "repo-live" .}}{{end}}{{end}}
-        </div>
-      </li>
-    </ol>
 
-    <section class="gh-explorer" id="work-github" data-gh-explorer aria-labelledby="gh-title">
-      <div class="gh-head">
-        <div class="gh-head-copy">
-          <p class="gh-kicker">Fig. 09 — GitHub index</p>
-          <h3 id="gh-title">Also on GitHub</h3>
-          {{if .GitHub.FetchedAt}}
-          <p class="gh-summary" data-gh-summary>{{.GitHub.Profile.PublicRepos}} public repositories · last push <time datetime="{{.GitHub.LastPush}}" data-relative>{{.GitHub.LastPushLabel}}</time></p>
-          <div class="gh-hist" data-gh-hist role="list" aria-label="Repository languages across the account">
-            {{range .GitHub.Languages}}<span class="gh-hist-item" role="listitem"><span>{{.Name}}</span><b>{{.Count}}</b></span>{{end}}
-          </div>
-          {{else}}
-          <p class="gh-summary" data-gh-summary>Browse public repositories and recent pushes on <a href="https://github.com/momokii">github.com/momokii</a>.</p>
-          <div class="gh-hist" data-gh-hist role="list" aria-label="Repository languages across the account" hidden></div>
-          {{end}}
+    {{if .GitHub.FetchedAt}}
+    <section class="gh-overview" id="github-overview" aria-labelledby="overview-title">
+      <div class="gh-overview-head">
+        <div>
+          <p class="gh-kicker">Fig. 09 — Repository overview</p>
+          <h3 id="overview-title">GitHub overview</h3>
         </div>
-        <div class="gh-actions">
-          <a class="btn btn-ghost" href="https://github.com/momokii">GitHub profile</a>
+        <dl class="ov-stats">
+          <div><dt>Public repos</dt><dd>{{.GitHub.Profile.PublicRepos}}</dd></div>
+          <div><dt>Pushed · 12 mo</dt><dd>{{.GitHub.Overview.ActiveLast12Months}}</dd></div>
+          <div><dt>Languages</dt><dd>{{.GitHub.Overview.LanguagesUsed}}</dd></div>
+          <div><dt>Stars</dt><dd>{{.GitHub.Overview.TotalStars}}</dd></div>
+        </dl>
+      </div>
+      <div class="ov-grid">
+        <div class="ov-pulse">
+          <div class="ov-label"><span>Repository pulse</span><span class="ov-sub">Repos by latest push · last 12 months</span></div>
+          <p class="sr">Repositories by latest push month: {{.GitHub.Overview.PulseSummary}}</p>
+          <ol class="pulse-plot" aria-hidden="true">
+            {{range .GitHub.Overview.PushedByMonth}}
+            <li class="pulse-col" title="{{.FullLabel}}: {{.Count}} {{if eq .Count 1}}repo{{else}}repos{{end}}">
+              <span class="pulse-count">{{.Count}}</span>
+              <svg class="pulse-bar{{if .Peak}} is-peak{{end}}" viewBox="0 0 100 100" preserveAspectRatio="none" focusable="false">
+                <rect x="0" y="{{printf "%.1f" .Y}}" width="100" height="{{printf "%.1f" .Percent}}"></rect>
+              </svg>
+              <span class="pulse-month">{{.Label}}</span>
+            </li>
+            {{end}}
+          </ol>
+        </div>
+        <div class="ov-lang">
+          <div class="ov-label"><span>Language mix</span><span class="ov-sub">Primary language · repos</span></div>
+          <p class="sr">Repositories by primary language: {{.GitHub.Overview.LanguageSummary}}</p>
+          <ul class="mix-list" aria-hidden="true">
+            {{range .GitHub.Overview.TopLanguages}}
+            <li class="mix-row">
+              <span class="mix-name">{{.Name}}</span>
+              <span class="mix-track"><svg viewBox="0 0 100 6" preserveAspectRatio="none" focusable="false"><rect width="{{printf "%.1f" .BarPercent}}" height="6"></rect></svg></span>
+              <span class="mix-count">{{.Count}}</span>
+            </li>
+            {{end}}
+          </ul>
         </div>
       </div>
-      <p class="gh-status" data-gh-status role="status" aria-live="polite"></p>
-      <div class="gh-error empty-note" data-gh-error role="alert" hidden>
-        GitHub data is unavailable right now. <a href="https://github.com/momokii">Browse on GitHub</a>
-        <button class="chip chip-sm" type="button" data-gh-retry>Try again</button>
-      </div>
-      <div class="gh-panel" data-gh-panel hidden>
-        <div class="gh-controls">
-          <div class="gh-field">
-            <label for="gh-search">Search repositories</label>
-            <input id="gh-search" name="gh-search" type="search" placeholder="Filter by name or description" autocomplete="off" maxlength="100">
-          </div>
-          <div class="gh-field gh-field-sort">
-            <label for="gh-sort">Sort</label>
-            <select id="gh-sort" name="gh-sort">
-              <option value="signal">Signal</option>
-              <option value="pushed">Recently pushed</option>
-              <option value="name">Name</option>
-              <option value="stars">Stars</option>
-            </select>
-          </div>
-        </div>
-        <div class="gh-chips" data-gh-chips role="group" aria-label="Filter by language"></div>
-        <p class="empty-note" data-gh-empty hidden>No repositories match those filters.</p>
-        <ol class="gh-repos" data-gh-repos></ol>
-        <div class="gh-foot">
-          <button class="chip chip-sm" type="button" data-gh-show-all hidden>Show all</button>
-          <button class="chip chip-sm" type="button" data-gh-reset hidden>Reset filters</button>
-        </div>
+      <div class="gh-overview-foot">
+        <p>Charts update from public repository metadata on each refresh. Pulse counts repositories whose latest push falls in a month; mix shows each repository's primary language.</p>
+        <a class="chip chip-sm" href="https://github.com/momokii">All repositories on GitHub</a>
       </div>
     </section>
+    {{end}}
+
+    <div class="selected-head">
+      <div>
+        <p class="gh-kicker">Fig. 10 — Auto-ranked from GitHub</p>
+        <h3 id="selected-work" class="selected-title">Selected work</h3>
+        <p class="selected-note">Six public repositories ranked from live GitHub metadata by recency, description clarity, homepage, license and stars. New pushes and stronger repos enter automatically.</p>
+      </div>
+    </div>
+
+    {{if .GitHub.Selected}}
+    <ol class="work-grid">
+      {{range .GitHub.Selected}}
+      <li class="work-card" id="work-{{.Name}}">
+        <div class="work-card-top">
+          <span class="work-rank">{{printf "%02d" .Rank}}</span>
+          <span class="work-repo-path">github.com/{{$.GitHub.Username}}/{{.Name}}</span>
+          {{if .Language}}<span class="work-lang">{{.Language}}</span>{{end}}
+        </div>
+        <h4 class="work-name"><a href="{{.URL}}">{{.Name}}</a></h4>
+        <p class="work-desc">{{.Description}}</p>
+        <div class="work-signature">
+          {{if .Languages}}
+          <p class="sr">Languages: {{.LanguageSummary}}</p>
+          <svg class="lang-bar" viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+            {{range .Languages}}<rect x="{{printf "%.2f" .Start}}" y="0" width="{{printf "%.2f" .Percent}}" height="8"></rect>{{end}}
+          </svg>
+          <ul class="lang-legend" aria-hidden="true">
+            {{range .Languages}}<li><span class="lang-key"><span class="lang-swatch"></span>{{.Name}} <b>{{printf "%.0f" .Percent}}%</b></span></li>{{end}}
+          </ul>
+          {{else}}
+          <p class="work-signature-empty">Language bytes unavailable right now.</p>
+          {{end}}
+          <dl class="repo-stats">
+            <div><dt>Commits</dt><dd>{{.Commits}}</dd></div>
+            <div><dt>Last push</dt><dd><time datetime="{{.PushedAt}}" data-relative>{{.PushedLabel}}</time></dd></div>
+            {{with .LatestRelease}}<div><dt>Latest release</dt><dd>{{.}}</dd></div>{{end}}
+            {{if gt .Stars 0}}<div><dt>Stars</dt><dd>{{.Stars}}</dd></div>{{end}}
+            {{if gt .Forks 0}}<div><dt>Forks</dt><dd>{{.Forks}}</dd></div>{{end}}
+            {{if .License}}<div><dt>License</dt><dd>{{.License}}</dd></div>{{end}}
+          </dl>
+        </div>
+        <div class="work-card-foot">
+          <span class="work-created">Started {{.CreatedLabel}}</span>
+          <span class="proj-links">
+            {{if .Homepage}}<a class="chip chip-sm" href="{{.Homepage}}">Live site</a>{{end}}
+            <a class="chip chip-sm" href="{{.URL}}">Repository</a>
+          </span>
+        </div>
+      </li>
+      {{end}}
+    </ol>
+    {{else if .GitHub.FetchedAt}}
+    <p class="empty-note">No public repositories with enough documentation to rank right now. See <a href="https://github.com/momokii">github.com/momokii</a>.</p>
+    {{else}}
+    <div class="empty-note">
+      <p>Live GitHub data is unavailable right now. The overview and selected work refresh automatically when the GitHub API is reachable.</p>
+      <p><a href="https://github.com/momokii">Browse github.com/momokii</a></p>
+    </div>
+    {{end}}
   </div>
 </section>
 
@@ -898,27 +645,3 @@
 </footer>
 </body>
 </html>
-{{define "repo-live"}}
-<div class="repo-live">
-  <div class="repo-live-head">
-    <span class="repo-live-label">Live GitHub</span>
-    <a class="repo-live-link" href="{{.URL}}">View repository on GitHub</a>
-  </div>
-  {{if .Languages}}
-  <p class="sr">Languages: {{.LanguageSummary}}</p>
-  <svg class="lang-bar" viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-    {{range .Languages}}<rect x="{{printf "%.2f" .Start}}" y="0" width="{{printf "%.2f" .Percent}}" height="8"></rect>{{end}}
-  </svg>
-  <ul class="lang-legend">
-    {{range .Languages}}<li><span class="lang-key"><span class="lang-swatch"></span>{{.Name}} <b>{{printf "%.0f" .Percent}}%</b></span></li>{{end}}
-  </ul>
-  {{end}}
-  <dl class="repo-stats">
-    <div><dt>Commits</dt><dd>{{.Commits}}</dd></div>
-    <div><dt>Last push</dt><dd><time datetime="{{.PushedAt}}" data-relative>{{.PushedLabel}}</time></dd></div>
-    {{with .LatestRelease}}<div><dt>Latest release</dt><dd>{{.}}</dd></div>{{end}}
-    {{if gt .Stars 0}}<div><dt>Stars</dt><dd>{{.Stars}}</dd></div>{{end}}
-    {{if gt .Forks 0}}<div><dt>Forks</dt><dd>{{.Forks}}</dd></div>{{end}}
-  </dl>
-</div>
-{{end}}

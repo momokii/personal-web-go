@@ -184,14 +184,10 @@ func TestDashboardViewRendersWorkingDrawings(t *testing.T) {
 
 	want := []string{
 		"Kelana Chandra Helyandika",
-		`id="work-title">Selected work</h2>`,
-		"Higth",
-		"50 million",
-		"Zerodrop",
-		"Thermavibe",
-		"Grafana Monitor Setup",
-		"Go CLI Notes",
-		"Go SSO",
+		`id="work-title">Open source</h2>`,
+		`id="selected-work" class="selected-title">Selected work</h3>`,
+		`class="work-head-side"`,
+		"Live GitHub data is unavailable right now.",
 		"Junior Product Engineer",
 		`<label for="chat-input">Your question</label>`,
 		`href="/assets/css/site.css?v=test123"`,
@@ -213,16 +209,6 @@ func TestDashboardViewRendersWorkingDrawings(t *testing.T) {
 		"Knowledge base",
 		"https://www.instagram.com/kelanach/",
 		`id="assistant-title">Ask my assistant</h2>`,
-		`class="project-grid"`,
-		`id="work-github" data-gh-explorer`,
-		`id="gh-title">Also on GitHub</h3>`,
-		`data-gh-summary>Browse public repositories and recent pushes on`,
-		`for="gh-search">Search repositories</label>`,
-		`aria-label="Filter by language"`,
-		`href="https://github.com/momokii/go-codecheck">Source</a>`,
-		`href="https://github.com/momokii/thermavibe">Source</a>`,
-		`href="https://github.com/momokii/go-cli-notes">Source</a>`,
-		`href="https://github.com/momokii/go-sso-web">Source</a>`,
 		`class="post-thumb-wrap"`,
 		`class="post-thumb" src="https://cdn-images-1.medium.com/v2/resize:fit:320/1*img1.jpeg" alt="" width="320" height="213" loading="lazy" decoding="async" referrerpolicy="no-referrer"`,
 		"Post 6",
@@ -266,10 +252,14 @@ func TestDashboardViewRendersWorkingDrawings(t *testing.T) {
 		`id="work-more"`,
 		"More on GitHub",
 		`class="project-cta`,
+		`class="project-grid"`,
 		`class="repo-live"`,
+		`class="gh-explorer"`,
 		`class="work-live-line"`,
 		`data-gh-load`,
 		"Load repositories",
+		`id="github-overview"`,
+		`class="work-card"`,
 	}
 	for _, needle := range unwanted {
 		if strings.Contains(body, needle) {
@@ -634,36 +624,55 @@ func sampleGitHubSnapshot() github.Snapshot {
 	snap.Profile = github.Profile{PublicRepos: 78, Followers: 5, AccountCreated: "2021-01-25T08:50:19Z"}
 	snap.LastPush = "2026-12-16T14:18:57Z"
 	snap.LastPushLabel = "16 Dec 2026"
-	snap.Languages = []github.LanguageCount{{Name: "Go", Count: 16}, {Name: "TypeScript", Count: 13}}
-	release := "v2.0.0"
-	featured := github.Featured{
-		Slug:            "higth",
-		Repo:            "highth",
-		URL:             "https://github.com/momokii/highth",
-		Exists:          true,
-		Languages:       []github.Language{{Name: "Go", Bytes: 70, Percent: 70, Start: 0}, {Name: "Other", Bytes: 30, Percent: 30, Start: 70}},
-		LanguageSummary: "Go 70%, Other 30%",
-		Stars:           3,
-		Forks:           1,
-		CreatedAt:       "2026-03-19T08:24:43Z",
-		PushedAt:        "2026-12-01T10:00:00Z",
-		PushedLabel:     "1 Dec 2026",
-		Commits:         39,
-		LatestRelease:   &release,
+
+	monthNames := []string{"Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"}
+	monthCounts := []int{1, 2, 1, 0, 2, 1, 1, 0, 2, 3, 4, 10}
+	months := make([]github.MonthCount, 12)
+	pulseParts := make([]string, 0, 12)
+	for i, name := range monthNames {
+		count := monthCounts[i]
+		pct := float64(count) / 10 * 100
+		y := 100 - pct
+		full := name + " 2026"
+		months[i] = github.MonthCount{
+			Month: fmt.Sprintf("2026-%02d", i+1), Label: name, FullLabel: full,
+			Count: count, Percent: pct, Y: y, Peak: i == 11,
+		}
+		pulseParts = append(pulseParts, fmt.Sprintf("%s: %d", full, count))
 	}
-	snap.Featured = []github.Featured{featured}
-	snap.FeaturedBySlug = map[string]github.Featured{"higth": featured}
-	snap.Recent = []github.RecentRepo{{
-		Name:        "kevelry",
-		Description: "Self-hosted CVE intelligence with explainable prioritization and replayable snapshots.",
-		Language:    "TypeScript",
-		Stars:       3,
-		PushedAt:    "2026-12-14T10:00:00Z",
-		CreatedAt:   "2026-11-20T10:00:00Z",
-		HasHomepage: true,
-		HasLicense:  true,
-		Score:       95.4,
-		URL:         "https://github.com/momokii/kevelry",
+	snap.Overview = github.Overview{
+		TotalStars: 35, TotalForks: 2, ActiveLast12Months: 39, LanguagesUsed: 4,
+		PushedByMonth: months,
+		TopLanguages: []github.LanguageCount{
+			{Name: "Go", Count: 10, Share: 26.3, BarPercent: 100},
+			{Name: "Python", Count: 10, Share: 26.3, BarPercent: 100},
+			{Name: "TypeScript", Count: 10, Share: 26.3, BarPercent: 100},
+			{Name: "Shell", Count: 8, Share: 21.1, BarPercent: 80},
+		},
+		PulseSummary:    strings.Join(pulseParts, ", "),
+		LanguageSummary: "Go 10, Python 10, TypeScript 10, Shell 8",
+	}
+
+	release := "v1.4.0"
+	snap.Selected = []github.SelectedRepo{{
+		Rank:            1,
+		Name:            "kevelry",
+		Description:     "Self-hosted CVE intelligence with explainable prioritization and replayable snapshots.",
+		URL:             "https://github.com/momokii/kevelry",
+		Homepage:        "https://kevelry.example",
+		License:         "MIT",
+		Language:        "TypeScript",
+		Languages:       []github.Language{{Name: "TypeScript", Bytes: 70, Percent: 70, Start: 0}, {Name: "Go", Bytes: 20, Percent: 20, Start: 70}, {Name: "Shell", Bytes: 10, Percent: 10, Start: 90}},
+		LanguageSummary: "TypeScript 70%, Go 20%, Shell 10%",
+		Commits:         112,
+		Stars:           6,
+		Forks:           2,
+		CreatedAt:       "2026-11-16T15:00:00Z",
+		CreatedLabel:    "16 Nov 2026",
+		PushedAt:        "2026-12-16T15:00:00Z",
+		PushedLabel:     "16 Dec 2026",
+		LatestRelease:   &release,
+		Score:           100,
 	}}
 	return snap
 }
@@ -687,17 +696,26 @@ func TestGitHubSnapshotColdReturnsEmptyContract(t *testing.T) {
 		"username":   `"momokii"`,
 		"fetched_at": "null",
 		"profile":    "{}",
-		"featured":   "[]",
-		"recent":     "[]",
-		"languages":  "[]",
+		"selected":   "[]",
 	}
 	for key, expected := range want {
 		if got := strings.TrimSpace(string(fields[key])); got != expected {
 			t.Errorf("%s = %s, want %s", key, got, expected)
 		}
 	}
-	if _, ok := fields["featured_by_slug"]; ok {
-		t.Error("featured_by_slug must not be serialized")
+	for _, legacy := range []string{"featured", "recent", "languages", "featured_by_slug"} {
+		if _, ok := fields[legacy]; ok {
+			t.Errorf("legacy field %q must not be serialized", legacy)
+		}
+	}
+	var overview map[string]json.RawMessage
+	if err := json.Unmarshal(fields["overview"], &overview); err != nil {
+		t.Fatalf("overview unmarshal: %v", err)
+	}
+	for _, key := range []string{"pushed_by_month", "top_languages"} {
+		if got := strings.TrimSpace(string(overview[key])); got != "[]" {
+			t.Errorf("overview.%s = %s, want []", key, got)
+		}
 	}
 	if gh.didRefresh() {
 		t.Fatal("/api/github must not trigger an upstream Refresh")
@@ -716,13 +734,12 @@ func TestGitHubSnapshotWarmReturnsCacheWithoutRefresh(t *testing.T) {
 		t.Fatalf("content-type = %q", ct)
 	}
 	var got struct {
-		Username  string                 `json:"username"`
-		FetchedAt *string                `json:"fetched_at"`
-		Profile   github.Profile         `json:"profile"`
-		LastPush  string                 `json:"last_push"`
-		Languages []github.LanguageCount `json:"languages"`
-		Featured  []github.Featured      `json:"featured"`
-		Recent    []github.RecentRepo    `json:"recent"`
+		Username  string                `json:"username"`
+		FetchedAt *string               `json:"fetched_at"`
+		Profile   github.Profile        `json:"profile"`
+		LastPush  string                `json:"last_push"`
+		Overview  github.Overview       `json:"overview"`
+		Selected  []github.SelectedRepo `json:"selected"`
 	}
 	if err := json.Unmarshal([]byte(body), &got); err != nil {
 		t.Fatalf("invalid json: %v (%s)", err, body)
@@ -733,31 +750,33 @@ func TestGitHubSnapshotWarmReturnsCacheWithoutRefresh(t *testing.T) {
 	if got.Profile.PublicRepos != 78 || got.Profile.Followers != 5 || got.Profile.AccountCreated != "2021-01-25T08:50:19Z" {
 		t.Errorf("profile = %+v", got.Profile)
 	}
-	if got.LastPush != "2026-12-16T14:18:57Z" || len(got.Languages) != 2 || got.Languages[0].Name != "Go" {
-		t.Errorf("last_push/languages = %q / %+v", got.LastPush, got.Languages)
+	if got.LastPush != "2026-12-16T14:18:57Z" {
+		t.Errorf("last_push = %q", got.LastPush)
 	}
-	if len(got.Featured) != 1 {
-		t.Fatalf("featured len = %d", len(got.Featured))
+	if got.Overview.ActiveLast12Months != 39 || len(got.Overview.PushedByMonth) != 12 || !got.Overview.PushedByMonth[11].Peak || len(got.Overview.TopLanguages) != 4 || got.Overview.TopLanguages[0].Name != "Go" {
+		t.Errorf("overview = %+v", got.Overview)
 	}
-	f := got.Featured[0]
-	if f.Slug != "higth" || !f.Exists || f.Commits != 39 || f.LatestRelease == nil || *f.LatestRelease != "v2.0.0" {
-		t.Errorf("featured = %+v", f)
+	if len(got.Selected) != 1 {
+		t.Fatalf("selected len = %d", len(got.Selected))
 	}
-	if len(f.Languages) != 2 || f.Languages[0].Name != "Go" || f.Languages[0].Percent != 70 {
-		t.Errorf("featured languages = %+v", f.Languages)
+	sel := got.Selected[0]
+	if sel.Name != "kevelry" || sel.Rank != 1 || sel.Score != 100 || sel.Commits != 112 || sel.LatestRelease == nil || *sel.LatestRelease != "v1.4.0" {
+		t.Errorf("selected = %+v", sel)
 	}
-	if len(got.Recent) != 1 || got.Recent[0].Name != "kevelry" || got.Recent[0].Score != 95.4 || got.Recent[0].URL != "https://github.com/momokii/kevelry" {
-		t.Errorf("recent = %+v", got.Recent)
+	if sel.License != "MIT" || sel.Homepage != "https://kevelry.example" || len(sel.Languages) != 3 || sel.Languages[0].Name != "TypeScript" {
+		t.Errorf("selected properties = %+v", sel)
 	}
-	if strings.Contains(body, "featured_by_slug") {
-		t.Error("featured_by_slug leaked into JSON")
+	for _, legacy := range []string{`"featured"`, `"recent"`, `"featured_by_slug"`} {
+		if strings.Contains(body, legacy) {
+			t.Errorf("legacy field %s leaked into JSON", legacy)
+		}
 	}
 	if gh.didRefresh() {
 		t.Fatal("/api/github must not trigger an upstream Refresh")
 	}
 }
 
-func TestDashboardViewWithGitHubSnapshotRendersLiveDetails(t *testing.T) {
+func TestDashboardViewWithGitHubSnapshotRendersOverviewAndSelected(t *testing.T) {
 	gh := &stubGitHub{snapshot: sampleGitHubSnapshot(), cached: true}
 	app := newTestAppWithGitHub(t, warmMediumClient(t, mediumServer(t, 1).URL+"/"), gh)
 
@@ -768,24 +787,37 @@ func TestDashboardViewWithGitHubSnapshotRendersLiveDetails(t *testing.T) {
 	want := []string{
 		`GitHub live:`,
 		`<strong>78 public repos</strong>`,
-		`href="#work-github">Browse index</a>`,
-		`data-gh-summary>78 public repositories · last push`,
-		`datetime="2026-12-16T14:18:57Z"`,
-		`<span>Go</span><b>16</b>`,
-		`<span>TypeScript</span><b>13</b>`,
-		`class="repo-live"`,
-		`Live GitHub`,
-		`<dt>Commits</dt><dd>39</dd>`,
+		`href="#selected-work">Jump to selected work</a>`,
+		`id="github-overview"`,
+		`id="overview-title">GitHub overview</h3>`,
+		`<dt>Public repos</dt><dd>78</dd>`,
+		`<dt>Pushed · 12 mo</dt><dd>39</dd>`,
+		`<dt>Languages</dt><dd>4</dd>`,
+		`<dt>Stars</dt><dd>35</dd>`,
+		`class="pulse-plot"`,
+		`class="pulse-bar is-peak"`,
+		`Repositories by latest push month: `,
+		`Repositories by primary language: Go 10, Python 10, TypeScript 10, Shell 8`,
+		`class="mix-row"`,
+		`id="selected-work" class="selected-title">Selected work</h3>`,
+		`class="work-card" id="work-kevelry"`,
+		`class="work-rank">01</span>`,
+		`github.com/momokii/kevelry`,
+		`<a href="https://github.com/momokii/kevelry">kevelry</a>`,
+		`Self-hosted CVE intelligence`,
 		`class="lang-bar" viewBox="0 0 100 8"`,
 		`x="70.00"`,
-		`width="30.00"`,
-		`Languages: Go 70%, Other 30%`,
+		`width="20.00"`,
+		`Languages: TypeScript 70%, Go 20%, Shell 10%`,
 		`<b>70%</b>`,
-		`v2.0.0`,
-		`datetime="2026-12-01T10:00:00Z"`,
+		`<dt>Commits</dt><dd>112</dd>`,
+		`v1.4.0`,
+		`datetime="2026-12-16T15:00:00Z"`,
 		`data-relative`,
-		`1 Dec 2026`,
-		`View repository on GitHub`,
+		`16 Dec 2026`,
+		`Started 16 Nov 2026`,
+		`href="https://kevelry.example">Live site</a>`,
+		`href="https://github.com/momokii/kevelry">Repository</a>`,
 	}
 	for _, needle := range want {
 		if !strings.Contains(body, needle) {
@@ -795,31 +827,47 @@ func TestDashboardViewWithGitHubSnapshotRendersLiveDetails(t *testing.T) {
 	if !gh.didRefresh() {
 		t.Fatal("DashboardView should request a background GitHub refresh")
 	}
-	// Only the featured repo present in the snapshot should render a live block.
-	if got := strings.Count(body, `class="repo-live"`); got != 1 {
-		t.Errorf("repo-live count = %d, want 1", got)
+	if got := strings.Count(body, `class="pulse-col"`); got != 12 {
+		t.Errorf("pulse columns = %d, want 12", got)
 	}
-	for _, unwanted := range []string{`<details class="repo-live"`, `data-gh-load`} {
+	if got := strings.Count(body, `class="mix-row"`); got != 4 {
+		t.Errorf("language mix rows = %d, want 4", got)
+	}
+	if got := strings.Count(body, `class="work-card"`); got != 1 {
+		t.Errorf("work cards = %d, want 1", got)
+	}
+	for _, unwanted := range []string{`class="project-grid"`, `class="project-cta`, `class="gh-explorer"`, `class="repo-live"`, `Also on GitHub`, `data-gh-load`, `Load repositories`} {
 		if strings.Contains(body, unwanted) {
-			t.Errorf("rendered home should not contain hidden control %q", unwanted)
+			t.Errorf("rendered home should not contain legacy element %q", unwanted)
 		}
 	}
 }
 
 func TestDashboardViewEscapesGitHubFields(t *testing.T) {
 	snap := github.EmptySnapshot("momokii")
+	fetched := time.Date(2026, 12, 16, 15, 0, 0, 0, time.UTC)
+	snap.FetchedAt = &fetched
+	snap.LastPush = "2026-12-16T14:18:57Z"
+	snap.LastPushLabel = "16 Dec 2026"
+	snap.Overview = github.Overview{
+		PushedByMonth:   []github.MonthCount{{Month: "2026-12", Label: "Dec", FullLabel: "Dec 2026", Count: 1, Percent: 100, Y: 0, Peak: true}},
+		TopLanguages:    []github.LanguageCount{{Name: "Go<b>", Count: 1, Share: 100, BarPercent: 100}},
+		PulseSummary:    "Dec 2026: 1",
+		LanguageSummary: "Go<b> 1",
+	}
 	release := "v1<b>tag</b>"
-	f := github.Featured{
-		Slug: "higth", Repo: "highth", URL: "https://github.com/momokii/highth", Exists: true,
+	snap.Selected = []github.SelectedRepo{{
+		Rank: 1, Name: "safe-repo", Description: "Desc <script>alert(1)</script> and more.",
+		URL: "https://github.com/momokii/safe-repo", Language: "Go<b>",
 		Languages:       []github.Language{{Name: "Go<b>", Bytes: 100, Percent: 100}},
 		LanguageSummary: "Go<b> 100%",
+		Commits:         3,
 		PushedAt:        "2026-12-01T10:00:00Z",
 		PushedLabel:     "1 Dec 2026",
-		Commits:         39,
+		CreatedAt:       "2026-11-01T10:00:00Z",
+		CreatedLabel:    "1 Nov 2026",
 		LatestRelease:   &release,
-	}
-	snap.Featured = []github.Featured{f}
-	snap.FeaturedBySlug = map[string]github.Featured{"higth": f}
+	}}
 	gh := &stubGitHub{snapshot: snap, cached: true}
 	app := newTestAppWithGitHub(t, warmMediumClient(t, mediumServer(t, 0).URL+"/"), gh)
 
@@ -827,12 +875,12 @@ func TestDashboardViewEscapesGitHubFields(t *testing.T) {
 	if status != fiber.StatusOK {
 		t.Fatalf("status = %d, want 200", status)
 	}
-	for _, dangerous := range []string{"Go<b>", "v1<b>tag</b>", "Go<b> 100%"} {
+	for _, dangerous := range []string{"Go<b>", "v1<b>tag</b>", "Go<b> 100%", "<script>alert(1)</script>"} {
 		if strings.Contains(body, dangerous) {
 			t.Errorf("rendered HTML contains unescaped GitHub field %q", dangerous)
 		}
 	}
-	for _, escaped := range []string{"Go&lt;b&gt;", "v1&lt;b&gt;tag&lt;/b&gt;", "Go&lt;b&gt; 100%"} {
+	for _, escaped := range []string{"Go&lt;b&gt;", "v1&lt;b&gt;tag&lt;/b&gt;", "Go&lt;b&gt; 100%", "Desc &lt;script&gt;alert(1)&lt;/script&gt; and more."} {
 		if !strings.Contains(body, escaped) {
 			t.Errorf("rendered HTML missing escaped GitHub field %q", escaped)
 		}

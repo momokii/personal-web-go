@@ -1,7 +1,7 @@
 // Package github fetches public profile and repository metadata for the
-// portfolio's GitHub-backed project layer. All requests are serial, cached in
-// memory with an adaptive TTL, and revalidate with ETags so the page never
-// blocks on the upstream API and tokens stay server-side.
+// portfolio's live GitHub overview and dynamically selected work. All requests
+// are serial, cached in memory with an adaptive TTL, and revalidate with ETags
+// so the page never blocks on the upstream API and tokens stay server-side.
 package github
 
 import (
@@ -27,15 +27,16 @@ const (
 	DefaultTokenTTL   = 20 * time.Minute
 	DefaultNoTokenTTL = 60 * time.Minute
 
-	defaultTimeout      = 8 * time.Second
-	failureBackoff      = time.Minute
-	maxRepoPages        = 3
-	maxRecent           = 30
-	minDescriptionRune  = 20
-	maxRecentPerPageCap = 30
-	apiVersion          = "2022-11-28"
-	userAgent           = "kelanach-web/1.0"
-	maxResponseBytes    = 8 << 20
+	defaultTimeout       = 8 * time.Second
+	failureBackoff       = time.Minute
+	maxRepoPages         = 3
+	selectedLimit        = 6
+	overviewMonths       = 12
+	maxOverviewLanguages = 8
+	minDescriptionRune   = 20
+	apiVersion           = "2022-11-28"
+	userAgent            = "kelanach-web/1.0"
+	maxResponseBytes     = 8 << 20
 )
 
 type Config struct {
@@ -59,20 +60,53 @@ type Language struct {
 	Start   float64 `json:"-"`
 }
 
-type Featured struct {
-	Slug            string     `json:"slug"`
-	Repo            string     `json:"repo"`
+type MonthCount struct {
+	Month     string  `json:"month"`
+	Label     string  `json:"label"`
+	FullLabel string  `json:"full_label"`
+	Count     int     `json:"count"`
+	Percent   float64 `json:"percent"`
+	Y         float64 `json:"-"`
+	Peak      bool    `json:"peak"`
+}
+
+type LanguageCount struct {
+	Name       string  `json:"name"`
+	Count      int     `json:"count"`
+	Share      float64 `json:"share"`
+	BarPercent float64 `json:"bar_percent"`
+}
+
+type Overview struct {
+	TotalStars         int             `json:"total_stars"`
+	TotalForks         int             `json:"total_forks"`
+	ActiveLast12Months int             `json:"active_last_12_months"`
+	LanguagesUsed      int             `json:"languages_used"`
+	PushedByMonth      []MonthCount    `json:"pushed_by_month"`
+	TopLanguages       []LanguageCount `json:"top_languages"`
+	PulseSummary       string          `json:"-"`
+	LanguageSummary    string          `json:"-"`
+}
+
+type SelectedRepo struct {
+	Rank            int        `json:"rank"`
+	Name            string     `json:"name"`
+	Description     string     `json:"description"`
 	URL             string     `json:"url"`
-	Exists          bool       `json:"exists"`
+	Homepage        string     `json:"homepage,omitempty"`
+	License         string     `json:"license,omitempty"`
+	Language        string     `json:"language"`
 	Languages       []Language `json:"languages"`
 	LanguageSummary string     `json:"-"`
+	Commits         int        `json:"commits"`
 	Stars           int        `json:"stars"`
 	Forks           int        `json:"forks"`
 	CreatedAt       string     `json:"created_at"`
+	CreatedLabel    string     `json:"-"`
 	PushedAt        string     `json:"pushed_at"`
 	PushedLabel     string     `json:"-"`
-	Commits         int        `json:"commits"`
 	LatestRelease   *string    `json:"latest_release"`
+	Score           float64    `json:"score"`
 }
 
 type Profile struct {
@@ -81,35 +115,14 @@ type Profile struct {
 	AccountCreated string `json:"account_created,omitempty"`
 }
 
-type RecentRepo struct {
-	Name        string  `json:"name"`
-	Description string  `json:"description"`
-	Language    string  `json:"language"`
-	Stars       int     `json:"stars"`
-	Forks       int     `json:"forks"`
-	PushedAt    string  `json:"pushed_at"`
-	CreatedAt   string  `json:"created_at"`
-	HasHomepage bool    `json:"has_homepage"`
-	HasLicense  bool    `json:"has_license"`
-	Score       float64 `json:"score"`
-	URL         string  `json:"url"`
-}
-
-type LanguageCount struct {
-	Name  string `json:"name"`
-	Count int    `json:"count"`
-}
-
 type Snapshot struct {
-	Username       string              `json:"username"`
-	FetchedAt      *time.Time          `json:"fetched_at"`
-	Profile        Profile             `json:"profile"`
-	LastPush       string              `json:"last_push"`
-	LastPushLabel  string              `json:"-"`
-	Languages      []LanguageCount     `json:"languages"`
-	Featured       []Featured          `json:"featured"`
-	FeaturedBySlug map[string]Featured `json:"-"`
-	Recent         []RecentRepo        `json:"recent"`
+	Username      string         `json:"username"`
+	FetchedAt     *time.Time     `json:"fetched_at"`
+	Profile       Profile        `json:"profile"`
+	LastPush      string         `json:"last_push"`
+	LastPushLabel string         `json:"-"`
+	Overview      Overview       `json:"overview"`
+	Selected      []SelectedRepo `json:"selected"`
 }
 
 // EmptySnapshot returns the cold-cache payload rendered before the first
@@ -120,12 +133,13 @@ func EmptySnapshot(username string) Snapshot {
 		username = DefaultUsername
 	}
 	return Snapshot{
-		Username:       username,
-		Profile:        Profile{},
-		Languages:      []LanguageCount{},
-		Featured:       []Featured{},
-		FeaturedBySlug: map[string]Featured{},
-		Recent:         []RecentRepo{},
+		Username: username,
+		Profile:  Profile{},
+		Overview: Overview{
+			PushedByMonth: []MonthCount{},
+			TopLanguages:  []LanguageCount{},
+		},
+		Selected: []SelectedRepo{},
 	}
 }
 
@@ -243,21 +257,6 @@ func (c *Client) Refresh() {
 	}()
 }
 
-type featuredDef struct {
-	Slug string
-	Repo string
-}
-
-var featuredDefs = []featuredDef{
-	{"higth", "highth"},
-	{"zerodrop", "zerodrop"},
-	{"codecheck", "go-codecheck"},
-	{"thermavibe", "thermavibe"},
-	{"grafana", "grafa-monit"},
-	{"cli-notes", "go-cli-notes"},
-	{"sso", "go-sso-web"},
-}
-
 type rawUser struct {
 	Login       string    `json:"login"`
 	PublicRepos int       `json:"public_repos"`
@@ -287,11 +286,15 @@ type rawRelease struct {
 	TagName string `json:"tag_name"`
 }
 
-type featuredDetail struct {
-	exists    bool
+type selectedDetail struct {
 	languages map[string]int64
 	commits   int
 	release   *string
+}
+
+type scoredRepo struct {
+	raw   rawRepo
+	score float64
 }
 
 type rateLimitError struct {
@@ -311,12 +314,13 @@ func (c *Client) fetch() (Snapshot, error) {
 	if err != nil {
 		return Snapshot{}, err
 	}
-	details, err := c.fetchFeaturedDetails(repos)
+	fetchedAt := c.now().UTC()
+	selected := rankSelected(c.username, repos, fetchedAt)
+	details, err := c.fetchSelectedDetails(selected)
 	if err != nil {
 		return Snapshot{}, err
 	}
-	fetchedAt := c.now().UTC()
-	return normalizeSnapshot(c.username, profile, repos, details, fetchedAt), nil
+	return normalizeSnapshot(c.username, profile, repos, selected, details, fetchedAt), nil
 }
 
 func (c *Client) fetchProfile() (rawUser, error) {
@@ -362,38 +366,86 @@ func (c *Client) fetchRepos() ([]rawRepo, error) {
 	return all, nil
 }
 
-func (c *Client) fetchFeaturedDetails(repos []rawRepo) (map[string]featuredDetail, error) {
-	byName := make(map[string]rawRepo, len(repos))
-	for _, r := range repos {
-		byName[r.Name] = r
+// rankSelected implements the transparent selected-work score from
+// docs/GITHUB-DYNAMIC-RESEARCH.md: recency 55, description clarity 20,
+// homepage 8, license 7 and stars 10 (max 100), with deterministic tie-breaks.
+func rankSelected(username string, repos []rawRepo, fetchedAt time.Time) []scoredRepo {
+	excluded := map[string]bool{
+		strings.ToLower(username): true,
+		"personal-web-go":         true,
 	}
-	details := make(map[string]featuredDetail, len(featuredDefs))
-	base := "/repos/" + url.PathEscape(c.username) + "/"
-	for _, def := range featuredDefs {
-		detail := featuredDetail{languages: map[string]int64{}}
-		meta, ok := byName[def.Repo]
-		if !ok || meta.Archived {
-			details[def.Slug] = detail
+	candidates := make([]scoredRepo, 0, selectedLimit)
+	for _, r := range repos {
+		if r.Fork || r.Archived || excluded[strings.ToLower(r.Name)] {
 			continue
 		}
+		desc := strings.TrimSpace(r.Description)
+		if utf8.RuneCountInString(desc) < minDescriptionRune {
+			continue
+		}
+		candidates = append(candidates, scoredRepo{raw: r, score: scoreRepo(r, desc, fetchedAt)})
+	}
+	sort.SliceStable(candidates, func(i, j int) bool {
+		a, b := candidates[i], candidates[j]
+		if a.score != b.score {
+			return a.score > b.score
+		}
+		if !a.raw.PushedAt.Equal(b.raw.PushedAt) {
+			return a.raw.PushedAt.After(b.raw.PushedAt)
+		}
+		return a.raw.Name < b.raw.Name
+	})
+	if len(candidates) > selectedLimit {
+		candidates = candidates[:selectedLimit]
+	}
+	return candidates
+}
 
-		langResp, err := c.getURL(c.apiURL(base + url.PathEscape(def.Repo) + "/languages"))
+func scoreRepo(r rawRepo, desc string, fetchedAt time.Time) float64 {
+	ageDays := fetchedAt.Sub(r.PushedAt).Hours() / 24
+	if ageDays < 0 {
+		ageDays = 0
+	}
+	score := 55 * math.Max(0, 1-ageDays/180)
+	score += 20 * math.Min(float64(utf8.RuneCountInString(desc)), 120) / 120
+	if strings.TrimSpace(r.Homepage) != "" {
+		score += 8
+	}
+	if licenseLabel(r.License) != "" {
+		score += 7
+	}
+	stars := r.StargazersCount
+	if stars < 0 {
+		stars = 0
+	}
+	score += math.Min(float64(stars), 5) * 2
+	return math.Round(score*10) / 10
+}
+
+func (c *Client) fetchSelectedDetails(selected []scoredRepo) (map[string]*selectedDetail, error) {
+	details := make(map[string]*selectedDetail, len(selected))
+	base := "/repos/" + url.PathEscape(c.username) + "/"
+	for _, cand := range selected {
+		repo := cand.raw.Name
+		detail := &selectedDetail{languages: map[string]int64{}}
+		details[repo] = detail
+
+		langResp, err := c.getURL(c.apiURL(base + url.PathEscape(repo) + "/languages"))
 		if err != nil {
 			return nil, err
 		}
 		switch langResp.status {
 		case http.StatusOK:
 			if err := json.Unmarshal(langResp.body, &detail.languages); err != nil {
-				return nil, fmt.Errorf("github: decode languages for %s: %w", def.Repo, err)
+				return nil, fmt.Errorf("github: decode languages for %s: %w", repo, err)
 			}
 		case http.StatusNotFound:
-			details[def.Slug] = detail
-			continue
+			// Leave languages empty; the card still renders other live data.
 		default:
-			return nil, fmt.Errorf("github: languages for %s status %d", def.Repo, langResp.status)
+			return nil, fmt.Errorf("github: languages for %s status %d", repo, langResp.status)
 		}
 
-		commitResp, err := c.getURL(c.apiURL(base + url.PathEscape(def.Repo) + "/commits?per_page=1"))
+		commitResp, err := c.getURL(c.apiURL(base + url.PathEscape(repo) + "/commits?per_page=1"))
 		if err != nil {
 			return nil, err
 		}
@@ -405,16 +457,13 @@ func (c *Client) fetchFeaturedDetails(repos []rawRepo) (map[string]featuredDetai
 					detail.commits = page
 				}
 			}
-		case http.StatusConflict:
+		case http.StatusConflict, http.StatusNotFound:
 			detail.commits = 0
-		case http.StatusNotFound:
-			details[def.Slug] = detail
-			continue
 		default:
-			return nil, fmt.Errorf("github: commits for %s status %d", def.Repo, commitResp.status)
+			return nil, fmt.Errorf("github: commits for %s status %d", repo, commitResp.status)
 		}
 
-		releaseResp, err := c.getURL(c.apiURL(base + url.PathEscape(def.Repo) + "/releases/latest"))
+		releaseResp, err := c.getURL(c.apiURL(base + url.PathEscape(repo) + "/releases/latest"))
 		if err != nil {
 			return nil, err
 		}
@@ -422,7 +471,7 @@ func (c *Client) fetchFeaturedDetails(repos []rawRepo) (map[string]featuredDetai
 		case http.StatusOK:
 			var rel rawRelease
 			if err := json.Unmarshal(releaseResp.body, &rel); err != nil {
-				return nil, fmt.Errorf("github: decode latest release for %s: %w", def.Repo, err)
+				return nil, fmt.Errorf("github: decode latest release for %s: %w", repo, err)
 			}
 			if rel.TagName != "" {
 				tag := rel.TagName
@@ -431,18 +480,16 @@ func (c *Client) fetchFeaturedDetails(repos []rawRepo) (map[string]featuredDetai
 		case http.StatusNotFound:
 			detail.release = nil
 		default:
-			return nil, fmt.Errorf("github: latest release for %s status %d", def.Repo, releaseResp.status)
+			return nil, fmt.Errorf("github: latest release for %s status %d", repo, releaseResp.status)
 		}
-
-		detail.exists = true
-		details[def.Slug] = detail
 	}
 	return details, nil
 }
 
-func normalizeSnapshot(username string, profile rawUser, repos []rawRepo, details map[string]featuredDetail, fetchedAt time.Time) Snapshot {
+func normalizeSnapshot(username string, profile rawUser, repos []rawRepo, selected []scoredRepo, details map[string]*selectedDetail, fetchedAt time.Time) Snapshot {
 	snap := EmptySnapshot(username)
-	snap.FetchedAt = &fetchedAt
+	t := fetchedAt.UTC()
+	snap.FetchedAt = &t
 	snap.Profile = Profile{
 		PublicRepos:    profile.PublicRepos,
 		Followers:      profile.Followers,
@@ -450,9 +497,7 @@ func normalizeSnapshot(username string, profile rawUser, repos []rawRepo, detail
 	}
 
 	var lastPush time.Time
-	byName := make(map[string]rawRepo, len(repos))
 	for _, r := range repos {
-		byName[r.Name] = r
 		if r.PushedAt.After(lastPush) {
 			lastPush = r.PushedAt
 		}
@@ -461,62 +506,167 @@ func normalizeSnapshot(username string, profile rawUser, repos []rawRepo, detail
 		snap.LastPush = formatTime(lastPush)
 		snap.LastPushLabel = formatDate(lastPush)
 	}
-	snap.Languages = languageHistogram(repos)
+	snap.Overview = buildOverview(repos, fetchedAt)
 
-	for _, def := range featuredDefs {
-		detail := details[def.Slug]
-		item := Featured{
-			Slug:      def.Slug,
-			Repo:      def.Repo,
-			URL:       fmt.Sprintf("https://github.com/%s/%s", username, def.Repo),
-			Exists:    detail.exists,
-			Languages: []Language{},
+	for i, cand := range selected {
+		r := cand.raw
+		detail := details[r.Name]
+		if detail == nil {
+			detail = &selectedDetail{languages: map[string]int64{}}
 		}
-		if detail.exists {
-			meta, ok := byName[def.Repo]
-			if !ok || meta.Archived {
-				item.Exists = false
-			} else {
-				item.Stars = meta.StargazersCount
-				item.Forks = meta.ForksCount
-				item.CreatedAt = formatTime(meta.CreatedAt)
-				item.PushedAt = formatTime(meta.PushedAt)
-				item.PushedLabel = formatDate(meta.PushedAt)
-				item.Commits = detail.commits
-				item.LatestRelease = detail.release
-				item.Languages, item.LanguageSummary = groupLanguages(detail.languages)
-			}
+		item := SelectedRepo{
+			Rank:          i + 1,
+			Name:          r.Name,
+			Description:   strings.TrimSpace(r.Description),
+			URL:           fmt.Sprintf("https://github.com/%s/%s", username, r.Name),
+			Homepage:      validHomepage(r.Homepage),
+			License:       licenseLabel(r.License),
+			Language:      r.Language,
+			Commits:       detail.commits,
+			Stars:         r.StargazersCount,
+			Forks:         r.ForksCount,
+			CreatedAt:     formatTime(r.CreatedAt),
+			CreatedLabel:  formatDate(r.CreatedAt),
+			PushedAt:      formatTime(r.PushedAt),
+			PushedLabel:   formatDate(r.PushedAt),
+			LatestRelease: detail.release,
+			Score:         cand.score,
 		}
-		snap.Featured = append(snap.Featured, item)
-		snap.FeaturedBySlug[def.Slug] = item
+		item.Languages, item.LanguageSummary = groupLanguages(detail.languages)
+		snap.Selected = append(snap.Selected, item)
 	}
-
-	snap.Recent = buildRecent(username, repos, fetchedAt)
 	return snap
 }
 
-func languageHistogram(repos []rawRepo) []LanguageCount {
-	counts := map[string]int{}
+func buildOverview(repos []rawRepo, fetchedAt time.Time) Overview {
+	ov := Overview{
+		PushedByMonth: []MonthCount{},
+		TopLanguages:  []LanguageCount{},
+	}
+	langCounts := map[string]int{}
+	totalWithLang := 0
+	activeCutoff := fetchedAt.AddDate(-1, 0, 0)
+
+	currentMonth := time.Date(fetchedAt.Year(), fetchedAt.Month(), 1, 0, 0, 0, 0, time.UTC)
+	months := make([]time.Time, overviewMonths)
+	for i := 0; i < overviewMonths; i++ {
+		months[i] = currentMonth.AddDate(0, -(overviewMonths - 1 - i), 0)
+	}
+	monthlyCounts := make([]int, overviewMonths)
+
 	for _, r := range repos {
-		if r.Fork || r.Archived || r.Language == "" {
+		if r.Fork || r.Archived {
 			continue
 		}
-		counts[r.Language]++
-	}
-	out := make([]LanguageCount, 0, len(counts))
-	for name, count := range counts {
-		out = append(out, LanguageCount{Name: name, Count: count})
-	}
-	sort.Slice(out, func(i, j int) bool {
-		if out[i].Count != out[j].Count {
-			return out[i].Count > out[j].Count
+		if !r.PushedAt.IsZero() && !r.PushedAt.Before(activeCutoff) {
+			ov.ActiveLast12Months++
 		}
-		return out[i].Name < out[j].Name
-	})
-	if len(out) > 8 {
-		out = out[:8]
+		if r.Language != "" {
+			langCounts[r.Language]++
+			totalWithLang++
+		}
+		if !r.PushedAt.IsZero() {
+			pushedMonth := time.Date(r.PushedAt.Year(), r.PushedAt.Month(), 1, 0, 0, 0, 0, time.UTC)
+			for i, m := range months {
+				if pushedMonth.Equal(m) {
+					monthlyCounts[i]++
+					break
+				}
+			}
+		}
+		if r.StargazersCount > 0 {
+			ov.TotalStars += r.StargazersCount
+		}
+		if r.ForksCount > 0 {
+			ov.TotalForks += r.ForksCount
+		}
 	}
-	return out
+
+	maxMonth := 0
+	for _, count := range monthlyCounts {
+		if count > maxMonth {
+			maxMonth = count
+		}
+	}
+	pulseParts := make([]string, 0, overviewMonths)
+	for i, m := range months {
+		count := monthlyCounts[i]
+		percent, y := 0.0, 100.0
+		if maxMonth > 0 {
+			percent = float64(count) / float64(maxMonth) * 100
+			y = 100 - percent
+		}
+		fullLabel := m.Format("Jan 2006")
+		ov.PushedByMonth = append(ov.PushedByMonth, MonthCount{
+			Month:     m.Format("2006-01"),
+			Label:     m.Format("Jan"),
+			FullLabel: fullLabel,
+			Count:     count,
+			Percent:   percent,
+			Y:         y,
+			Peak:      maxMonth > 0 && count == maxMonth,
+		})
+		pulseParts = append(pulseParts, fmt.Sprintf("%s: %d", fullLabel, count))
+	}
+	ov.PulseSummary = strings.Join(pulseParts, ", ")
+
+	ov.LanguagesUsed = len(langCounts)
+	top := make([]LanguageCount, 0, len(langCounts))
+	maxLang := 0
+	for name, count := range langCounts {
+		if count > maxLang {
+			maxLang = count
+		}
+		top = append(top, LanguageCount{Name: name, Count: count})
+	}
+	if maxLang == 0 {
+		maxLang = 1
+	}
+	langParts := make([]string, 0, len(top))
+	for i := range top {
+		if totalWithLang > 0 {
+			top[i].Share = float64(top[i].Count) / float64(totalWithLang) * 100
+		}
+		top[i].BarPercent = float64(top[i].Count) / float64(maxLang) * 100
+	}
+	sort.Slice(top, func(i, j int) bool {
+		if top[i].Count != top[j].Count {
+			return top[i].Count > top[j].Count
+		}
+		return top[i].Name < top[j].Name
+	})
+	if len(top) > maxOverviewLanguages {
+		top = top[:maxOverviewLanguages]
+	}
+	for _, lang := range top {
+		langParts = append(langParts, fmt.Sprintf("%s %d", lang.Name, lang.Count))
+	}
+	ov.TopLanguages = top
+	ov.LanguageSummary = strings.Join(langParts, ", ")
+	return ov
+}
+
+func licenseLabel(l *rawLicense) string {
+	if l == nil {
+		return ""
+	}
+	spdx := strings.TrimSpace(l.SPDXID)
+	if spdx == "" || strings.EqualFold(spdx, "NOASSERTION") {
+		return ""
+	}
+	return spdx
+}
+
+func validHomepage(raw string) string {
+	raw = strings.TrimSpace(raw)
+	if raw == "" {
+		return ""
+	}
+	u, err := url.Parse(raw)
+	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
+		return ""
+	}
+	return raw
 }
 
 func groupLanguages(raw map[string]int64) ([]Language, string) {
@@ -565,93 +715,6 @@ func groupLanguages(raw map[string]int64) ([]Language, string) {
 		parts = append(parts, fmt.Sprintf("%s %.0f%%", segments[i].Name, pct))
 	}
 	return segments, strings.Join(parts, ", ")
-}
-
-func buildRecent(username string, repos []rawRepo, fetchedAt time.Time) []RecentRepo {
-	excluded := map[string]bool{
-		strings.ToLower(username): true,
-		"personal-web-go":         true,
-	}
-	for _, def := range featuredDefs {
-		excluded[strings.ToLower(def.Repo)] = true
-	}
-
-	type scored struct {
-		item   RecentRepo
-		pushed time.Time
-	}
-	candidates := make([]scored, 0, len(repos))
-	for _, r := range repos {
-		if r.Fork || r.Archived {
-			continue
-		}
-		if excluded[strings.ToLower(r.Name)] {
-			continue
-		}
-		desc := strings.TrimSpace(r.Description)
-		descRunes := utf8.RuneCountInString(desc)
-		if descRunes < minDescriptionRune {
-			continue
-		}
-
-		ageDays := fetchedAt.Sub(r.PushedAt).Hours() / 24
-		if ageDays < 0 {
-			ageDays = 0
-		}
-		recency := 55 * math.Max(0, 1-ageDays/180)
-		clarity := 20 * math.Min(float64(descRunes), 120) / 120
-		score := recency + clarity
-		hasHomepage := strings.TrimSpace(r.Homepage) != ""
-		if hasHomepage {
-			score += 8
-		}
-		hasLicense := r.License != nil && r.License.SPDXID != "" && !strings.EqualFold(r.License.SPDXID, "NOASSERTION")
-		if hasLicense {
-			score += 7
-		}
-		stars := r.StargazersCount
-		if stars < 0 {
-			stars = 0
-		}
-		score += math.Min(float64(stars), 5) * 2
-		score = math.Round(score*10) / 10
-
-		candidates = append(candidates, scored{
-			item: RecentRepo{
-				Name:        r.Name,
-				Description: desc,
-				Language:    r.Language,
-				Stars:       r.StargazersCount,
-				Forks:       r.ForksCount,
-				PushedAt:    formatTime(r.PushedAt),
-				CreatedAt:   formatTime(r.CreatedAt),
-				HasHomepage: hasHomepage,
-				HasLicense:  hasLicense,
-				Score:       score,
-				URL:         fmt.Sprintf("https://github.com/%s/%s", username, r.Name),
-			},
-			pushed: r.PushedAt,
-		})
-	}
-
-	sort.SliceStable(candidates, func(i, j int) bool {
-		a, b := candidates[i], candidates[j]
-		if a.item.Score != b.item.Score {
-			return a.item.Score > b.item.Score
-		}
-		if !a.pushed.Equal(b.pushed) {
-			return a.pushed.After(b.pushed)
-		}
-		return a.item.Name < b.item.Name
-	})
-	if len(candidates) > maxRecent {
-		candidates = candidates[:maxRecent]
-	}
-	out := make([]RecentRepo, 0, len(candidates))
-	for _, c := range candidates {
-		out = append(out, c.item)
-	}
-	return out
 }
 
 func formatTime(t time.Time) string {

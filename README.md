@@ -3,8 +3,9 @@
 Personal portfolio of **Kelana Chandra Helyandika** — served at [kelanach.xyz](https://kelanach.xyz).
 
 Single-page "Working Drawings" portfolio: blueprint-style hero with an interactive system map,
-an AI assistant grounded in a knowledge base, About with portrait and skills, a project sheet
-grid, an interactive experience timeline, Medium writing cards, and contact details.
+an AI assistant grounded in a knowledge base, About with portrait and skills, a live GitHub
+overview with dynamically selected work, an interactive experience timeline, Medium writing
+cards, and contact details.
 
 ## Stack
 
@@ -26,7 +27,7 @@ grid, an interactive experience timeline, Medium writing cards, and contact deta
 | GET | `/` | Single-page portfolio (Medium posts read from cache) |
 | POST | `/api/bot` | Assistant chat: `{messages: [{role, content}], session_id?}` → `{error, message, data.content}` |
 | GET | `/api/nowplaying` | Normalized Last.fm state (`active \| idle \| fallback \| off`) |
-| GET | `/api/github` | Cached GitHub snapshot for the repo explorer: `{username, fetched_at, profile, last_push, languages, featured, recent}`; never triggers an upstream fetch |
+| GET | `/api/github` | Cached GitHub snapshot for the overview and selected work: `{username, fetched_at, profile, last_push, overview, selected}`; never triggers an upstream fetch |
 | GET | `/health` | Liveness probe: `{"status":"ok"}` (no external dependencies) |
 | GET | `/sitemap.xml`, `/robots.txt` | SEO endpoints served by Go |
 | GET | `/favicon.ico`, `/assets/*` | Static files from `web/public` only (templates are not public) |
@@ -79,15 +80,16 @@ gofmt -l .
 - GitHub client (`pkg/github`): serial requests with `Accept`, `X-GitHub-Api-Version`,
   `User-Agent` and optional `Authorization` headers; ETag/`If-None-Match` reuses cached
   bodies on 304; 403/429 honor `Retry-After`/`X-RateLimit-Reset` and serve the stale
-  snapshot; upstream failures degrade cards to static content and the explorer to an
-  error state. `/api/github` serves only the cache and holds no secrets. Work cards render
-  an always-visible "Live GitHub" panel (SVG language bar, legend, commits, last push,
-  release, stars/forks when present); the work header shows a live summary anchor, and the
-  explorer auto-hydrates from `/api/github` on page load (SSR summary + histogram, no
-  click needed). The explorer excludes the profile repo, `personal-web-go`, forks/archived
-  repos and the seven featured repos, requires a 20+ character description, and ranks
-  repos with a deterministic 0–100 score (recency 55, description 20, homepage 8,
-  license 7, stars 10).
+  snapshot; generic failures back off 1 minute. `/api/github` serves only the cache and
+  holds no secrets. The work sheet is server-rendered in two dynamic layers: (1) **GitHub
+  overview** with account stats, a 12-month "latest push" repository pulse SVG plot and a
+  language-mix SVG bar list derived from all public non-fork/non-archived repos; (2)
+  **Selected work** — the top 6 eligible repos (non-fork/archived, not the profile repo or
+  `personal-web-go`, description ≥20 chars) ranked by a deterministic 0–100 score (recency
+  55, description clarity 20, homepage 8, license 7, stars 10; tie-break pushed_at then
+  name). Language bytes, commit count and latest release are fetched only for those six
+  repos (profile 1 + repos 1–3 + 6×3 calls). Cards render directly from GitHub data; cold
+  cache degrades to a clear fallback with the GitHub profile link.
 - Known deferred: `cloudbuild.yaml` stays outside the repo (deploy parameters live in GCP);
   Fiber v2 is deprecated upstream (v3 migration is a separate project).
 
@@ -96,9 +98,10 @@ gofmt -l .
 - `pkg/llm` — OpenCode Go client contract (headers, session header, user agent, errors, timeout)
 - `internal/handlers` — rendered page invariants, sitemap/robots, chat validation, KB injection guard, session ids, Medium thumbnail rewrite
 - `pkg/medium` — TTL cache, stale-on-error, coalesced background refresh, timeout
-- `pkg/github` — snapshot normalization, deterministic recent-repo scoring and filters,
-  request headers/serial behavior, ETag 304 reuse, pagination `Link`, 404/409 handling,
-  adaptive TTL, rate-limit reset blocking, cold JSON contract, no token leakage
+- `pkg/github` — overview stats/month buckets/language mix, deterministic selected-work
+  scoring and top-6 selection, detail fetch only for selected repos, request headers/serial
+  behavior, ETag 304 reuse, pagination `Link`, 404/409 handling, adaptive TTL, rate-limit
+  reset blocking, cold JSON contract, no token leakage
 - `pkg/lastfm` — active/idle/fallback/off state machine, TTL cache, non-200 handling
 - `pkg/utils` — knowledge base prompt facts and guardrails
 - `main` — asset version hashing, per-IP rate limiter (trusted-proxy aware), bounded Prometheus
@@ -112,18 +115,17 @@ E2E_URL=http://100.124.184.116:3002 npm test
 ```
 
 It covers landmarks/content invariants, portrait and Medium thumbnails, timeline hover/
-click/Escape, copy email, scrollspy, chat contract (stubbed), the GitHub explorer
-(stubbed `/api/github`: auto-load, error/retry, search, language chips, sort, show all,
-reset, empty state, always-visible live card snapshots and header summary when cached),
-320–2560 px layouts, reduced motion, console errors and axe-core (desktop + mobile).
+click/Escape, copy email, scrollspy, chat contract (stubbed), the GitHub overview charts and
+SSR selected-work cards (or the cold fallback), 320–2560 px layouts, reduced motion,
+console errors and axe-core (desktop + mobile).
 
 ## Frontend notes
 
 - CSS/JS URLs carry `?v=<sha256 prefix>` computed at startup (`computeAssetVersion`); HTML is
   `Cache-Control: no-cache`, versioned CSS/JS are immutable.
 - Accessibility: skip link, labelled controls, `aria-live` chat log, keyboard-operable timeline
-  with tooltips, always-visible live repo snapshots with SVG language bars (no inline styles,
-  CSP-safe), labelled explorer controls with `aria-pressed` filter chips, `prefers-reduced-motion`
-  support; verified with Playwright and axe-core.
+  with tooltips, SSR charts with text alternatives and `aria-hidden` decorative SVGs, dynamic
+  drawing-plate cards with SVG language bars (no inline styles, CSP-safe), and
+  `prefers-reduced-motion` support; verified with Playwright and axe-core.
 - Deploy target: Cloud Run (`asia-southeast1`) behind Cloudflare; deploy config is managed
   outside this repository.

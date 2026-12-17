@@ -4,7 +4,10 @@
 //   CHROME_PATH=/path/to/chrome npm test
 //
 // The assistant and now-playing endpoints are stubbed in the browser, so the
-// run never spends OpenCode Go quota or calls Last.fm.
+// run never spends OpenCode Go quota or calls Last.fm. The GitHub overview and
+// selected work are server-rendered from the in-memory cache; when the cache is
+// warm the run validates all dynamic cards and charts, otherwise it validates
+// the explicit cold fallback. No browser request is made to /api/github.
 // Set E2E_SKIP_AXE=1 to skip the axe-core accessibility scans.
 import { createRequire } from "node:module";
 import fs from "node:fs";
@@ -48,31 +51,6 @@ async function runAxe(page) {
   return result.violations;
 }
 
-function ghSnapshot() {
-  const repo = (name, description, language, stars, pushed_at, score) => ({
-    name, description, language, stars, forks: 0, pushed_at, created_at: "2026-11-01T08:00:00Z",
-    has_homepage: true, has_license: true, score, url: `https://github.com/momokii/${name}`,
-  });
-  return {
-    username: "momokii",
-    fetched_at: "2026-12-16T15:00:00Z",
-    profile: { public_repos: 78, followers: 5, account_created: "2021-01-25T08:50:19Z" },
-    last_push: "2026-12-16T14:18:57Z",
-    languages: [{ name: "Go", count: 16 }, { name: "JavaScript", count: 13 }, { name: "TypeScript", count: 10 }],
-    featured: [],
-    recent: [
-      repo("kevelry", "Self-hosted CVE intelligence with explainable prioritization and replayable snapshots.", "TypeScript", 3, "2026-12-14T10:00:00Z", 96.4),
-      repo("relay-nest", "Self-hosted WhatsApp operations center for scoped sessions and safe text scheduling.", "TypeScript", 2, "2026-12-12T09:00:00Z", 91.2),
-      repo("artex-lab-setup", "Sandboxed reproducible ARTEX lab with pinned commit and per-task egress allowlist.", "Shell", 0, "2026-12-16T08:00:00Z", 88.1),
-      repo("buktirilis", "Self-hosted Strix-powered security workspace for scoped builds and evidence.", "Python", 1, "2026-11-23T08:00:00Z", 85.3),
-      repo("agentscope", "Mission control for coding agents with fleet view, transcripts and cost tracking.", "Go", 4, "2026-11-01T08:00:00Z", 82.0),
-      repo("shirudo-poc", "Reproducible Docker and QEMU lab for booting a bpf-next target safely.", "Shell", 0, "2026-12-13T08:00:00Z", 79.4),
-      repo("boxbox-replay", "Formula 1 telemetry race-replay and data visualization playground.", "TypeScript", 1, "2026-12-05T08:00:00Z", 76.2),
-      repo("trace-lens", "Local-first OpenTelemetry trace explorer for small services.", "Go", 0, "2026-10-20T08:00:00Z", 72.5),
-    ],
-  };
-}
-
 // ---------- server contract (no browser, no LLM/Last.fm calls) ----------
 {
   const health = await fetch(BASE + "/health");
@@ -105,10 +83,13 @@ function ghSnapshot() {
       (ghRes.headers.get("content-type") || "").startsWith("application/json") &&
       !!ghBody &&
       ghBody.username === "momokii" &&
-      Array.isArray(ghBody.featured) &&
-      Array.isArray(ghBody.recent) &&
-      Array.isArray(ghBody.languages),
-    `status=${ghRes.status} body=${JSON.stringify(ghBody).slice(0, 120)}`
+      !!ghBody.overview &&
+      Array.isArray(ghBody.overview.pushed_by_month) &&
+      Array.isArray(ghBody.overview.top_languages) &&
+      Array.isArray(ghBody.selected) &&
+      !("featured" in ghBody) &&
+      !("recent" in ghBody),
+    `status=${ghRes.status} body=${JSON.stringify(ghBody).slice(0, 160)}`
   );
 }
 
@@ -129,14 +110,11 @@ try {
   await page.route("**/api/nowplaying", (route) =>
     route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ state: "active", track: "Feather", artist: "Nujabes" }) })
   );
-  const ghFixture = JSON.stringify(ghSnapshot());
-  let ghRequests = 0;
-  await page.route("**/api/github", async (route) => {
-    ghRequests++;
-    await route.fulfill({ status: 200, contentType: "application/json", body: ghFixture });
+  const apiRequests = [];
+  page.on("request", (req) => {
+    const url = req.url();
+    if (url.includes("/api/github") || url.includes("api.github.com")) apiRequests.push(url);
   });
-  const githubApiRequests = [];
-  page.on("request", (req) => { if (req.url().includes("api.github.com")) githubApiRequests.push(req.url()); });
   const botBodies = [];
   await page.route("**/api/bot", async (route) => {
     botBodies.push(JSON.parse(route.request().postData()));
@@ -145,7 +123,7 @@ try {
   });
 
   await page.goto(BASE + "/", { waitUntil: "load" });
-  await page.waitForTimeout(800);
+  await page.waitForTimeout(600);
 
   check("page title", (await page.title()).includes("Kelana Chandra Helyandika"), await page.title());
 
@@ -186,122 +164,125 @@ try {
   if (structure.posts > 0) {
     await page.locator("#writing").scrollIntoViewIfNeeded();
     await page.waitForTimeout(2000);
-    const thumbs = await page.evaluate(() => [...document.querySelectorAll(".post-thumb")].map((i) => ({ w: i.getAttribute("width"), h: i.getAttribute("height"), lazy: i.getAttribute("loading"), alt: i.getAttribute("alt"), nw: i.naturalWidth })));
+    const thumbs = await page.evaluate(() => [...document.querySelectorAll(".post-thumb")].map((i) => ({ w: i.getAttribute("width"), h: i.getAttribute("height"), lazy: i.getAttribute("loading"), alt: i.getAttribute("alt") })));
     check("medium thumbnails", thumbs.length === structure.posts && thumbs.every((t) => t.w === "320" && t.h === "213" && t.lazy === "lazy" && t.alt === ""), JSON.stringify(thumbs.slice(0, 2)));
   }
 
-  // GitHub explorer + live repo snapshot checks
-  await page.waitForFunction(() => document.querySelectorAll(".gh-repo").length > 0, null, { timeout: 4000 });
-  await page.locator("#work-github").scrollIntoViewIfNeeded();
-  await page.waitForTimeout(150);
-  const sources = await page.evaluate(() => [...document.querySelectorAll(".project .proj-links a")].filter((a) => a.textContent === "Source").length);
-  check("source links on all seven project cards", sources === 7, `sources=${sources}`);
-  const live = await page.evaluate(() => {
-    const blocks = [...document.querySelectorAll(".repo-live")];
-    return {
-      count: blocks.length,
-      visible: blocks.filter((d) => d.offsetParent !== null && !d.hidden).length,
-      svgBars: blocks.filter((d) => d.querySelector("svg.lang-bar rect")).length,
-      legendItems: blocks.filter((d) => d.querySelectorAll(".lang-legend li").length > 0).length,
-      statCells: blocks.filter((d) => d.querySelectorAll(".repo-stats > div").length >= 2).length,
-      times: blocks.map((d) => {
-        const t = d.querySelector("time");
-        return { dt: t && t.getAttribute("datetime"), text: t && t.textContent, title: t && t.getAttribute("title") };
-      }),
-      hasDetails: !!document.querySelector("details.repo-live"),
-    };
-  });
-  if (live.count > 0) {
-    check(
-      "github live snapshots visible on seven cards",
-      live.count === 7 && live.visible === 7 && live.svgBars === 7 && live.legendItems === 7 && live.statCells === 7 && live.times.every((t) => t.dt && t.text && t.title) && !live.hasDetails,
-      JSON.stringify(live).slice(0, 260)
-    );
-    const workHead = await page.evaluate(() => {
-      const line = document.querySelector(".work-live-line");
+  // Work: GitHub overview + dynamic selected work (SSR from cache)
+  await page.locator("#work").scrollIntoViewIfNeeded();
+  await page.waitForTimeout(250);
+  const work = await page.evaluate(() => {
+    const cards = [...document.querySelectorAll(".work-card")].map((card) => {
+      const nameLink = card.querySelector(".work-name a");
+      const time = card.querySelector("time");
+      const footLinks = [...card.querySelectorAll(".work-card-foot a")].map((a) => ({ text: a.textContent.trim(), href: a.getAttribute("href") }));
       return {
-        text: line ? line.textContent.replace(/\s+/g, " ").trim() : "",
-        summary: document.querySelector("[data-gh-summary]").textContent.replace(/\s+/g, " ").trim(),
-        hist: [...document.querySelectorAll(".gh-hist-item")].map((el) => ({ name: el.firstChild && el.firstChild.textContent, count: el.lastChild && el.lastChild.textContent })),
+        id: card.id,
+        rank: card.querySelector(".work-rank")?.textContent.trim(),
+        name: card.querySelector(".work-name")?.textContent.trim(),
+        href: nameLink?.getAttribute("href"),
+        desc: card.querySelector(".work-desc")?.textContent.trim(),
+        svgRects: card.querySelectorAll("svg.lang-bar rect").length,
+        legendItems: card.querySelectorAll(".lang-legend li").length,
+        statCells: card.querySelectorAll(".repo-stats > div").length,
+        commits: card.querySelector(".repo-stats > div dd")?.textContent.trim(),
+        timeDt: time?.getAttribute("datetime"),
+        timeText: time?.textContent,
+        timeTitle: time?.getAttribute("title"),
+        footLinks,
       };
     });
+    return {
+      cards,
+      title: document.getElementById("work-title")?.textContent.trim(),
+      selectedTitle: document.getElementById("selected-work")?.textContent.trim(),
+      overview: !!document.querySelector("#github-overview"),
+      overviewTitle: document.querySelector("#overview-title")?.textContent.trim(),
+      stats: [...document.querySelectorAll(".ov-stats > div")].map((d) => ({ label: d.querySelector("dt")?.textContent.trim(), value: d.querySelector("dd")?.textContent.trim() })),
+      pulse: [...document.querySelectorAll(".pulse-col")].map((col) => ({
+        label: col.querySelector(".pulse-month")?.textContent.trim(),
+        count: col.querySelector(".pulse-count")?.textContent.trim(),
+        height: parseFloat(col.querySelector(".pulse-bar rect")?.getAttribute("height") || "0"),
+        peak: col.querySelector(".pulse-bar")?.classList.contains("is-peak"),
+      })),
+      mix: [...document.querySelectorAll(".mix-row")].map((row) => ({
+        name: row.querySelector(".mix-name")?.textContent.trim(),
+        count: Number((row.querySelector(".mix-count")?.textContent || "").trim()),
+        width: parseFloat(row.querySelector(".mix-track rect")?.getAttribute("width") || "0"),
+      })),
+      liveLine: document.querySelector(".work-live-line")?.textContent.replace(/\s+/g, " ").trim() || "",
+      jump: document.querySelector(".work-live-line a")?.getAttribute("href") || "",
+      srPulse: document.querySelector(".ov-pulse .sr")?.textContent || "",
+      srMix: document.querySelector(".ov-lang .sr")?.textContent || "",
+      empty: document.querySelector("#work .empty-note")?.textContent.replace(/\s+/g, " ").trim() || "",
+      hasLegacy: !!document.querySelector(".project-grid, .project-cta, .fig-card, .repo-live, .gh-explorer, [data-gh-load]"),
+      relativeTimes: [...document.querySelectorAll("#work time[data-relative]")].map((t) => ({ dt: t.getAttribute("datetime"), text: t.textContent, title: t.getAttribute("title") })),
+    };
+  });
+  check("work section headings", work.title === "Open source" && work.selectedTitle === "Selected work", `${work.title} / ${work.selectedTitle}`);
+  check("no legacy static project cards or explorer", !work.hasLegacy);
+  const warm = work.cards.length > 0;
+  if (warm) {
+    check(
+      "github overview rendered with stats and charts",
+      work.overview &&
+        work.overviewTitle === "GitHub overview" &&
+        work.stats.length === 4 &&
+        work.stats.every((s) => !!s.label && /^\d+$/.test(s.value || "")) &&
+        work.pulse.length === 12 &&
+        work.mix.length >= 1 &&
+        work.pulse.some((p) => p.peak) &&
+        work.pulse.every((p) => p.height >= 0 && p.height <= 100 && !!p.label && /^\d+$/.test(p.count || "")) &&
+        work.srPulse.includes("latest push month") &&
+        work.srMix.includes("primary language"),
+      JSON.stringify({ stats: work.stats, pulse: work.pulse.slice(-2), mix: work.mix.slice(0, 2) })
+    );
     check(
       "github live summary visible in work header",
-      workHead.text.includes("GitHub live:") && workHead.text.includes("public repos") && workHead.text.includes("Browse index") && workHead.summary.includes("78 public repositories") && workHead.hist.some((h) => h.name === "Go" && h.count === "16"),
-      JSON.stringify(workHead)
+      work.liveLine.includes("GitHub live:") && work.liveLine.includes("public repos") && work.liveLine.includes("last push") && work.jump === "#selected-work",
+      work.liveLine
+    );
+    check(
+      "selected work renders six dynamic cards",
+      work.cards.length === 6 &&
+        new Set(work.cards.map((c) => c.id)).size === 6 &&
+        work.cards.every(
+          (c, i) =>
+            c.rank === String(i + 1).padStart(2, "0") &&
+            !!c.name &&
+            c.id === "work-" + c.name &&
+            c.href &&
+            c.href.startsWith("https://github.com/momokii/") &&
+            !!c.desc &&
+            c.desc.length >= 20 &&
+            c.svgRects > 0 &&
+            c.legendItems > 0 &&
+            c.statCells >= 2 &&
+            /\d+/.test(c.commits || "") &&
+            !!c.timeDt &&
+            !!c.timeText &&
+            !!c.timeTitle &&
+            c.footLinks.some((l) => l.text === "Repository" && l.href === c.href)
+        ),
+      JSON.stringify(work.cards.slice(0, 2))
+    );
+    check(
+      "work relative timestamps enhanced",
+      work.relativeTimes.length > 0 && work.relativeTimes.every((t) => !!t.dt && !!t.text && !!t.title && /ago|just now/.test(t.text)),
+      JSON.stringify(work.relativeTimes.slice(0, 2))
+    );
+    check(
+      "language mix rows have live counts and bar widths",
+      work.mix.every((r) => !!r.name && r.count > 0 && r.width > 0 && r.width <= 100),
+      JSON.stringify(work.mix)
     );
   } else {
-    console.log("note: server GitHub cache is cold; live snapshot header checks skipped");
+    check(
+      "cold GitHub fallback is meaningful",
+      work.empty.includes("Live GitHub data is unavailable right now.") && work.empty.includes("github.com/momokii") && !work.overview,
+      JSON.stringify(work.empty)
+    );
   }
-  const ghLoaded = await page.evaluate(() => ({
-    cards: document.querySelectorAll(".gh-repo").length,
-    names: [...document.querySelectorAll(".gh-repo-name")].map((el) => el.textContent),
-    firstHref: document.querySelector(".gh-repo-name") && document.querySelector(".gh-repo-name").getAttribute("href"),
-    summary: document.querySelector("[data-gh-summary]").textContent,
-    hist: [...document.querySelectorAll(".gh-hist-item")].map((el) => ({ name: el.firstChild && el.firstChild.textContent, count: el.lastChild && el.lastChild.textContent })),
-    status: document.querySelector("[data-gh-status]").textContent,
-    showAllVisible: !document.querySelector("[data-gh-show-all]").hidden,
-    showAllText: document.querySelector("[data-gh-show-all]").textContent,
-    errorHidden: document.querySelector("[data-gh-error]").hidden,
-    hasLoadButton: !!document.querySelector("[data-gh-load]"),
-  }));
-  check("github explorer auto-loads once with six repos", ghRequests === 1 && ghLoaded.hasLoadButton === false && ghLoaded.errorHidden && ghLoaded.cards === 6, JSON.stringify(ghLoaded));
-  check("github explorer default signal order", ghLoaded.names[0] === "kevelry" && ghLoaded.firstHref === "https://github.com/momokii/kevelry", JSON.stringify(ghLoaded.names));
-  check("github explorer summary + histogram", ghLoaded.summary.includes("78 public repositories") && ghLoaded.summary.includes("last push") && ghLoaded.hist.some((h) => h.name === "Go" && h.count === "16"), JSON.stringify({ summary: ghLoaded.summary, hist: ghLoaded.hist }));
-  check("github explorer show-all affordance", ghLoaded.showAllVisible && ghLoaded.showAllText === "Show all 8 repositories", JSON.stringify(ghLoaded.showAllText));
-  const ghTime = await page.evaluate(() => {
-    const t = document.querySelector(".gh-repo time");
-    return { dt: t && t.getAttribute("datetime"), text: t && t.textContent, title: t && t.getAttribute("title") };
-  });
-  check("github explorer relative time", ghTime.dt === "2026-12-14T10:00:00Z" && !!ghTime.text && !!ghTime.title && /ago|just now/.test(ghTime.text), JSON.stringify(ghTime));
-
-  await page.locator("#gh-search").fill("replayable");
-  const ghSearch = await page.evaluate(() => ({
-    names: [...document.querySelectorAll(".gh-repo-name")].map((el) => el.textContent),
-    empty: !document.querySelector("[data-gh-empty]").hidden,
-    reset: !document.querySelector("[data-gh-reset]").hidden,
-  }));
-  check("github explorer search", ghSearch.names.length === 1 && ghSearch.names[0] === "kevelry" && !ghSearch.empty && ghSearch.reset, JSON.stringify(ghSearch));
-
-  await page.locator("#gh-search").fill("no-such-repo-zzzz");
-  const ghEmpty = await page.evaluate(() => ({
-    empty: !document.querySelector("[data-gh-empty]").hidden,
-    text: document.querySelector("[data-gh-empty]").textContent.trim(),
-    cards: document.querySelectorAll(".gh-repo").length,
-  }));
-  check("github explorer empty state", ghEmpty.empty && ghEmpty.cards === 0 && ghEmpty.text === "No repositories match those filters.", JSON.stringify(ghEmpty));
-
-  await page.locator("[data-gh-reset]").click();
-  const ghReset = await page.evaluate(() => ({
-    cards: document.querySelectorAll(".gh-repo").length,
-    query: document.querySelector("#gh-search").value,
-    allPressed: document.querySelector('[data-gh-chips] button[data-lang=""]').getAttribute("aria-pressed"),
-  }));
-  check("github explorer reset filters", ghReset.cards === 6 && ghReset.query === "" && ghReset.allPressed === "true", JSON.stringify(ghReset));
-
-  await page.locator('[data-gh-chips] button[data-lang="Go"]').click();
-  const ghLang = await page.evaluate(() => ({
-    names: [...document.querySelectorAll(".gh-repo-name")].map((el) => el.textContent),
-    goPressed: document.querySelector('[data-gh-chips] button[data-lang="Go"]').getAttribute("aria-pressed"),
-    allPressed: document.querySelector('[data-gh-chips] button[data-lang=""]').getAttribute("aria-pressed"),
-  }));
-  check("github explorer language filter", ghLang.names.length === 2 && ghLang.names.includes("agentscope") && ghLang.names.includes("trace-lens") && ghLang.goPressed === "true" && ghLang.allPressed === "false", JSON.stringify(ghLang));
-
-  await page.locator("[data-gh-reset]").click();
-  await page.locator("#gh-sort").selectOption("name");
-  const ghName = await page.evaluate(() => [...document.querySelectorAll(".gh-repo-name")].map((el) => el.textContent));
-  check("github explorer sort by name", ghName[0] === "agentscope" && ghName.slice(0, 6).join(",") === "agentscope,artex-lab-setup,boxbox-replay,buktirilis,kevelry,relay-nest", JSON.stringify(ghName));
-
-  await page.locator("[data-gh-reset]").click();
-  await page.locator("[data-gh-show-all]").click();
-  const ghAll = await page.evaluate(() => ({
-    cards: document.querySelectorAll(".gh-repo").length,
-    showAllHidden: document.querySelector("[data-gh-show-all]").hidden,
-    status: document.querySelector("[data-gh-status]").textContent,
-  }));
-  check("github explorer show all", ghAll.cards === 8 && ghAll.showAllHidden && ghAll.status.includes("Showing 8 of 8"), JSON.stringify(ghAll));
-  await page.locator("[data-gh-reset]").click();
-  check("github explorer reuses single snapshot", ghRequests === 1, `requests=${ghRequests}`);
 
   // timeline interaction
   await page.locator("#experience").scrollIntoViewIfNeeded();
@@ -372,7 +353,7 @@ try {
     await p.close();
   }
 
-  check("no browser requests to api.github.com", githubApiRequests.length === 0, githubApiRequests.join(","));
+  check("no browser requests to /api/github or api.github.com", apiRequests.length === 0, apiRequests.join(","));
 
   // accessibility (desktop)
   if (!process.env.E2E_SKIP_AXE) {
@@ -382,48 +363,21 @@ try {
   check("no console errors", consoleErrors.length === 0, consoleErrors.slice(0, 2).join(" | "));
   await ctx.close();
 
-  // ---------- github explorer error + retry (auto-load failure) ----------
-  {
-    const ectx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
-    const ep = await ectx.newPage();
-    let attempts = 0;
-    await ep.route("**/api/nowplaying", (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ state: "off" }) }));
-    await ep.route("**/api/github", async (route) => {
-      attempts++;
-      if (attempts === 1) {
-        await route.fulfill({ status: 200, contentType: "application/json", body: "{}" });
-        return;
-      }
-      await route.fulfill({ status: 200, contentType: "application/json", body: ghFixture });
-    });
-    await ep.goto(BASE + "/", { waitUntil: "load" });
-    await ep.waitForFunction(() => !document.querySelector("[data-gh-error]").hidden, null, { timeout: 3000 });
-    const err = await ep.evaluate(() => ({
-      text: document.querySelector("[data-gh-error]").textContent.replace(/\s+/g, " ").trim(),
-      retryVisible: !document.querySelector("[data-gh-retry]").hidden && document.querySelector("[data-gh-error]").offsetParent !== null,
-      cards: document.querySelectorAll(".gh-repo").length,
-    }));
-    check("github explorer error state + retry affordance", err.text.includes("GitHub data is unavailable right now") && err.retryVisible && err.cards === 0, JSON.stringify(err));
-    await ep.locator("[data-gh-retry]").click();
-    await ep.waitForFunction(() => document.querySelectorAll(".gh-repo").length > 0, null, { timeout: 3000 });
-    const recovered = await ep.evaluate(() => ({
-      cards: document.querySelectorAll(".gh-repo").length,
-      errorHidden: document.querySelector("[data-gh-error]").hidden,
-    }));
-    check("github explorer retry recovers", attempts === 2 && recovered.cards === 6 && recovered.errorHidden, JSON.stringify({ attempts, recovered }));
-    await ectx.close();
-  }
-
   // ---------- mobile ----------
   const mctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
   await mctx.addInitScript({ path: AXE_PATH });
   const mobile = await mctx.newPage();
   await mobile.route("**/api/nowplaying", (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ state: "off" }) }));
-  await mobile.route("**/api/github", (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(ghSnapshot()) }));
   await mobile.goto(BASE + "/", { waitUntil: "load" });
-  await mobile.waitForFunction(() => document.querySelectorAll(".gh-repo").length > 0, null, { timeout: 4000 });
-  const mob = await mobile.evaluate(() => ({ overflowX: document.documentElement.scrollWidth > window.innerWidth, cards: document.querySelectorAll(".gh-repo").length }));
-  check("mobile layout with explorer", !mob.overflowX && mob.cards === 6, JSON.stringify(mob));
+  await mobile.waitForTimeout(500);
+  const mob = await mobile.evaluate(() => ({
+    overflowX: document.documentElement.scrollWidth > window.innerWidth,
+    cards: document.querySelectorAll(".work-card").length,
+    pulse: document.querySelectorAll(".pulse-col").length,
+    fallback: !!document.querySelector("#work .empty-note"),
+  }));
+  const mobileWorkOK = mob.cards > 0 ? mob.cards === 6 : mob.fallback;
+  check("mobile layout with dynamic work", !mob.overflowX && mobileWorkOK && (mob.cards === 0 || mob.pulse === 12), JSON.stringify(mob));
   if (!process.env.E2E_SKIP_AXE) {
     const violations = await runAxe(mobile);
     check("axe mobile violations", violations.length === 0, violations.map((v) => v.id).join(","));
@@ -431,7 +385,7 @@ try {
   await mobile.setViewportSize({ width: 320, height: 800 });
   await mobile.waitForTimeout(150);
   const mob320 = await mobile.evaluate(() => ({ overflowX: document.documentElement.scrollWidth > window.innerWidth }));
-  check("mobile explorer layout @320", !mob320.overflowX, JSON.stringify(mob320));
+  check("mobile work layout @320", !mob320.overflowX, JSON.stringify(mob320));
   await mctx.close();
 
   // ---------- reduced motion ----------

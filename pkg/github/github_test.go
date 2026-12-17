@@ -14,35 +14,13 @@ import (
 
 var fixtureNow = time.Date(2026, 12, 16, 15, 0, 0, 0, time.UTC)
 
-var langFixtures = map[string]map[string]int64{
-	"highth":       {"Go": 50, "Shell": 30, "JavaScript": 15, "Python": 4, "SQL": 1},
-	"zerodrop":     {"Go": 70, "TypeScript": 20, "HTML": 10},
-	"go-codecheck": {"Svelte": 60, "Go": 30, "TypeScript": 10},
-	"thermavibe":   {"Python": 65, "TypeScript": 25, "Astro": 10},
-	"grafa-monit":  {"Shell": 85, "Go Template": 15},
-	"go-cli-notes": {"Go": 90, "Shell": 8, "PLpgSQL": 2},
-	"go-sso-web":   {"HTML": 55, "Go": 35, "JavaScript": 10},
-}
-
-var commitFixtures = map[string]int{
-	"highth":       39,
-	"zerodrop":     129,
-	"go-codecheck": 7,
-	"thermavibe":   173,
-	"grafa-monit":  47,
-	"go-cli-notes": 16,
-	"go-sso-web":   13,
-}
-
-var releaseFixtures = map[string]string{"go-cli-notes": "v2.0.0"}
-
-func mkRepo(name, desc, lang string, stars int, pushed time.Time, mutate func(map[string]any)) map[string]any {
+func mkRepo(name, desc, lang string, stars, forks int, pushed time.Time, mutate func(map[string]any)) map[string]any {
 	m := map[string]any{
 		"name":             name,
 		"description":      nil,
 		"language":         nil,
 		"stargazers_count": stars,
-		"forks_count":      0,
+		"forks_count":      forks,
 		"created_at":       pushed.AddDate(0, 0, -30).Format(time.RFC3339),
 		"pushed_at":        pushed.UTC().Format(time.RFC3339),
 		"homepage":         "",
@@ -64,49 +42,51 @@ func mkRepo(name, desc, lang string, stars int, pushed time.Time, mutate func(ma
 }
 
 func standardRepos() []map[string]any {
-	repos := []map[string]any{
-		mkRepo("highth", "Time-series database for IoT telemetry with BRIN indexes.", "Go", 0, time.Date(2026, 4, 23, 14, 56, 59, 0, time.UTC), nil),
-		mkRepo("zerodrop", "Zero-knowledge credential delivery terminal with QR burn.", "Go", 0, time.Date(2026, 6, 24, 10, 0, 0, 0, time.UTC), nil),
-		mkRepo("go-codecheck", "Desktop Semgrep scanner that surfaces vulnerabilities locally.", "Svelte", 1, time.Date(2025, 8, 2, 10, 0, 0, 0, time.UTC), nil),
-		mkRepo("thermavibe", "Autonomous AI photobooth with thermal printing and QRIS.", "Python", 0, time.Date(2026, 6, 21, 10, 0, 0, 0, time.UTC), nil),
-		mkRepo("grafa-monit", "CLI wizard provisioning Docker Compose observability stacks.", "Shell", 0, time.Date(2026, 6, 4, 10, 0, 0, 0, time.UTC), nil),
-		mkRepo("go-cli-notes", "Go CLI keeping technical notes in sync across servers.", "Go", 0, time.Date(2026, 2, 5, 10, 0, 0, 0, time.UTC), nil),
-		mkRepo("go-sso-web", "Central single sign-on dashboard hosting side projects.", "HTML", 0, time.Date(2025, 8, 28, 10, 0, 0, 0, time.UTC), nil),
-		mkRepo("momokii", "Profile README for momokii with current focus and links.", "Python", 0, fixtureNow, nil),
-		mkRepo("personal-web-go", "Personal portfolio website served at kelanach.xyz.", "Go", 0, fixtureNow.Add(-time.Hour), nil),
-		mkRepo("fork-example", "Forked repository that must not appear in the explorer.", "Go", 0, fixtureNow, func(m map[string]any) { m["fork"] = true }),
-		mkRepo("archived-example", "Archived repository that must not appear in the explorer.", "Go", 0, fixtureNow, func(m map[string]any) { m["archived"] = true }),
-		mkRepo("shortdesc", "x", "Go", 0, fixtureNow, nil),
-		mkRepo("nodesc", "", "Go", 0, fixtureNow, func(m map[string]any) { m["language"] = nil }),
+	names := []string{
+		"kevelry", "artex-lab-setup", "shirudo-poc", "relay-nest", "boxbox-replay",
+		"pilar-kit", "buktirilis", "agentscope", "go-cleanarch-api-template", "t3-workflow",
+		"t3-brain", "cilik", "sahabat", "notes-sync", "inkwell",
+		"paper-trail", "local-first", "edge-proxy", "queue-runner", "trace-lens",
+		"log-lens", "cost-lens", "schema-sync", "flag-flip", "cron-watch",
+		"secret-scan", "dns-guard", "cert-watch", "backup-box", "mail-pipe",
+		"signal-box", "chart-kit", "table-kit", "form-kit", "pdf-kit",
+	}
+	langs := []string{"Go", "TypeScript", "Python", "Shell"}
+	repos := make([]map[string]any, 0, len(names)+6)
+	for i, name := range names {
+		stars, forks := 0, 0
+		lang := langs[i%len(langs)]
+		var pushed time.Time
+		switch {
+		case i == 0:
+			stars, forks, lang = 6, 2, "TypeScript"
+			pushed = fixtureNow
+		case i >= 1 && i <= 5:
+			pushed = fixtureNow.AddDate(0, 0, -2*i)
+		default:
+			stars = 1
+			monthOffset := ((i - 6) % 11) + 1
+			dayOffset := i % 8
+			pushed = fixtureNow.AddDate(0, -monthOffset, -dayOffset)
+		}
+		desc := fmt.Sprintf("Qualifying public repository %02d with a clear and useful description.", i)
+		repo := mkRepo(name, desc, lang, stars, forks, pushed, nil)
+		if i == 0 {
+			repo["description"] = strings.Repeat("CVE intelligence with replayable snapshots. ", 4)
+			repo["homepage"] = "https://kevelry.example"
+			repo["license"] = map[string]any{"spdx_id": "MIT"}
+		}
+		repos = append(repos, repo)
 	}
 
-	extraNames := []string{
-		"kevelry", "artex-lab-setup", "shirudo-poc", "relay-nest", "boxbox-replay",
-		"buktirilis", "agentscope", "go-cleanarch-api-template", "t3-workflow", "t3-brain",
-		"cilik", "sahabat", "notes-sync", "inkwell", "paper-trail", "local-first",
-		"edge-proxy", "queue-runner", "trace-lens", "log-lens", "cost-lens",
-		"schema-sync", "flag-flip", "cron-watch", "secret-scan", "dns-guard",
-		"cert-watch", "backup-box", "mail-pipe", "signal-box", "chart-kit",
-		"table-kit", "form-kit", "pdf-kit", "search-kit",
-	}
-	languages := []string{"Go", "TypeScript", "Python", "Shell"}
-	for i, name := range extraNames {
-		if i == 0 {
-			repos = append(repos, mkRepo(name, strings.Repeat("CVE intelligence with replayable snapshots. ", 4), "TypeScript", 6, fixtureNow, func(m map[string]any) {
-				m["homepage"] = "https://kevelry.example"
-				m["license"] = map[string]any{"spdx_id": "MIT"}
-			}))
-			continue
-		}
-		repos = append(repos, mkRepo(
-			name,
-			fmt.Sprintf("Qualifying public repository %02d for the recent index.", i),
-			languages[i%len(languages)],
-			i%3,
-			fixtureNow.AddDate(0, 0, -i),
-			nil,
-		))
-	}
+	repos = append(repos,
+		mkRepo("momokii", "Profile README for momokii with current focus and links.", "Python", 0, 0, fixtureNow, nil),
+		mkRepo("personal-web-go", "Personal portfolio website served at kelanach.xyz.", "Go", 0, 0, fixtureNow.Add(-time.Hour), nil),
+		mkRepo("fork-example", "Forked repository that must not appear in the selected work.", "Go", 9, 9, fixtureNow, func(m map[string]any) { m["fork"] = true }),
+		mkRepo("archived-example", "Archived repository that must not appear in the selected work.", "Go", 9, 9, fixtureNow, func(m map[string]any) { m["archived"] = true }),
+		mkRepo("shortdesc", "x", "Go", 0, 0, fixtureNow, nil),
+		mkRepo("nodesc", "", "", 0, 0, fixtureNow, nil),
+	)
 	return repos
 }
 
@@ -125,7 +105,6 @@ type fixtureState struct {
 	conflictCommitRepo string
 	reposPages         map[string]any
 	reposLink          string
-	archivedFeatured   string
 }
 
 func newFixture(t *testing.T, state *fixtureState) *httptest.Server {
@@ -203,20 +182,10 @@ func (s *fixtureState) serve(w http.ResponseWriter, r *http.Request) {
 	case "/users/momokii/repos":
 		s.mu.Lock()
 		pages := s.reposPages
+		linkOverride := s.reposLink
 		s.mu.Unlock()
 		if pages == nil {
-			repos := standardRepos()
-			s.mu.Lock()
-			archived := s.archivedFeatured
-			s.mu.Unlock()
-			if archived != "" {
-				for _, r := range repos {
-					if r["name"] == archived {
-						r["archived"] = true
-					}
-				}
-			}
-			writeJSON(w, http.StatusOK, repos)
+			writeJSON(w, http.StatusOK, standardRepos())
 			return
 		}
 		page := r.URL.Query().Get("page")
@@ -228,9 +197,6 @@ func (s *fixtureState) serve(w http.ResponseWriter, r *http.Request) {
 			writeJSON(w, http.StatusNotFound, map[string]string{"message": "Not Found"})
 			return
 		}
-		s.mu.Lock()
-		linkOverride := s.reposLink
-		s.mu.Unlock()
 		var pageNum int
 		fmt.Sscanf(page, "%d", &pageNum)
 		if linkOverride != "" {
@@ -256,12 +222,11 @@ func (s *fixtureState) serve(w http.ResponseWriter, r *http.Request) {
 					writeJSON(w, http.StatusNotFound, map[string]string{"message": "Not Found"})
 					return
 				}
-				langs, ok := langFixtures[repo]
-				if !ok {
-					writeJSON(w, http.StatusNotFound, map[string]string{"message": "Not Found"})
+				if repo == "kevelry" {
+					writeJSON(w, http.StatusOK, map[string]int64{"TypeScript": 70, "Go": 20, "Shell": 10})
 					return
 				}
-				writeJSON(w, http.StatusOK, langs)
+				writeJSON(w, http.StatusOK, map[string]int64{"Go": 100})
 				return
 			case len(parts) == 2 && parts[1] == "commits":
 				s.mu.Lock()
@@ -271,21 +236,19 @@ func (s *fixtureState) serve(w http.ResponseWriter, r *http.Request) {
 					writeJSON(w, http.StatusConflict, map[string]string{"message": "Git Repository is empty."})
 					return
 				}
-				count, ok := commitFixtures[repo]
-				if !ok {
-					writeJSON(w, http.StatusNotFound, map[string]string{"message": "Not Found"})
-					return
+				count := 10
+				if repo == "kevelry" {
+					count = 112
 				}
 				w.Header().Set("Link", fmt.Sprintf("<http://%s/repos/momokii/%s/commits?per_page=1&page=%d>; rel=\"last\"", r.Host, repo, count))
 				writeJSON(w, http.StatusOK, []map[string]string{{"sha": "abc"}})
 				return
 			case len(parts) == 3 && parts[1] == "releases" && parts[2] == "latest":
-				tag, ok := releaseFixtures[repo]
-				if !ok {
-					writeJSON(w, http.StatusNotFound, map[string]string{"message": "Not Found"})
+				if repo == "kevelry" {
+					writeJSON(w, http.StatusOK, map[string]string{"tag_name": "v1.4.0"})
 					return
 				}
-				writeJSON(w, http.StatusOK, map[string]string{"tag_name": tag})
+				writeJSON(w, http.StatusNotFound, map[string]string{"message": "Not Found"})
 				return
 			}
 		}
@@ -321,15 +284,23 @@ func refreshDone(c *Client) bool {
 	return !c.refreshing
 }
 
-func featuredBySlug(t *testing.T, snap Snapshot, slug string) Featured {
+func findSelected(t *testing.T, snap Snapshot, name string) SelectedRepo {
 	t.Helper()
-	for _, f := range snap.Featured {
-		if f.Slug == slug {
-			return f
+	for _, s := range snap.Selected {
+		if s.Name == name {
+			return s
 		}
 	}
-	t.Fatalf("featured slug %q not found in snapshot", slug)
-	return Featured{}
+	t.Fatalf("selected repo %q not found", name)
+	return SelectedRepo{}
+}
+
+func selectedNames(selected []SelectedRepo) []string {
+	out := make([]string, 0, len(selected))
+	for _, s := range selected {
+		out = append(out, s.Name)
+	}
+	return out
 }
 
 func TestNewClientDefaultsAndAdaptiveTTL(t *testing.T) {
@@ -371,7 +342,7 @@ func TestNewClientDefaultsAndAdaptiveTTL(t *testing.T) {
 	}
 }
 
-func TestFetchSnapshotNormalizesData(t *testing.T) {
+func TestFetchSnapshotNormalizesOverviewAndSelected(t *testing.T) {
 	state := &fixtureState{}
 	srv := newFixture(t, state)
 	c := newTestClient(srv.URL, "tok")
@@ -395,116 +366,144 @@ func TestFetchSnapshotNormalizesData(t *testing.T) {
 		t.Errorf("last push = %q / %q", snap.LastPush, snap.LastPushLabel)
 	}
 
-	if len(snap.Featured) != 7 {
-		t.Fatalf("featured len = %d, want 7", len(snap.Featured))
+	// Overview is derived from all non-fork, non-archived public repos.
+	ov := snap.Overview
+	if ov.TotalStars != 35 || ov.TotalForks != 2 {
+		t.Errorf("overview stars/forks = %d/%d, want 35/2", ov.TotalStars, ov.TotalForks)
 	}
-	wantSlugs := []string{"higth", "zerodrop", "codecheck", "thermavibe", "grafana", "cli-notes", "sso"}
-	for i, slug := range wantSlugs {
-		if snap.Featured[i].Slug != slug {
-			t.Errorf("featured[%d].Slug = %q, want %q", i, snap.Featured[i].Slug, slug)
-		}
-		if _, ok := snap.FeaturedBySlug[slug]; !ok {
-			t.Errorf("FeaturedBySlug missing %q", slug)
-		}
+	if ov.ActiveLast12Months != 39 || ov.LanguagesUsed != 4 {
+		t.Errorf("overview active/languages = %d/%d, want 39/4", ov.ActiveLast12Months, ov.LanguagesUsed)
 	}
-
-	highth := featuredBySlug(t, snap, "higth")
-	if !highth.Exists || highth.Repo != "highth" || highth.URL != "https://github.com/momokii/highth" {
-		t.Errorf("highth identity = %+v", highth)
-	}
-	if highth.Commits != 39 || highth.PushedAt != "2026-04-23T14:56:59Z" || highth.PushedLabel != "23 Apr 2026" {
-		t.Errorf("highth meta = %+v", highth)
-	}
-	if highth.LatestRelease != nil {
-		t.Errorf("highth release = %v, want nil", *highth.LatestRelease)
-	}
-	if len(highth.Languages) != 5 {
-		t.Fatalf("highth languages len = %d, want 5: %+v", len(highth.Languages), highth.Languages)
+	if len(ov.TopLanguages) != 4 {
+		t.Fatalf("top languages len = %d, want 4: %+v", len(ov.TopLanguages), ov.TopLanguages)
 	}
 	wantLangs := []struct {
-		name    string
-		bytes   int64
-		percent float64
-		start   float64
+		name  string
+		count int
+		bar   float64
 	}{
-		{"Go", 50, 50, 0},
-		{"Shell", 30, 30, 50},
-		{"JavaScript", 15, 15, 80},
-		{"Python", 4, 4, 95},
-		{"Other", 1, 1, 99},
+		{"Go", 10, 100},
+		{"Python", 10, 100},
+		{"TypeScript", 10, 100},
+		{"Shell", 8, 80},
 	}
 	for i, want := range wantLangs {
-		got := highth.Languages[i]
-		if got.Name != want.name || got.Bytes != want.bytes {
-			t.Errorf("language[%d] = %+v, want %+v", i, got, want)
-		}
-		if math.Abs(got.Percent-want.percent) > 1e-9 || math.Abs(got.Start-want.start) > 1e-9 {
-			t.Errorf("language[%d] percent/start = %v/%v, want %v/%v", i, got.Percent, got.Start, want.percent, want.start)
+		got := ov.TopLanguages[i]
+		if got.Name != want.name || got.Count != want.count || math.Abs(got.BarPercent-want.bar) > 1e-9 {
+			t.Errorf("top language[%d] = %+v, want %+v", i, got, want)
 		}
 	}
-	if highth.LanguageSummary != "Go 50%, Shell 30%, JavaScript 15%, Python 4%, Other 1%" {
-		t.Errorf("language summary = %q", highth.LanguageSummary)
+	if math.Abs(ov.TopLanguages[0].Share-10.0/38.0*100) > 1e-6 {
+		t.Errorf("Go share = %v, want %v", ov.TopLanguages[0].Share, 10.0/38.0*100)
+	}
+	if !strings.Contains(ov.LanguageSummary, "Go 10") {
+		t.Errorf("language summary = %q", ov.LanguageSummary)
+	}
+	if len(ov.PushedByMonth) != 12 {
+		t.Fatalf("pushed_by_month len = %d, want 12", len(ov.PushedByMonth))
+	}
+	if ov.PushedByMonth[0].Month != "2026-01" || ov.PushedByMonth[0].Label != "Jan" {
+		t.Errorf("first month = %+v", ov.PushedByMonth[0])
+	}
+	lastMonth := ov.PushedByMonth[11]
+	if lastMonth.Month != "2026-12" || lastMonth.Label != "Dec" || lastMonth.FullLabel != "Dec 2026" {
+		t.Errorf("last month labels = %+v", lastMonth)
+	}
+	if lastMonth.Count != 10 || !lastMonth.Peak || math.Abs(lastMonth.Percent-100) > 1e-9 || math.Abs(lastMonth.Y) > 1e-9 {
+		t.Errorf("last month = %+v, want Dec count 10 peak 100/0", lastMonth)
+	}
+	totalPushed := 0
+	for _, m := range ov.PushedByMonth {
+		totalPushed += m.Count
+		if math.Abs(m.Y+m.Percent-100) > 1e-6 && m.Count != 0 {
+			t.Errorf("month %s y+percent = %v", m.Month, m.Y+m.Percent)
+		}
+	}
+	if totalPushed != 39 {
+		t.Errorf("pushed_by_month total = %d, want 39", totalPushed)
+	}
+	if !strings.Contains(ov.PulseSummary, "Dec 2026: 10") {
+		t.Errorf("pulse summary = %q", ov.PulseSummary)
 	}
 
-	cliNotes := featuredBySlug(t, snap, "cli-notes")
-	if cliNotes.LatestRelease == nil || *cliNotes.LatestRelease != "v2.0.0" {
-		t.Errorf("cli-notes release = %v, want v2.0.0", cliNotes.LatestRelease)
+	// Selected work: top 6 dynamic repos, details fetched only for them.
+	if len(snap.Selected) != 6 {
+		t.Fatalf("selected len = %d, want 6", len(snap.Selected))
 	}
-	if cliNotes.Commits != 16 {
-		t.Errorf("cli-notes commits = %d, want 16", cliNotes.Commits)
+	wantNames := []string{"kevelry", "artex-lab-setup", "shirudo-poc", "relay-nest", "boxbox-replay", "pilar-kit"}
+	if got := strings.Join(selectedNames(snap.Selected), ","); got != strings.Join(wantNames, ",") {
+		t.Fatalf("selected order = %v, want %v", selectedNames(snap.Selected), wantNames)
 	}
-	zerodrop := featuredBySlug(t, snap, "zerodrop")
-	if zerodrop.Commits != 129 || zerodrop.Stars != 0 {
-		t.Errorf("zerodrop = %+v", zerodrop)
-	}
-	codecheck := featuredBySlug(t, snap, "codecheck")
-	if codecheck.Stars != 1 || codecheck.Commits != 7 {
-		t.Errorf("codecheck = %+v", codecheck)
-	}
-
-	if len(snap.Recent) != 30 {
-		t.Fatalf("recent len = %d, want capped at 30", len(snap.Recent))
-	}
-	first := snap.Recent[0]
-	if first.Name != "kevelry" || first.Score != 100.0 {
-		t.Errorf("recent[0] = %+v, want kevelry score 100", first)
-	}
-	if first.Language != "TypeScript" || first.Stars != 6 || !first.HasHomepage || !first.HasLicense {
-		t.Errorf("recent[0] fields = %+v", first)
-	}
-	if first.URL != "https://github.com/momokii/kevelry" || first.PushedAt != fixtureNow.Format(time.RFC3339) || first.CreatedAt == "" {
-		t.Errorf("recent[0] dates/url = %+v", first)
-	}
-	if first.Description == "" {
-		t.Error("recent[0] description should be preserved")
-	}
-	for i := 1; i < len(snap.Recent); i++ {
-		if snap.Recent[i].Score > snap.Recent[i-1].Score {
-			t.Fatalf("recent scores not descending at %d: %v > %v", i, snap.Recent[i].Score, snap.Recent[i-1].Score)
+	for i, s := range snap.Selected {
+		if s.Rank != i+1 {
+			t.Errorf("selected[%d].Rank = %d, want %d", i, s.Rank, i+1)
+		}
+		if s.Score <= 0 || s.Score > 100 {
+			t.Errorf("selected[%d].Score = %v", i, s.Score)
+		}
+		if s.URL != "https://github.com/momokii/"+s.Name {
+			t.Errorf("selected[%d].URL = %q", i, s.URL)
+		}
+		if s.Commits <= 0 || s.PushedAt == "" || s.CreatedAt == "" || s.PushedLabel == "" || s.CreatedLabel == "" {
+			t.Errorf("selected[%d] missing live fields: %+v", i, s)
 		}
 	}
-	excluded := map[string]bool{
-		"highth": true, "zerodrop": true, "go-codecheck": true, "thermavibe": true,
-		"grafa-monit": true, "go-cli-notes": true, "go-sso-web": true,
-		"momokii": true, "personal-web-go": true, "fork-example": true,
-		"archived-example": true, "shortdesc": true, "nodesc": true,
-	}
-	for _, r := range snap.Recent {
-		if excluded[r.Name] {
-			t.Errorf("recent contains excluded repo %q", r.Name)
+	for _, excluded := range []string{"momokii", "personal-web-go", "fork-example", "archived-example", "shortdesc", "nodesc"} {
+		for _, s := range snap.Selected {
+			if s.Name == excluded {
+				t.Errorf("selected contains ineligible repo %q", excluded)
+			}
 		}
 	}
 
-	if len(snap.Languages) == 0 || len(snap.Languages) > 8 {
-		t.Fatalf("language histogram len = %d, want 1..8", len(snap.Languages))
+	kev := snap.Selected[0]
+	if kev.Name != "kevelry" || kev.Score != 100.0 {
+		t.Errorf("kevelry identity/score = %+v", kev)
 	}
-	if snap.Languages[0].Name != "Go" || snap.Languages[0].Count != 13 {
-		t.Errorf("language histogram[0] = %+v, want Go 13", snap.Languages[0])
+	if kev.Language != "TypeScript" || kev.Stars != 6 || kev.Forks != 2 || kev.License != "MIT" || kev.Homepage != "https://kevelry.example" {
+		t.Errorf("kevelry properties = %+v", kev)
 	}
-	for i := 1; i < len(snap.Languages); i++ {
-		if snap.Languages[i].Count > snap.Languages[i-1].Count {
-			t.Errorf("language histogram not sorted desc: %+v", snap.Languages)
+	if kev.Description != strings.TrimSpace(strings.Repeat("CVE intelligence with replayable snapshots. ", 4)) {
+		t.Errorf("kevelry description = %q", kev.Description)
+	}
+	if kev.Commits != 112 || kev.PushedAt != fixtureNow.Format(time.RFC3339) || kev.PushedLabel != "16 Dec 2026" || kev.CreatedLabel != "16 Nov 2026" {
+		t.Errorf("kevelry dates/commits = %+v", kev)
+	}
+	if kev.LatestRelease == nil || *kev.LatestRelease != "v1.4.0" {
+		t.Errorf("kevelry release = %v, want v1.4.0", kev.LatestRelease)
+	}
+	if len(kev.Languages) != 3 {
+		t.Fatalf("kevelry languages = %+v", kev.Languages)
+	}
+	wantKevLangs := []struct {
+		name string
+		pct  float64
+		at   float64
+	}{
+		{"TypeScript", 70, 0},
+		{"Go", 20, 70},
+		{"Shell", 10, 90},
+	}
+	for i, want := range wantKevLangs {
+		got := kev.Languages[i]
+		if got.Name != want.name || math.Abs(got.Percent-want.pct) > 1e-9 || math.Abs(got.Start-want.at) > 1e-9 {
+			t.Errorf("kevelry language[%d] = %+v, want %+v", i, got, want)
 		}
+	}
+	if kev.LanguageSummary != "TypeScript 70%, Go 20%, Shell 10%" {
+		t.Errorf("kevelry language summary = %q", kev.LanguageSummary)
+	}
+
+	artex := snap.Selected[1]
+	if artex.Commits != 10 || artex.LatestRelease != nil || artex.Homepage != "" || artex.License != "" || len(artex.Languages) != 1 || artex.Languages[0].Name != "Go" {
+		t.Errorf("artex properties = %+v", artex)
+	}
+
+	state.mu.Lock()
+	hits := state.hits
+	state.mu.Unlock()
+	if hits != 20 {
+		t.Fatalf("hits = %d, want profile + repos + 6 selected x 3 details = 20", hits)
 	}
 }
 
@@ -534,8 +533,8 @@ func TestFetchRequestHeadersAndSerialRequests(t *testing.T) {
 			paths := state.paths
 			state.mu.Unlock()
 
-			if hits != 23 {
-				t.Fatalf("hits = %d, want 23 requests for 7 featured + profile + repos", hits)
+			if hits != 20 {
+				t.Fatalf("hits = %d, want 20 requests", hits)
 			}
 			if maxActive != 1 {
 				t.Fatalf("max concurrent requests = %d, want serial requests", maxActive)
@@ -585,19 +584,19 @@ func TestFetchConditionalRequestsReuseCachedBodies(t *testing.T) {
 	if profile304 != 1 {
 		t.Fatalf("profile 304 count = %d, want 1", profile304)
 	}
-	if hits != 46 {
-		t.Fatalf("total hits = %d, want 46", hits)
+	if hits != 40 {
+		t.Fatalf("total hits = %d, want 40", hits)
 	}
 	if second.Profile.PublicRepos != first.Profile.PublicRepos || second.Profile.AccountCreated != first.Profile.AccountCreated {
 		t.Errorf("304 did not reuse raw profile body: first=%+v second=%+v", first.Profile, second.Profile)
 	}
-	if len(headers) != 46 {
+	if len(headers) != 40 {
 		t.Fatalf("captured headers = %d", len(headers))
 	}
 	if got := headers[0].Get("If-None-Match"); got != "" {
 		t.Errorf("first wave should not send If-None-Match, got %q", got)
 	}
-	secondWaveFirst := headers[23]
+	secondWaveFirst := headers[20]
 	if got := secondWaveFirst.Get("If-None-Match"); got != `"profile-v1"` {
 		t.Errorf("second wave If-None-Match = %q", got)
 	}
@@ -607,8 +606,8 @@ func TestFetchConditionalRequestsReuseCachedBodies(t *testing.T) {
 }
 
 func TestFetchPaginationFollowsNextLink(t *testing.T) {
-	pageOne := mkRepo("page-one", "Qualifying repository from the first page.", "Go", 1, fixtureNow, nil)
-	pageTwo := mkRepo("page-two", "Qualifying repository from the second page.", "Python", 0, fixtureNow.AddDate(0, 0, -1), nil)
+	pageOne := mkRepo("page-one", "Qualifying repository from the first page.", "Go", 1, 0, fixtureNow, nil)
+	pageTwo := mkRepo("page-two", "Qualifying repository from the second page.", "Python", 0, 0, fixtureNow.AddDate(0, 0, -1), nil)
 	state := &fixtureState{
 		reposPages: map[string]any{
 			"1": []map[string]any{pageOne},
@@ -629,24 +628,48 @@ func TestFetchPaginationFollowsNextLink(t *testing.T) {
 	paths := append([]string(nil), state.paths...)
 	state.mu.Unlock()
 
-	if hits != 3 {
-		t.Fatalf("hits = %d, want profile + 2 repo pages = 3 (no detail calls for missing featured repos)", hits)
+	if hits != 9 {
+		t.Fatalf("hits = %d, want profile + 2 repo pages + 2 selected x 3 details = 9", hits)
 	}
-	if len(paths) != 3 || !strings.Contains(paths[2], "page=2") {
+	if len(paths) < 3 || !strings.Contains(paths[2], "page=2") {
 		t.Fatalf("unexpected paths: %v", paths)
 	}
-	if len(snap.Recent) != 2 || snap.Recent[0].Name != "page-one" || snap.Recent[1].Name != "page-two" {
-		t.Fatalf("recent repos across pages = %+v", snap.Recent)
+	if got := strings.Join(selectedNames(snap.Selected), ","); got != "page-one,page-two" {
+		t.Fatalf("selected repos across pages = %s", got)
 	}
-	for _, f := range snap.Featured {
-		if f.Exists {
-			t.Errorf("featured repo %q should not exist in paginated fixture", f.Repo)
-		}
+	if len(snap.Overview.PushedByMonth) != 12 || snap.Overview.ActiveLast12Months != 2 {
+		t.Errorf("overview in paginated fixture = %+v", snap.Overview)
 	}
 }
 
-func TestFetchHandlesMissingRepoAndEmptyCommits(t *testing.T) {
-	state := &fixtureState{missingLangRepo: "go-sso-web", conflictCommitRepo: "go-cli-notes"}
+func TestFetchPaginationRejectsCrossOriginLink(t *testing.T) {
+	pageOne := mkRepo("page-one", "Qualifying repository from the first page.", "Go", 1, 0, fixtureNow, nil)
+	state := &fixtureState{
+		reposPages: map[string]any{"1": []map[string]any{pageOne}},
+		reposLink:  `<https://evil.example/users/momokii/repos?page=2>; rel="next"`,
+	}
+	srv := newFixture(t, state)
+	c := newTestClient(srv.URL, "tok")
+	c.now = func() time.Time { return fixtureNow }
+
+	_, err := c.fetch()
+	if err == nil {
+		t.Fatal("expected cross-origin pagination link to be rejected")
+	}
+	if !strings.Contains(err.Error(), "origin mismatch") {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	state.mu.Lock()
+	hits := state.hits
+	paths := append([]string(nil), state.paths...)
+	state.mu.Unlock()
+	if hits != 2 || len(paths) != 2 {
+		t.Fatalf("cross-origin link should stop after profile + repos, hits=%d paths=%v", hits, paths)
+	}
+}
+
+func TestFetchHandlesMissingDetailsGracefully(t *testing.T) {
+	state := &fixtureState{missingLangRepo: "kevelry", conflictCommitRepo: "pilar-kit"}
 	srv := newFixture(t, state)
 	c := newTestClient(srv.URL, "tok")
 	c.now = func() time.Time { return fixtureNow }
@@ -655,25 +678,22 @@ func TestFetchHandlesMissingRepoAndEmptyCommits(t *testing.T) {
 	if err != nil {
 		t.Fatalf("fetch: %v", err)
 	}
-	sso := featuredBySlug(t, snap, "sso")
-	if sso.Exists {
-		t.Errorf("sso should be marked missing when languages returns 404: %+v", sso)
+	kev := findSelected(t, snap, "kevelry")
+	if len(kev.Languages) != 0 || kev.LanguageSummary != "" {
+		t.Errorf("missing languages should yield empty languages: %+v", kev.Languages)
 	}
-	cliNotes := featuredBySlug(t, snap, "cli-notes")
-	if !cliNotes.Exists || cliNotes.Commits != 0 {
-		t.Errorf("cli-notes conflict should mean exists=true commits=0: %+v", cliNotes)
+	if kev.Commits != 112 || kev.LatestRelease == nil || *kev.LatestRelease != "v1.4.0" {
+		t.Errorf("kevelry should still keep commits/release: %+v", kev)
 	}
-	highth := featuredBySlug(t, snap, "higth")
-	if !highth.Exists || highth.Commits != 39 {
-		t.Errorf("highth = %+v", highth)
+	pilar := findSelected(t, snap, "pilar-kit")
+	if pilar.Commits != 0 || pilar.LatestRelease != nil {
+		t.Errorf("conflict commits should yield commits=0: %+v", pilar)
 	}
 	state.mu.Lock()
-	paths := append([]string(nil), state.paths...)
+	hits := state.hits
 	state.mu.Unlock()
-	for _, p := range paths {
-		if strings.Contains(p, "/go-sso-web/commits") || strings.Contains(p, "/go-sso-web/releases") {
-			t.Errorf("missing featured repo should not trigger further detail requests: %s", p)
-		}
+	if hits != 20 {
+		t.Errorf("hits = %d, want 20 (details still attempted for selected repos)", hits)
 	}
 }
 
@@ -704,6 +724,7 @@ func TestRefreshCachesWithinTTLAndCoalesces(t *testing.T) {
 	c := newTestClient(srv.URL, "tok")
 	now := fixtureNow
 	c.now = func() time.Time { return now }
+	c.ttl = time.Hour
 
 	for i := 0; i < 5; i++ {
 		c.Refresh()
@@ -716,26 +737,24 @@ func TestRefreshCachesWithinTTLAndCoalesces(t *testing.T) {
 	state.mu.Lock()
 	hits := state.hits
 	state.mu.Unlock()
-	if hits != 23 {
-		t.Fatalf("hits after coalesced refresh = %d, want 23", hits)
+	if hits != 20 {
+		t.Fatalf("hits after coalesced refresh = %d, want 20", hits)
 	}
 	first, ok := c.Cached()
 	if !ok || first.FetchedAt == nil || !first.FetchedAt.Equal(fixtureNow) {
 		t.Fatalf("cached snapshot = %+v, ok=%v", first.FetchedAt, ok)
 	}
 
-	// Inside TTL: Refresh does not hit the network.
 	c.Refresh()
 	time.Sleep(40 * time.Millisecond)
 	state.mu.Lock()
 	hits = state.hits
 	state.mu.Unlock()
-	if hits != 23 {
+	if hits != 20 {
 		t.Fatalf("refresh inside TTL fetched again: %d", hits)
 	}
 
-	// Stale cache remains readable, and after TTL Refresh fetches fresh data.
-	now = now.Add(2 * time.Minute)
+	now = now.Add(2 * time.Hour)
 	if _, ok := c.Cached(); !ok {
 		t.Fatal("stale cache should still be readable")
 	}
@@ -747,7 +766,7 @@ func TestRefreshCachesWithinTTLAndCoalesces(t *testing.T) {
 		}
 		state.mu.Lock()
 		defer state.mu.Unlock()
-		return state.hits == 46
+		return state.hits == 40
 	})
 	second, _ := c.Cached()
 	if second.FetchedAt == nil || !second.FetchedAt.Equal(now) {
@@ -781,16 +800,14 @@ func TestRefreshRateLimitHonorsResetAndServesStale(t *testing.T) {
 		state.mu.Lock()
 		hits := state.hits
 		state.mu.Unlock()
-		return hits == 24 && refreshDone(c)
+		return hits == 21 && refreshDone(c)
 	})
 
-	// Cached stale snapshot is still served after the failed refresh.
 	stale, ok := c.Cached()
 	if !ok || stale.FetchedAt == nil || !stale.FetchedAt.Equal(*first.FetchedAt) {
 		t.Fatalf("stale snapshot lost after rate limit: %+v", stale.FetchedAt)
 	}
 
-	// Refresh is suppressed until the reset time.
 	for i := 0; i < 3; i++ {
 		c.Refresh()
 	}
@@ -798,11 +815,10 @@ func TestRefreshRateLimitHonorsResetAndServesStale(t *testing.T) {
 	state.mu.Lock()
 	hitsBefore := state.hits
 	state.mu.Unlock()
-	if hitsBefore != 24 {
+	if hitsBefore != 21 {
 		t.Fatalf("refresh retried during rate limit window: hits=%d", hitsBefore)
 	}
 
-	// After reset, a new refresh succeeds.
 	now = resetAt.Add(time.Second)
 	state.mu.Lock()
 	state.failStatus = 0
@@ -813,11 +829,55 @@ func TestRefreshRateLimitHonorsResetAndServesStale(t *testing.T) {
 		state.mu.Lock()
 		hits := state.hits
 		state.mu.Unlock()
-		if hits != 47 || !refreshDone(c) {
+		if hits != 41 || !refreshDone(c) {
 			return false
 		}
 		snap, ok := c.Cached()
 		return ok && snap.FetchedAt != nil && snap.FetchedAt.Equal(now)
+	})
+}
+
+func TestRefreshBacksOffAfterGenericFailure(t *testing.T) {
+	state := &fixtureState{failStatus: http.StatusInternalServerError}
+	srv := newFixture(t, state)
+	c := newTestClient(srv.URL, "tok")
+	now := fixtureNow
+	c.now = func() time.Time { return now }
+
+	c.Refresh()
+	waitFor(t, func() bool {
+		state.mu.Lock()
+		hits := state.hits
+		state.mu.Unlock()
+		return hits == 1 && refreshDone(c)
+	})
+
+	now = now.Add(30 * time.Second)
+	for i := 0; i < 3; i++ {
+		c.Refresh()
+	}
+	time.Sleep(50 * time.Millisecond)
+	state.mu.Lock()
+	hits := state.hits
+	state.mu.Unlock()
+	if hits != 1 {
+		t.Fatalf("refresh retried during generic failure backoff: hits=%d", hits)
+	}
+
+	now = now.Add(2 * time.Minute)
+	state.mu.Lock()
+	state.failStatus = 0
+	state.mu.Unlock()
+	c.Refresh()
+	waitFor(t, func() bool {
+		state.mu.Lock()
+		hits := state.hits
+		state.mu.Unlock()
+		if hits != 21 || !refreshDone(c) {
+			return false
+		}
+		_, ok := c.Cached()
+		return ok
 	})
 }
 
@@ -827,11 +887,11 @@ func TestCachedEmptyDecodesColdSnapshot(t *testing.T) {
 	if ok {
 		t.Fatal("expected no cached snapshot")
 	}
-	if snap.Username != DefaultUsername || snap.FetchedAt != nil || len(snap.Featured) != 0 || len(snap.Recent) != 0 {
+	if snap.Username != DefaultUsername || snap.FetchedAt != nil || len(snap.Selected) != 0 {
 		t.Fatalf("unexpected cold snapshot: %+v", snap)
 	}
-	if snap.FeaturedBySlug == nil {
-		t.Fatal("cold snapshot should have an initialized FeaturedBySlug map")
+	if snap.Overview.PushedByMonth == nil || snap.Overview.TopLanguages == nil {
+		t.Fatalf("cold overview slices should be initialized: %+v", snap.Overview)
 	}
 }
 
@@ -851,16 +911,21 @@ func TestEmptySnapshotJSON(t *testing.T) {
 	for key, want := range map[string]string{
 		"username":   `"momokii"`,
 		"fetched_at": "null",
-		"featured":   "[]",
-		"recent":     "[]",
-		"languages":  "[]",
+		"profile":    "{}",
+		"selected":   "[]",
 	} {
 		if got := strings.TrimSpace(string(fields[key])); got != want {
 			t.Errorf("%s = %s, want %s", key, got, want)
 		}
 	}
-	if _, ok := fields["featured_by_slug"]; ok {
-		t.Error("FeaturedBySlug must not be serialized")
+	var overview map[string]json.RawMessage
+	if err := json.Unmarshal(fields["overview"], &overview); err != nil {
+		t.Fatalf("overview unmarshal: %v", err)
+	}
+	for _, key := range []string{"pushed_by_month", "top_languages"} {
+		if got := strings.TrimSpace(string(overview[key])); got != "[]" {
+			t.Errorf("overview.%s = %s, want []", key, got)
+		}
 	}
 	if snap2 := EmptySnapshot("custom"); snap2.Username != "custom" {
 		t.Errorf("custom username = %q", snap2.Username)
@@ -892,105 +957,5 @@ func TestRetryUntil(t *testing.T) {
 				t.Errorf("retryUntil = %v, want %v", got, tc.want)
 			}
 		})
-	}
-}
-
-func TestFetchPaginationRejectsCrossOriginLink(t *testing.T) {
-	pageOne := mkRepo("page-one", "Qualifying repository from the first page.", "Go", 1, fixtureNow, nil)
-	state := &fixtureState{
-		reposPages: map[string]any{"1": []map[string]any{pageOne}},
-		reposLink:  `<https://evil.example/users/momokii/repos?page=2>; rel="next"`,
-	}
-	srv := newFixture(t, state)
-	c := newTestClient(srv.URL, "tok")
-	c.now = func() time.Time { return fixtureNow }
-
-	_, err := c.fetch()
-	if err == nil {
-		t.Fatal("expected cross-origin pagination link to be rejected")
-	}
-	if !strings.Contains(err.Error(), "origin mismatch") {
-		t.Fatalf("unexpected error: %v", err)
-	}
-	state.mu.Lock()
-	hits := state.hits
-	paths := append([]string(nil), state.paths...)
-	state.mu.Unlock()
-	if hits != 2 || len(paths) != 2 {
-		t.Fatalf("cross-origin link should stop after profile + repos, hits=%d paths=%v", hits, paths)
-	}
-}
-
-func TestRefreshBacksOffAfterGenericFailure(t *testing.T) {
-	state := &fixtureState{failStatus: http.StatusInternalServerError}
-	srv := newFixture(t, state)
-	c := newTestClient(srv.URL, "tok")
-	now := fixtureNow
-	c.now = func() time.Time { return now }
-
-	c.Refresh()
-	waitFor(t, func() bool {
-		state.mu.Lock()
-		hits := state.hits
-		state.mu.Unlock()
-		return hits == 1 && refreshDone(c)
-	})
-
-	// Inside the generic failure backoff window: no retry.
-	now = now.Add(30 * time.Second)
-	for i := 0; i < 3; i++ {
-		c.Refresh()
-	}
-	time.Sleep(50 * time.Millisecond)
-	state.mu.Lock()
-	hits := state.hits
-	state.mu.Unlock()
-	if hits != 1 {
-		t.Fatalf("refresh retried during generic failure backoff: hits=%d", hits)
-	}
-
-	// After the backoff window: the next Refresh succeeds.
-	now = now.Add(2 * time.Minute)
-	state.mu.Lock()
-	state.failStatus = 0
-	state.mu.Unlock()
-	c.Refresh()
-	waitFor(t, func() bool {
-		state.mu.Lock()
-		hits := state.hits
-		state.mu.Unlock()
-		if hits != 24 || !refreshDone(c) {
-			return false
-		}
-		_, ok := c.Cached()
-		return ok
-	})
-}
-
-func TestFetchHidesArchivedFeaturedRepo(t *testing.T) {
-	state := &fixtureState{archivedFeatured: "highth"}
-	srv := newFixture(t, state)
-	c := newTestClient(srv.URL, "tok")
-	c.now = func() time.Time { return fixtureNow }
-
-	snap, err := c.fetch()
-	if err != nil {
-		t.Fatalf("fetch: %v", err)
-	}
-	highth := featuredBySlug(t, snap, "higth")
-	if highth.Exists {
-		t.Fatalf("archived featured repo must not render live details: %+v", highth)
-	}
-	zerodrop := featuredBySlug(t, snap, "zerodrop")
-	if !zerodrop.Exists {
-		t.Errorf("non-archived featured repo should still exist: %+v", zerodrop)
-	}
-	state.mu.Lock()
-	paths := append([]string(nil), state.paths...)
-	state.mu.Unlock()
-	for _, p := range paths {
-		if strings.Contains(p, "/highth/languages") || strings.Contains(p, "/highth/commits") || strings.Contains(p, "/highth/releases") {
-			t.Errorf("archived featured repo should not trigger detail requests: %s", p)
-		}
 	}
 }
