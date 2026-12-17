@@ -49,9 +49,9 @@ Loves infrastructure and continuous learning: experiments with homelab setups an
   - Migrated Shuffle to self-hosted n8n with a one-click setup script that loads predefined workflows, reducing recommended production infrastructure by 50% (4 vCPU / 8 GB to 2 vCPU / 4 GB) with zero licensing costs.
   - Built the EDL Formatter API: one IOC database serving JSON and text payloads with documentation, reducing per-client integration development by 100%.
   - Architected a centralized IP reputation database (APIVoid, VirusTotal, AbuseIPDB) and deployed self-hosted WAHA for WhatsApp alerts, removing paid notification subscriptions and bringing operational costs to zero.
-- Technical Writer, Protergo (internship), Jakarta, Jan 2025 - now:
-  - Documents weekly meetings, bi-weekly summary decks, and technical and user documentation for every software release.
-  - Researches user flows for new AI features and compares security tools such as Semgrep, Nuclei and SonarQube.
+- Technical Writer, Protergo (internship), Jakarta, Jan 2025 - Dec 2025 (then continued as Junior Product Engineer):
+  - Documented weekly meetings, bi-weekly summary decks, and technical and user documentation for every software release.
+  - Researched user flows for new AI features and compared security tools such as Semgrep, Nuclei and SonarQube.
   - Built Python tooling: a VirusTotal threat-intelligence scanner and an internal API proxy that fixed an SMTP connectivity issue.
 - Software Development Engineer in Test, Moladin (intern), Jakarta (remote), Feb 2024 - May 2024:
   - Reached 100% unit-test coverage on multiple repository modules using Jest.

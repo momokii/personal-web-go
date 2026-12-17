@@ -12,11 +12,13 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
 	"github.com/gofiber/fiber/v2"
 	"github.com/gofiber/template/html/v2"
+	"github.com/momokii/personal-web-go/pkg/github"
 	"github.com/momokii/personal-web-go/pkg/lastfm"
 	"github.com/momokii/personal-web-go/pkg/llm"
 	"github.com/momokii/personal-web-go/pkg/medium"
@@ -40,6 +42,43 @@ func (s *stubChat) Chat(ctx context.Context, messages []llm.Message, sessionID s
 	return s.reply, nil
 }
 
+type stubGitHub struct {
+	mu        sync.Mutex
+	snapshot  github.Snapshot
+	cached    bool
+	refreshed bool
+}
+
+func (s *stubGitHub) Cached() (github.Snapshot, bool) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if !s.cached {
+		return github.EmptySnapshot(s.snapshot.Username), false
+	}
+	return s.snapshot, true
+}
+
+func (s *stubGitHub) Refresh() {
+	s.mu.Lock()
+	s.refreshed = true
+	s.mu.Unlock()
+}
+
+func (s *stubGitHub) Username() string {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.snapshot.Username != "" {
+		return s.snapshot.Username
+	}
+	return github.DefaultUsername
+}
+
+func (s *stubGitHub) didRefresh() bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.refreshed
+}
+
 func newTestApp(t *testing.T, mc *medium.Client) *fiber.App {
 	t.Helper()
 	return newTestAppWithChat(t, mc, &stubChat{reply: "Test answer."})
@@ -47,11 +86,22 @@ func newTestApp(t *testing.T, mc *medium.Client) *fiber.App {
 
 func newTestAppWithChat(t *testing.T, mc *medium.Client, chat ChatClient) *fiber.App {
 	t.Helper()
+	return newTestAppWithDeps(t, mc, chat, &stubGitHub{})
+}
+
+func newTestAppWithGitHub(t *testing.T, mc *medium.Client, gh GitHubProvider) *fiber.App {
+	t.Helper()
+	return newTestAppWithDeps(t, mc, &stubChat{reply: "Test answer."}, gh)
+}
+
+func newTestAppWithDeps(t *testing.T, mc *medium.Client, chat ChatClient, gh GitHubProvider) *fiber.App {
+	t.Helper()
 
 	h := NewDashboardHandler(
 		chat,
 		lastfm.New("", ""),
 		mc,
+		gh,
 		BuildInfo{Revised: "2026-12-14", AssetVersion: "test123"},
 	)
 
@@ -61,6 +111,7 @@ func newTestAppWithChat(t *testing.T, mc *medium.Client, chat ChatClient) *fiber
 	app.Get("/", h.DashboardView)
 	app.Post("/api/bot", h.ChatBotMessages)
 	app.Get("/api/nowplaying", h.NowPlaying)
+	app.Get("/api/github", h.GitHubSnapshot)
 	app.Get("/health", h.Health)
 	app.Get("/sitemap.xml", h.Sitemap)
 	app.Get("/robots.txt", h.Robots)
@@ -163,8 +214,15 @@ func TestDashboardViewRendersWorkingDrawings(t *testing.T) {
 		"https://www.instagram.com/kelanach/",
 		`id="assistant-title">Ask my assistant</h2>`,
 		`class="project-grid"`,
-		`class="project project-cta sheet-dark" id="work-more"`,
-		"More on GitHub",
+		`id="work-github" data-gh-explorer`,
+		`id="gh-title">Also on GitHub</h3>`,
+		`data-gh-load hidden>Load repositories</button>`,
+		`for="gh-search">Search repositories</label>`,
+		`aria-label="Filter by language"`,
+		`href="https://github.com/momokii/go-codecheck">Source</a>`,
+		`href="https://github.com/momokii/thermavibe">Source</a>`,
+		`href="https://github.com/momokii/go-cli-notes">Source</a>`,
+		`href="https://github.com/momokii/go-sso-web">Source</a>`,
 		`class="post-thumb-wrap"`,
 		`class="post-thumb" src="https://cdn-images-1.medium.com/v2/resize:fit:320/1*img1.jpeg" alt="" width="320" height="213" loading="lazy" decoding="async" referrerpolicy="no-referrer"`,
 		"Post 6",
@@ -205,6 +263,10 @@ func TestDashboardViewRendersWorkingDrawings(t *testing.T) {
 		"Record revised",
 		`src="/assets/images/me-portrait.webp"`,
 		`me-portrait-white.webp" alt="Kelana Chandra Helyandika in a white shirt"`,
+		`id="work-more"`,
+		"More on GitHub",
+		`class="project-cta`,
+		`class="repo-live"`,
 	}
 	for _, needle := range unwanted {
 		if strings.Contains(body, needle) {
@@ -559,5 +621,205 @@ func TestChatBotLogsUpstreamError(t *testing.T) {
 	logged := buf.String()
 	if !strings.Contains(logged, "assistant chat failed") || !strings.Contains(logged, "upstream boom") {
 		t.Fatalf("expected upstream error to be logged, got %q", logged)
+	}
+}
+
+func sampleGitHubSnapshot() github.Snapshot {
+	snap := github.EmptySnapshot("momokii")
+	fetched := time.Date(2026, 12, 16, 15, 0, 0, 0, time.UTC)
+	snap.FetchedAt = &fetched
+	snap.Profile = github.Profile{PublicRepos: 78, Followers: 5, AccountCreated: "2021-01-25T08:50:19Z"}
+	snap.LastPush = "2026-12-16T14:18:57Z"
+	snap.LastPushLabel = "16 Dec 2026"
+	snap.Languages = []github.LanguageCount{{Name: "Go", Count: 16}, {Name: "TypeScript", Count: 13}}
+	release := "v2.0.0"
+	featured := github.Featured{
+		Slug:            "higth",
+		Repo:            "highth",
+		URL:             "https://github.com/momokii/highth",
+		Exists:          true,
+		Languages:       []github.Language{{Name: "Go", Bytes: 70, Percent: 70, Start: 0}, {Name: "Other", Bytes: 30, Percent: 30, Start: 70}},
+		LanguageSummary: "Go 70%, Other 30%",
+		Stars:           3,
+		Forks:           1,
+		CreatedAt:       "2026-03-19T08:24:43Z",
+		PushedAt:        "2026-12-01T10:00:00Z",
+		PushedLabel:     "1 Dec 2026",
+		Commits:         39,
+		LatestRelease:   &release,
+	}
+	snap.Featured = []github.Featured{featured}
+	snap.FeaturedBySlug = map[string]github.Featured{"higth": featured}
+	snap.Recent = []github.RecentRepo{{
+		Name:        "kevelry",
+		Description: "Self-hosted CVE intelligence with explainable prioritization and replayable snapshots.",
+		Language:    "TypeScript",
+		Stars:       3,
+		PushedAt:    "2026-12-14T10:00:00Z",
+		CreatedAt:   "2026-11-20T10:00:00Z",
+		HasHomepage: true,
+		HasLicense:  true,
+		Score:       95.4,
+		URL:         "https://github.com/momokii/kevelry",
+	}}
+	return snap
+}
+
+func TestGitHubSnapshotColdReturnsEmptyContract(t *testing.T) {
+	gh := &stubGitHub{}
+	app := newTestAppWithGitHub(t, medium.NewClient(mediumServer(t, 0).URL+"/", time.Second, time.Minute), gh)
+
+	status, body, header := get(t, app, "/api/github")
+	if status != fiber.StatusOK {
+		t.Fatalf("status = %d, want 200", status)
+	}
+	if ct := header.Get("Content-Type"); !strings.HasPrefix(ct, "application/json") {
+		t.Fatalf("content-type = %q", ct)
+	}
+	var fields map[string]json.RawMessage
+	if err := json.Unmarshal([]byte(body), &fields); err != nil {
+		t.Fatalf("invalid json: %v (%s)", err, body)
+	}
+	want := map[string]string{
+		"username":   `"momokii"`,
+		"fetched_at": "null",
+		"profile":    "{}",
+		"featured":   "[]",
+		"recent":     "[]",
+		"languages":  "[]",
+	}
+	for key, expected := range want {
+		if got := strings.TrimSpace(string(fields[key])); got != expected {
+			t.Errorf("%s = %s, want %s", key, got, expected)
+		}
+	}
+	if _, ok := fields["featured_by_slug"]; ok {
+		t.Error("featured_by_slug must not be serialized")
+	}
+	if gh.didRefresh() {
+		t.Fatal("/api/github must not trigger an upstream Refresh")
+	}
+}
+
+func TestGitHubSnapshotWarmReturnsCacheWithoutRefresh(t *testing.T) {
+	gh := &stubGitHub{snapshot: sampleGitHubSnapshot(), cached: true}
+	app := newTestAppWithGitHub(t, medium.NewClient(mediumServer(t, 0).URL+"/", time.Second, time.Minute), gh)
+
+	status, body, header := get(t, app, "/api/github")
+	if status != fiber.StatusOK {
+		t.Fatalf("status = %d, want 200", status)
+	}
+	if ct := header.Get("Content-Type"); !strings.HasPrefix(ct, "application/json") {
+		t.Fatalf("content-type = %q", ct)
+	}
+	var got struct {
+		Username  string                 `json:"username"`
+		FetchedAt *string                `json:"fetched_at"`
+		Profile   github.Profile         `json:"profile"`
+		LastPush  string                 `json:"last_push"`
+		Languages []github.LanguageCount `json:"languages"`
+		Featured  []github.Featured      `json:"featured"`
+		Recent    []github.RecentRepo    `json:"recent"`
+	}
+	if err := json.Unmarshal([]byte(body), &got); err != nil {
+		t.Fatalf("invalid json: %v (%s)", err, body)
+	}
+	if got.Username != "momokii" || got.FetchedAt == nil || *got.FetchedAt != "2026-12-16T15:00:00Z" {
+		t.Errorf("identity/fetched_at = %q / %v", got.Username, got.FetchedAt)
+	}
+	if got.Profile.PublicRepos != 78 || got.Profile.Followers != 5 || got.Profile.AccountCreated != "2021-01-25T08:50:19Z" {
+		t.Errorf("profile = %+v", got.Profile)
+	}
+	if got.LastPush != "2026-12-16T14:18:57Z" || len(got.Languages) != 2 || got.Languages[0].Name != "Go" {
+		t.Errorf("last_push/languages = %q / %+v", got.LastPush, got.Languages)
+	}
+	if len(got.Featured) != 1 {
+		t.Fatalf("featured len = %d", len(got.Featured))
+	}
+	f := got.Featured[0]
+	if f.Slug != "higth" || !f.Exists || f.Commits != 39 || f.LatestRelease == nil || *f.LatestRelease != "v2.0.0" {
+		t.Errorf("featured = %+v", f)
+	}
+	if len(f.Languages) != 2 || f.Languages[0].Name != "Go" || f.Languages[0].Percent != 70 {
+		t.Errorf("featured languages = %+v", f.Languages)
+	}
+	if len(got.Recent) != 1 || got.Recent[0].Name != "kevelry" || got.Recent[0].Score != 95.4 || got.Recent[0].URL != "https://github.com/momokii/kevelry" {
+		t.Errorf("recent = %+v", got.Recent)
+	}
+	if strings.Contains(body, "featured_by_slug") {
+		t.Error("featured_by_slug leaked into JSON")
+	}
+	if gh.didRefresh() {
+		t.Fatal("/api/github must not trigger an upstream Refresh")
+	}
+}
+
+func TestDashboardViewWithGitHubSnapshotRendersLiveDetails(t *testing.T) {
+	gh := &stubGitHub{snapshot: sampleGitHubSnapshot(), cached: true}
+	app := newTestAppWithGitHub(t, warmMediumClient(t, mediumServer(t, 1).URL+"/"), gh)
+
+	status, body, _ := get(t, app, "/")
+	if status != fiber.StatusOK {
+		t.Fatalf("status = %d, want 200", status)
+	}
+	want := []string{
+		`class="repo-live"`,
+		`Repo snapshot`,
+		`39 commits`,
+		`class="lang-bar" viewBox="0 0 100 8"`,
+		`x="70.00"`,
+		`width="30.00"`,
+		`Languages: Go 70%, Other 30%`,
+		`<b>70%</b>`,
+		`v2.0.0`,
+		`datetime="2026-12-01T10:00:00Z"`,
+		`data-relative`,
+		`1 Dec 2026`,
+		`View repository on GitHub`,
+	}
+	for _, needle := range want {
+		if !strings.Contains(body, needle) {
+			t.Errorf("rendered home missing %q", needle)
+		}
+	}
+	if !gh.didRefresh() {
+		t.Fatal("DashboardView should request a background GitHub refresh")
+	}
+	// Only the featured repo present in the snapshot should render a live block.
+	if got := strings.Count(body, `class="repo-live"`); got != 1 {
+		t.Errorf("repo-live count = %d, want 1", got)
+	}
+}
+
+func TestDashboardViewEscapesGitHubFields(t *testing.T) {
+	snap := github.EmptySnapshot("momokii")
+	release := "v1<b>tag</b>"
+	f := github.Featured{
+		Slug: "higth", Repo: "highth", URL: "https://github.com/momokii/highth", Exists: true,
+		Languages:       []github.Language{{Name: "Go<b>", Bytes: 100, Percent: 100}},
+		LanguageSummary: "Go<b> 100%",
+		PushedAt:        "2026-12-01T10:00:00Z",
+		PushedLabel:     "1 Dec 2026",
+		Commits:         39,
+		LatestRelease:   &release,
+	}
+	snap.Featured = []github.Featured{f}
+	snap.FeaturedBySlug = map[string]github.Featured{"higth": f}
+	gh := &stubGitHub{snapshot: snap, cached: true}
+	app := newTestAppWithGitHub(t, warmMediumClient(t, mediumServer(t, 0).URL+"/"), gh)
+
+	status, body, _ := get(t, app, "/")
+	if status != fiber.StatusOK {
+		t.Fatalf("status = %d, want 200", status)
+	}
+	for _, dangerous := range []string{"Go<b>", "v1<b>tag</b>", "Go<b> 100%"} {
+		if strings.Contains(body, dangerous) {
+			t.Errorf("rendered HTML contains unescaped GitHub field %q", dangerous)
+		}
+	}
+	for _, escaped := range []string{"Go&lt;b&gt;", "v1&lt;b&gt;tag&lt;/b&gt;", "Go&lt;b&gt; 100%"} {
+		if !strings.Contains(body, escaped) {
+			t.Errorf("rendered HTML missing escaped GitHub field %q", escaped)
+		}
 	}
 }

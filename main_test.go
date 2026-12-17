@@ -262,3 +262,26 @@ func TestPromMiddlewareBoundsRouteCardinality(t *testing.T) {
 		t.Fatalf("expected exactly 2 route labels, got %v", routes)
 	}
 }
+
+func TestGitHubTTLOverride(t *testing.T) {
+	cases := []struct {
+		name string
+		raw  string
+		want time.Duration
+	}{
+		{"empty", "", 0},
+		{"valid", "30m", 30 * time.Minute},
+		{"trimmed", " 15m ", 15 * time.Minute},
+		{"zero", "0s", 0},
+		{"negative", "-5m", 0},
+		{"invalid", "soon", 0},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Setenv("GITHUB_CACHE_TTL", tc.raw)
+			if got := githubTTLOverride(); got != tc.want {
+				t.Errorf("githubTTLOverride(%q) = %s, want %s", tc.raw, got, tc.want)
+			}
+		})
+	}
+}

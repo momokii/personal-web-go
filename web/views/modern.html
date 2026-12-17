@@ -305,6 +305,7 @@
             <span class="stack">Go, PostgreSQL BRIN, Redis</span>
             <span class="proj-links"><a class="chip chip-sm" href="https://github.com/momokii/highth">Source</a></span>
           </div>
+          {{with index $.GitHub.FeaturedBySlug "higth"}}{{if .Exists}}{{template "repo-live" .}}{{end}}{{end}}
         </div>
       </li>
       <li class="project" id="work-zerodrop">
@@ -363,6 +364,7 @@
             <span class="stack">Browser crypto, thermal printer</span>
             <span class="proj-links"><a class="chip chip-sm" href="https://github.com/momokii/zerodrop">Source</a></span>
           </div>
+          {{with index $.GitHub.FeaturedBySlug "zerodrop"}}{{if .Exists}}{{template "repo-live" .}}{{end}}{{end}}
         </div>
       </li>
       <li class="project" id="work-codecheck">
@@ -402,8 +404,9 @@
           <p class="project-desc">Desktop scanner that runs Semgrep locally, so vulnerabilities surface before a commit.</p>
           <div class="project-foot">
             <span class="stack">Semgrep, desktop app, SQLite</span>
-            <span class="proj-links"><a class="chip chip-sm" href="https://codecheck.kelanach.xyz">Site</a></span>
+            <span class="proj-links"><a class="chip chip-sm" href="https://codecheck.kelanach.xyz">Site</a><a class="chip chip-sm" href="https://github.com/momokii/go-codecheck">Source</a></span>
           </div>
+          {{with index $.GitHub.FeaturedBySlug "codecheck"}}{{if .Exists}}{{template "repo-live" .}}{{end}}{{end}}
         </div>
       </li>
       <li class="project" id="work-thermavibe">
@@ -444,8 +447,9 @@
           <p class="project-desc">Webcam plus thermal printer turned into an autonomous AI photobooth with QRIS payments.</p>
           <div class="project-foot">
             <span class="stack">Go, generative AI, QRIS, thermal printer</span>
-            <span class="proj-links"><a class="chip chip-sm" href="https://thermavibe.kelanach.xyz">Site</a></span>
+            <span class="proj-links"><a class="chip chip-sm" href="https://thermavibe.kelanach.xyz">Site</a><a class="chip chip-sm" href="https://github.com/momokii/thermavibe">Source</a></span>
           </div>
+          {{with index $.GitHub.FeaturedBySlug "thermavibe"}}{{if .Exists}}{{template "repo-live" .}}{{end}}{{end}}
         </div>
       </li>
       <li class="project" id="work-grafana">
@@ -488,6 +492,7 @@
             <span class="stack">Docker Compose, Prometheus, Grafana</span>
             <span class="proj-links"><a class="chip chip-sm" href="https://github.com/momokii/grafa-monit">Source</a></span>
           </div>
+          {{with index $.GitHub.FeaturedBySlug "grafana"}}{{if .Exists}}{{template "repo-live" .}}{{end}}{{end}}
         </div>
       </li>
       <li class="project" id="work-cli-notes">
@@ -530,8 +535,9 @@
           <p class="project-desc">Terminal notes synced across servers, with Vim integration and two-way wiki links.</p>
           <div class="project-foot">
             <span class="stack">Go, Vim, API</span>
-            <span class="proj-links"><a class="chip chip-sm" href="https://cli-notes.kelanach.xyz">Site</a></span>
+            <span class="proj-links"><a class="chip chip-sm" href="https://cli-notes.kelanach.xyz">Site</a><a class="chip chip-sm" href="https://github.com/momokii/go-cli-notes">Source</a></span>
           </div>
+          {{with index $.GitHub.FeaturedBySlug "cli-notes"}}{{if .Exists}}{{template "repo-live" .}}{{end}}{{end}}
         </div>
       </li>
       <li class="project" id="work-sso">
@@ -570,22 +576,56 @@
           <p class="project-desc">One login across my side projects, wired into my GitHub work.</p>
           <div class="project-foot">
             <span class="stack">Go, SSO</span>
-            <span class="proj-links"><a class="chip chip-sm" href="https://sso.kelanach.xyz/home">Site</a></span>
+            <span class="proj-links"><a class="chip chip-sm" href="https://sso.kelanach.xyz/home">Site</a><a class="chip chip-sm" href="https://github.com/momokii/go-sso-web">Source</a></span>
           </div>
-        </div>
-      </li>
-      <li class="project project-cta sheet-dark" id="work-more">
-        <div class="project-body">
-          <span class="cta-mark" aria-hidden="true">K</span>
-          <h3>More on GitHub</h3>
-          <p class="project-desc">LLM bridges, WhatsApp notifiers and older experiments live in the repositories.</p>
-          <div class="project-foot">
-            <span class="stack">github.com/momokii</span>
-            <span class="proj-links"><a class="chip chip-sm" href="https://github.com/momokii">Open GitHub</a></span>
-          </div>
+          {{with index $.GitHub.FeaturedBySlug "sso"}}{{if .Exists}}{{template "repo-live" .}}{{end}}{{end}}
         </div>
       </li>
     </ol>
+
+    <section class="gh-explorer" id="work-github" data-gh-explorer aria-labelledby="gh-title">
+      <div class="gh-head">
+        <div class="gh-head-copy">
+          <p class="gh-kicker">Fig. 09 — GitHub index</p>
+          <h3 id="gh-title">Also on GitHub</h3>
+          <p class="gh-summary" data-gh-summary>Browse public repositories and recent pushes on <a href="https://github.com/momokii">github.com/momokii</a>.</p>
+          <div class="gh-hist" data-gh-hist role="list" aria-label="Repository languages across the account" hidden></div>
+        </div>
+        <div class="gh-actions">
+          <button class="btn btn-solid" type="button" data-gh-load hidden>Load repositories</button>
+          <a class="btn btn-ghost" href="https://github.com/momokii">GitHub profile</a>
+        </div>
+      </div>
+      <p class="gh-status" data-gh-status role="status" aria-live="polite"></p>
+      <div class="gh-error empty-note" data-gh-error role="alert" hidden>
+        GitHub data is unavailable right now. <a href="https://github.com/momokii">Browse on GitHub</a>
+        <button class="chip chip-sm" type="button" data-gh-retry>Try again</button>
+      </div>
+      <div class="gh-panel" data-gh-panel hidden>
+        <div class="gh-controls">
+          <div class="gh-field">
+            <label for="gh-search">Search repositories</label>
+            <input id="gh-search" name="gh-search" type="search" placeholder="Filter by name or description" autocomplete="off" maxlength="100">
+          </div>
+          <div class="gh-field gh-field-sort">
+            <label for="gh-sort">Sort</label>
+            <select id="gh-sort" name="gh-sort">
+              <option value="signal">Signal</option>
+              <option value="pushed">Recently pushed</option>
+              <option value="name">Name</option>
+              <option value="stars">Stars</option>
+            </select>
+          </div>
+        </div>
+        <div class="gh-chips" data-gh-chips role="group" aria-label="Filter by language"></div>
+        <p class="empty-note" data-gh-empty hidden>No repositories match those filters.</p>
+        <ol class="gh-repos" data-gh-repos></ol>
+        <div class="gh-foot">
+          <button class="chip chip-sm" type="button" data-gh-show-all hidden>Show all</button>
+          <button class="chip chip-sm" type="button" data-gh-reset hidden>Reset filters</button>
+        </div>
+      </div>
+    </section>
   </div>
 </section>
 
@@ -593,7 +633,7 @@
   <div class="wrap">
     <div class="sheet-head">
       <h2 class="sheet-title" id="exp-title">Experience</h2>
-      <p class="sheet-note">Roles by month, 2023 to today. Hover, focus or select a bar to preview; the orange caps mark current roles.</p>
+      <p class="sheet-note">Roles by month, 2023 to today. Hover, focus or select a bar to preview; the orange cap marks the current role.</p>
     </div>
 
     <div class="timeline" id="timeline" data-timeline>
@@ -645,11 +685,11 @@
         <li class="trow">
           <span class="trow-label">Protergo (TW)</span>
           <span class="trow-track">
-            <a class="tbar tbar--tw is-current" href="#role-protergo-tw" data-role="protergo-tw">
-              <span class="tbar-label">Technical Writer</span><span class="sr">, at Protergo, January 2025 to now, Jakarta</span>
+            <a class="tbar tbar--tw" href="#role-protergo-tw" data-role="protergo-tw">
+              <span class="tbar-label">Technical Writer</span><span class="sr">, at Protergo, January 2025 to December 2025, Jakarta</span>
               <span class="tbar-tip" aria-hidden="true">
                 <span class="tip-title">Technical Writer</span>
-                <span class="tip-meta">Protergo, Jan 2025–now, Jakarta</span>
+                <span class="tip-meta">Protergo, Jan–Dec 2025, Jakarta</span>
                 <span class="tip-note">Release docs, tool research and Python tools.</span>
               </span>
             </a>
@@ -669,7 +709,7 @@
           </span>
         </li>
       </ol>
-      <p class="timeline-caption">Fig. 08 — Roles by month, February 2023 to December 2026. Orange caps mark current roles.</p>
+      <p class="timeline-caption">Fig. 08 — Roles by month, February 2023 to December 2026. Orange cap marks the current role.</p>
     </div>
 
     <ol class="roles">
@@ -694,12 +734,12 @@
       </li>
       <li class="role" id="role-protergo-tw" data-role="protergo-tw">
         <div class="role-when">
-          <time datetime="2025-01">Jan 2025 — now</time>
+          <time datetime="2025-01">Jan 2025 — Dec 2025</time>
           <span class="loc">Jakarta</span>
         </div>
         <div class="role-body">
           <h3>Technical Writer <span class="role-org">at Protergo</span></h3>
-          <p>Documents every release, runs tool comparisons such as Semgrep versus SonarQube, and built a VirusTotal scanner plus an internal API proxy in Python.</p>
+          <p>Documented every release, ran tool comparisons such as Semgrep versus SonarQube, and built a VirusTotal scanner plus an internal API proxy in Python. Continued as Junior Product Engineer in December 2025.</p>
           <details>
             <summary>Details</summary>
             <ul class="details-list">
@@ -847,3 +887,30 @@
 </footer>
 </body>
 </html>
+{{define "repo-live"}}
+<details class="repo-live">
+  <summary>
+    <span class="repo-live-label">Repo snapshot</span>
+    <span class="repo-live-brief">{{.Commits}} commits</span>
+  </summary>
+  <div class="repo-live-body">
+    {{if .Languages}}
+    <p class="sr">Languages: {{.LanguageSummary}}</p>
+    <svg class="lang-bar" viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+      {{range .Languages}}<rect x="{{printf "%.2f" .Start}}" y="0" width="{{printf "%.2f" .Percent}}" height="8"></rect>{{end}}
+    </svg>
+    <ul class="lang-legend">
+      {{range .Languages}}<li><span class="lang-key"><span class="lang-swatch"></span>{{.Name}} <b>{{printf "%.0f" .Percent}}%</b></span></li>{{end}}
+    </ul>
+    {{end}}
+    <dl class="repo-stats">
+      <div><dt>Commits</dt><dd>{{.Commits}}</dd></div>
+      <div><dt>Last push</dt><dd><time datetime="{{.PushedAt}}" data-relative>{{.PushedLabel}}</time></dd></div>
+      {{with .LatestRelease}}<div><dt>Latest release</dt><dd>{{.}}</dd></div>{{end}}
+      {{if gt .Stars 0}}<div><dt>Stars</dt><dd>{{.Stars}}</dd></div>{{end}}
+      {{if gt .Forks 0}}<div><dt>Forks</dt><dd>{{.Forks}}</dd></div>{{end}}
+    </dl>
+    <p class="repo-live-link"><a href="{{.URL}}">View repository on GitHub</a></p>
+  </div>
+</details>
+{{end}}

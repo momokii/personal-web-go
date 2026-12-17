@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/gofiber/fiber/v2"
+	"github.com/momokii/personal-web-go/pkg/github"
 	"github.com/momokii/personal-web-go/pkg/lastfm"
 	"github.com/momokii/personal-web-go/pkg/llm"
 	"github.com/momokii/personal-web-go/pkg/medium"
@@ -37,6 +38,14 @@ type ChatClient interface {
 	Chat(ctx context.Context, messages []llm.Message, sessionID string) (string, error)
 }
 
+// GitHubProvider exposes the cached GitHub snapshot used by the project cards
+// and the explorer. Refresh runs in the background and never blocks a request.
+type GitHubProvider interface {
+	Cached() (github.Snapshot, bool)
+	Refresh()
+	Username() string
+}
+
 // BotMessage is one client-supplied chat message.
 type BotMessage struct {
 	Role    string `json:"role"`
@@ -58,6 +67,7 @@ type dashboardHandler struct {
 	chatClient ChatClient
 	lastfm     *lastfm.Client
 	medium     *medium.Client
+	github     GitHubProvider
 	build      BuildInfo
 }
 
@@ -65,12 +75,14 @@ func NewDashboardHandler(
 	chatClient ChatClient,
 	lastfmClient *lastfm.Client,
 	mediumClient *medium.Client,
+	githubClient GitHubProvider,
 	build BuildInfo,
 ) *dashboardHandler {
 	return &dashboardHandler{
 		chatClient: chatClient,
 		lastfm:     lastfmClient,
 		medium:     mediumClient,
+		github:     githubClient,
 		build:      build,
 	}
 }
@@ -83,9 +95,29 @@ func (h *dashboardHandler) NowPlaying(c *fiber.Ctx) error {
 	return c.Status(fiber.StatusOK).JSON(h.lastfm.NowPlaying())
 }
 
-// DashboardView renders the single-page portfolio. Medium posts are read from
-// the client cache so the page never blocks on the upstream API; a missing or
-// stale cache is refreshed in the background.
+// githubSnapshot returns the cached GitHub snapshot (or the cold-cache empty
+// payload) with a non-nil featured index for template lookups. It never
+// touches the network.
+func (h *dashboardHandler) githubSnapshot() github.Snapshot {
+	gh := github.EmptySnapshot(h.github.Username())
+	if snap, ok := h.github.Cached(); ok {
+		gh = snap
+	}
+	if len(gh.Featured) > 0 {
+		idx := make(map[string]github.Featured, len(gh.Featured))
+		for _, f := range gh.Featured {
+			idx[f.Slug] = f
+		}
+		gh.FeaturedBySlug = idx
+	} else if gh.FeaturedBySlug == nil {
+		gh.FeaturedBySlug = map[string]github.Featured{}
+	}
+	return gh
+}
+
+// DashboardView renders the single-page portfolio. Medium posts and the GitHub
+// project snapshot are read from client caches so the page never blocks on
+// upstream APIs; missing or stale caches are refreshed in the background.
 func (h *dashboardHandler) DashboardView(c *fiber.Ctx) error {
 	posts := []medium.Medium{}
 
@@ -99,11 +131,22 @@ func (h *dashboardHandler) DashboardView(c *fiber.Ctx) error {
 	}
 	h.medium.Refresh(mediumUsername)
 
+	gh := h.githubSnapshot()
+	h.github.Refresh()
+
 	return c.Render("modern", fiber.Map{
 		"Medium":       posts,
+		"GitHub":       gh,
 		"Revised":      h.build.Revised,
 		"AssetVersion": h.build.AssetVersion,
 	})
+}
+
+// GitHubSnapshot serves the cached GitHub metadata as JSON for the client-side
+// explorer. Cold caches return 200 with the empty payload; the handler never
+// triggers an upstream fetch or exposes credentials.
+func (h *dashboardHandler) GitHubSnapshot(c *fiber.Ctx) error {
+	return c.Status(fiber.StatusOK).JSON(h.githubSnapshot())
 }
 
 // cleanLinks returns a copy of posts without Medium's RSS tracking query so the

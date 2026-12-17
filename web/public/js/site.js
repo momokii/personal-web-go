@@ -136,6 +136,307 @@
     });
   }
 
+  // --- relative timestamps for server-rendered GitHub snapshots ---
+  function parseDate(value) {
+    if (!value) return null;
+    var date = new Date(value);
+    return isNaN(date.getTime()) ? null : date;
+  }
+  function relativeTime(value) {
+    var date = parseDate(value);
+    if (!date) return value || "";
+    var diff = Date.now() - date.getTime();
+    if (diff < 0) diff = 0;
+    var minutes = Math.floor(diff / 60000);
+    if (minutes < 1) return "just now";
+    if (minutes < 60) return minutes + (minutes === 1 ? " minute ago" : " minutes ago");
+    var hours = Math.floor(minutes / 60);
+    if (hours < 24) return hours + (hours === 1 ? " hour ago" : " hours ago");
+    var days = Math.floor(hours / 24);
+    if (days < 30) return days + (days === 1 ? " day ago" : " days ago");
+    var months = Math.floor(days / 30);
+    if (months < 12) return months + (months === 1 ? " month ago" : " months ago");
+    var years = Math.floor(days / 365);
+    return years + (years === 1 ? " year ago" : " years ago");
+  }
+  function absoluteTitle(date) {
+    try {
+      return date.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+    } catch (e) {
+      return date.toISOString().slice(0, 10);
+    }
+  }
+  function enhanceRelativeTimes(root) {
+    var times = (root || document).querySelectorAll("time[data-relative]");
+    Array.prototype.forEach.call(times, function (time) {
+      var raw = time.getAttribute("datetime");
+      var date = parseDate(raw);
+      if (!date) return;
+      time.textContent = relativeTime(raw);
+      time.setAttribute("title", absoluteTitle(date));
+    });
+  }
+  enhanceRelativeTimes(document);
+
+  // --- GitHub project explorer (one same-origin fetch, client-side filter/sort) ---
+  var explorer = document.querySelector("[data-gh-explorer]");
+  if (explorer) {
+    var loadBtn = explorer.querySelector("[data-gh-load]");
+    var ghPanel = explorer.querySelector("[data-gh-panel]");
+    var ghStatus = explorer.querySelector("[data-gh-status]");
+    var ghError = explorer.querySelector("[data-gh-error]");
+    var retryBtn = explorer.querySelector("[data-gh-retry]");
+    var summaryEl = explorer.querySelector("[data-gh-summary]");
+    var histEl = explorer.querySelector("[data-gh-hist]");
+    var searchEl = explorer.querySelector("#gh-search");
+    var sortEl = explorer.querySelector("#gh-sort");
+    var chipsEl = explorer.querySelector("[data-gh-chips]");
+    var reposEl = explorer.querySelector("[data-gh-repos]");
+    var emptyEl = explorer.querySelector("[data-gh-empty]");
+    var showAllBtn = explorer.querySelector("[data-gh-show-all]");
+    var resetBtn = explorer.querySelector("[data-gh-reset]");
+
+    var ghState = {
+      loaded: false,
+      loading: false,
+      username: "momokii",
+      repos: [],
+      languages: [],
+      profile: {},
+      lastPush: "",
+      query: "",
+      language: "",
+      sort: "signal",
+      showAll: false,
+      pageSize: 6
+    };
+
+    if (loadBtn) loadBtn.hidden = false;
+
+    function setStatus(text) {
+      if (ghStatus) ghStatus.textContent = text || "";
+    }
+    function showError(show) {
+      if (ghError) ghError.hidden = !show;
+      if (show && ghPanel) ghPanel.hidden = true;
+    }
+    function repoLink(name) {
+      var user = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/.test(ghState.username) ? ghState.username : "momokii";
+      var repo = /^[A-Za-z0-9._-]+$/.test(String(name || "")) ? String(name) : "";
+      return repo ? "https://github.com/" + user + "/" + encodeURIComponent(repo) : "https://github.com/" + user;
+    }
+    function renderSummary() {
+      if (summaryEl) {
+        var count = typeof ghState.profile.public_repos === "number" ? ghState.profile.public_repos : ghState.repos.length;
+        var text = count + " public repositories";
+        if (ghState.lastPush) text += " · last push " + relativeTime(ghState.lastPush);
+        summaryEl.textContent = text;
+      }
+      if (histEl) {
+        histEl.textContent = "";
+        ghState.languages.slice(0, 8).forEach(function (lang) {
+          if (!lang || !lang.name) return;
+          var item = document.createElement("span");
+          item.className = "gh-hist-item";
+          item.setAttribute("role", "listitem");
+          var name = document.createElement("span");
+          name.textContent = String(lang.name);
+          var cnt = document.createElement("b");
+          cnt.textContent = String(typeof lang.count === "number" ? lang.count : 0);
+          item.appendChild(name);
+          item.appendChild(cnt);
+          histEl.appendChild(item);
+        });
+        histEl.hidden = histEl.childNodes.length === 0;
+      }
+    }
+    function renderChips() {
+      if (!chipsEl) return;
+      chipsEl.textContent = "";
+      var counts = {};
+      ghState.repos.forEach(function (repo) {
+        if (typeof repo.language === "string" && repo.language) counts[repo.language] = (counts[repo.language] || 0) + 1;
+      });
+      var langs = Object.keys(counts).sort(function (a, b) {
+        if (counts[b] !== counts[a]) return counts[b] - counts[a];
+        return a.localeCompare(b);
+      });
+      var makeChip = function (label, value) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "chip chip-sm gh-chip";
+        btn.setAttribute("data-lang", value);
+        btn.setAttribute("aria-pressed", ghState.language === value ? "true" : "false");
+        btn.textContent = label;
+        return btn;
+      };
+      chipsEl.appendChild(makeChip("All (" + ghState.repos.length + ")", ""));
+      langs.forEach(function (lang) {
+        chipsEl.appendChild(makeChip(lang + " (" + counts[lang] + ")", lang));
+      });
+    }
+    function syncChips() {
+      if (!chipsEl) return;
+      Array.prototype.forEach.call(chipsEl.querySelectorAll("button[data-lang]"), function (btn) {
+        btn.setAttribute("aria-pressed", btn.getAttribute("data-lang") === ghState.language ? "true" : "false");
+      });
+    }
+    function buildRepoCard(repo) {
+      var li = document.createElement("li");
+      li.className = "gh-repo";
+      var head = document.createElement("div");
+      head.className = "gh-repo-head";
+      var nameLink = document.createElement("a");
+      nameLink.className = "gh-repo-name";
+      nameLink.href = repoLink(repo.name);
+      nameLink.textContent = String(repo.name || "");
+      head.appendChild(nameLink);
+      if (typeof repo.language === "string" && repo.language) {
+        var lang = document.createElement("span");
+        lang.className = "gh-lang";
+        lang.textContent = repo.language;
+        head.appendChild(lang);
+      }
+      li.appendChild(head);
+      var desc = document.createElement("p");
+      desc.className = "gh-repo-desc";
+      desc.textContent = String(repo.description || "");
+      li.appendChild(desc);
+      var meta = document.createElement("p");
+      meta.className = "gh-repo-meta";
+      var prefix = document.createElement("span");
+      prefix.textContent = "pushed ";
+      meta.appendChild(prefix);
+      var time = document.createElement("time");
+      time.setAttribute("datetime", String(repo.pushed_at || ""));
+      time.textContent = relativeTime(repo.pushed_at);
+      var date = parseDate(repo.pushed_at);
+      if (date) time.setAttribute("title", absoluteTitle(date));
+      meta.appendChild(time);
+      if (typeof repo.stars === "number" && repo.stars > 0) {
+        var stars = document.createElement("span");
+        stars.textContent = "· " + repo.stars + (repo.stars === 1 ? " star" : " stars");
+        meta.appendChild(stars);
+      }
+      li.appendChild(meta);
+      return li;
+    }
+    function renderRepos() {
+      if (!reposEl) return;
+      var query = ghState.query.trim().toLowerCase();
+      var filtered = ghState.repos.filter(function (repo) {
+        if (ghState.language && repo.language !== ghState.language) return false;
+        if (!query) return true;
+        var hay = (String(repo.name || "") + " " + String(repo.description || "")).toLowerCase();
+        return hay.indexOf(query) !== -1;
+      });
+      var sorted = filtered.slice().sort(function (a, b) {
+        if (ghState.sort === "name") return String(a.name || "").localeCompare(String(b.name || ""));
+        if (ghState.sort === "stars") {
+          var starsDiff = (Number(b.stars) || 0) - (Number(a.stars) || 0);
+          if (starsDiff !== 0) return starsDiff;
+        }
+        if (ghState.sort === "pushed" || ghState.sort === "signal") {
+          var bDate = parseDate(b.pushed_at);
+          var aDate = parseDate(a.pushed_at);
+          var pushedDiff = (bDate ? bDate.getTime() : 0) - (aDate ? aDate.getTime() : 0);
+          if (ghState.sort === "pushed" && pushedDiff !== 0) return pushedDiff;
+          if (ghState.sort === "signal") {
+            var scoreDiff = (Number(b.score) || 0) - (Number(a.score) || 0);
+            if (scoreDiff !== 0) return scoreDiff;
+            if (pushedDiff !== 0) return pushedDiff;
+          }
+        }
+        return String(a.name || "").localeCompare(String(b.name || ""));
+      });
+      var hasFilter = query !== "" || ghState.language !== "";
+      if (resetBtn) resetBtn.hidden = !(hasFilter || ghState.sort !== "signal" || ghState.showAll);
+      if (showAllBtn) {
+        var canExpand = sorted.length > ghState.pageSize && !ghState.showAll;
+        showAllBtn.hidden = !canExpand;
+        showAllBtn.textContent = "Show all " + sorted.length + " repositories";
+      }
+      reposEl.textContent = "";
+      if (emptyEl) emptyEl.hidden = sorted.length !== 0;
+      var visible = ghState.showAll ? sorted : sorted.slice(0, ghState.pageSize);
+      visible.forEach(function (repo) { reposEl.appendChild(buildRepoCard(repo)); });
+      setStatus(sorted.length === 0 ? "0 repositories match." : "Showing " + visible.length + " of " + sorted.length + " repositories.");
+    }
+    function loadGitHub() {
+      if (ghState.loading || ghState.loaded) return;
+      ghState.loading = true;
+      if (loadBtn) { loadBtn.disabled = true; loadBtn.textContent = "Loading…"; }
+      if (retryBtn) retryBtn.disabled = true;
+      showError(false);
+      setStatus("Loading repositories…");
+      fetch("/api/github", { cache: "no-store" })
+        .then(function (response) {
+          if (!response.ok) throw new Error("github endpoint status " + response.status);
+          return response.json();
+        })
+        .then(function (data) {
+          if (!data || !Array.isArray(data.recent) || !Array.isArray(data.languages) || !data.fetched_at || data.recent.length === 0) {
+            throw new Error("github snapshot is not ready");
+          }
+          ghState.loaded = true;
+          ghState.repos = data.recent.slice();
+          ghState.languages = data.languages;
+          ghState.profile = data.profile || {};
+          ghState.lastPush = data.last_push || "";
+          if (typeof data.username === "string" && data.username) ghState.username = data.username;
+          if (loadBtn) loadBtn.hidden = true;
+          if (ghPanel) ghPanel.hidden = false;
+          renderSummary();
+          renderChips();
+          renderRepos();
+          enhanceRelativeTimes(explorer);
+        })
+        .catch(function () {
+          setStatus("");
+          showError(true);
+          if (loadBtn) loadBtn.hidden = false;
+        })
+        .then(function () {
+          ghState.loading = false;
+          if (loadBtn) { loadBtn.disabled = false; loadBtn.textContent = "Load repositories"; }
+          if (retryBtn) retryBtn.disabled = false;
+        });
+    }
+    if (searchEl) searchEl.addEventListener("input", function () {
+      ghState.query = searchEl.value || "";
+      ghState.showAll = false;
+      renderRepos();
+    });
+    if (sortEl) sortEl.addEventListener("change", function () {
+      ghState.sort = sortEl.value || "signal";
+      renderRepos();
+    });
+    if (chipsEl) chipsEl.addEventListener("click", function (event) {
+      var btn = event.target.closest ? event.target.closest("button[data-lang]") : null;
+      if (!btn) return;
+      ghState.language = btn.getAttribute("data-lang") || "";
+      ghState.showAll = false;
+      syncChips();
+      renderRepos();
+    });
+    if (showAllBtn) showAllBtn.addEventListener("click", function () {
+      ghState.showAll = true;
+      renderRepos();
+    });
+    if (resetBtn) resetBtn.addEventListener("click", function () {
+      ghState.query = "";
+      ghState.language = "";
+      ghState.sort = "signal";
+      ghState.showAll = false;
+      if (searchEl) searchEl.value = "";
+      if (sortEl) sortEl.value = "signal";
+      syncChips();
+      renderRepos();
+    });
+    if (loadBtn) loadBtn.addEventListener("click", loadGitHub);
+    if (retryBtn) retryBtn.addEventListener("click", loadGitHub);
+  }
+
   // --- assistant chat (multi-turn, KB-backed by /api/bot via OpenCode Go) ---
   var form = document.getElementById("ask-form");
   var input = document.getElementById("chat-input");

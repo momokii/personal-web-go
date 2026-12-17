@@ -15,6 +15,8 @@ grid, an interactive experience timeline, Medium writing cards, and contact deta
 - Assistant LLM: **OpenCode Go** OpenAI-compatible endpoint, model `deepseek-v4.1-flash`
   (`pkg/llm`), system prompt/knowledge base in `pkg/utils/prompt.go`
 - Medium posts: 5s timeout, 10 min TTL cache, background refresh (`pkg/medium`)
+- GitHub metadata: serial public REST fetch with ETag revalidation, in-memory cache and
+  stale-on-error (`pkg/github`); adaptive TTL 20 min with `GITHUB_TOKEN`, 60 min without
 - Last.fm now-playing: 60s in-memory cache (`pkg/lastfm`)
 
 ## Routes
@@ -24,6 +26,7 @@ grid, an interactive experience timeline, Medium writing cards, and contact deta
 | GET | `/` | Single-page portfolio (Medium posts read from cache) |
 | POST | `/api/bot` | Assistant chat: `{messages: [{role, content}], session_id?}` → `{error, message, data.content}` |
 | GET | `/api/nowplaying` | Normalized Last.fm state (`active \| idle \| fallback \| off`) |
+| GET | `/api/github` | Cached GitHub snapshot for the repo explorer: `{username, fetched_at, profile, last_push, languages, featured, recent}`; never triggers an upstream fetch |
 | GET | `/health` | Liveness probe: `{"status":"ok"}` (no external dependencies) |
 | GET | `/sitemap.xml`, `/robots.txt` | SEO endpoints served by Go |
 | GET | `/favicon.ico`, `/assets/*` | Static files from `web/public` only (templates are not public) |
@@ -36,6 +39,10 @@ grid, an interactive experience timeline, Medium writing cards, and contact deta
 | `OPENCODE_MODEL` | no | Defaults to `deepseek-v4.1-flash` |
 | `OPENCODE_BASE_URL` | no | Defaults to `https://opencode.ai/inference/go/openai/v1/chat/completions` |
 | `LASTFM_API_KEY`, `LASTFM_USERNAME` | no | Now-playing widget; stays hidden (`state:"off"`) without them |
+| `GITHUB_USERNAME` | no | Public GitHub login to display; defaults to `momokii` |
+| `GITHUB_TOKEN` | no | Read-only GitHub token, server-side only (never sent to the browser, logged or committed). Raises the limit from 60 to 5,000 requests/hour and uses the 20-minute TTL; without it the TTL is 60 minutes. Provision via Secret Manager in production |
+| `GITHUB_API_BASE` | no | Defaults to `https://api.github.com` (tests/local proxies) |
+| `GITHUB_CACHE_TTL` | no | Optional duration override (e.g. `30m`) for the adaptive cache TTL |
 | `CORS_ALLOWED_ORIGINS` | no | Comma-separated CORS allowlist; defaults to `https://kelanach.xyz`, `https://www.kelanach.xyz` (add dev origins locally) |
 | `TRUSTED_PROXIES` | no | Comma-separated IPs/CIDRs whose `X-Forwarded-For` is trusted (`c.IP()`); defaults to Google Front End ranges `130.211.0.0/22`, `35.191.0.0/16` plus `127.0.0.1`, `::1` |
 | `METRICS_ADDR` | no | Prometheus exporter bind address; defaults to `127.0.0.1:3001` (`compose.yaml` sets `:3001` for the Docker network) |
@@ -69,6 +76,14 @@ gofmt -l .
   prompt-injection guardrails, and `/api/bot` filters client roles to `user`/`assistant`,
   caps history (12 messages, 2000 chars each, 8000 total) and forwards a per-conversation
   `session_id` as `x-opencode-session`.
+- GitHub client (`pkg/github`): serial requests with `Accept`, `X-GitHub-Api-Version`,
+  `User-Agent` and optional `Authorization` headers; ETag/`If-None-Match` reuses cached
+  bodies on 304; 403/429 honor `Retry-After`/`X-RateLimit-Reset` and serve the stale
+  snapshot; upstream failures degrade cards to static content and the explorer to an
+  error state. `/api/github` serves only the cache and holds no secrets. The explorer
+  excludes the profile repo, `personal-web-go`, forks/archived repos and the seven
+  featured repos, requires a 20+ character description, and ranks repos with a
+  deterministic 0–100 score (recency 55, description 20, homepage 8, license 7, stars 10).
 - Known deferred: `cloudbuild.yaml` stays outside the repo (deploy parameters live in GCP);
   Fiber v2 is deprecated upstream (v3 migration is a separate project).
 
@@ -77,6 +92,9 @@ gofmt -l .
 - `pkg/llm` — OpenCode Go client contract (headers, session header, user agent, errors, timeout)
 - `internal/handlers` — rendered page invariants, sitemap/robots, chat validation, KB injection guard, session ids, Medium thumbnail rewrite
 - `pkg/medium` — TTL cache, stale-on-error, coalesced background refresh, timeout
+- `pkg/github` — snapshot normalization, deterministic recent-repo scoring and filters,
+  request headers/serial behavior, ETag 304 reuse, pagination `Link`, 404/409 handling,
+  adaptive TTL, rate-limit reset blocking, cold JSON contract, no token leakage
 - `pkg/lastfm` — active/idle/fallback/off state machine, TTL cache, non-200 handling
 - `pkg/utils` — knowledge base prompt facts and guardrails
 - `main` — asset version hashing, per-IP rate limiter (trusted-proxy aware), bounded Prometheus
@@ -90,14 +108,18 @@ E2E_URL=http://100.124.184.116:3002 npm test
 ```
 
 It covers landmarks/content invariants, portrait and Medium thumbnails, timeline hover/
-click/Escape, copy email, scrollspy, chat contract (stubbed), 320–2560 px layouts,
-reduced motion, console errors and axe-core (desktop + mobile).
+click/Escape, copy email, scrollspy, chat contract (stubbed), the GitHub explorer
+(stubbed `/api/github`: load button, error/retry, search, language chips, sort, show all,
+reset, empty state, expander details when cached), 320–2560 px layouts, reduced motion,
+console errors and axe-core (desktop + mobile).
 
 ## Frontend notes
 
 - CSS/JS URLs carry `?v=<sha256 prefix>` computed at startup (`computeAssetVersion`); HTML is
   `Cache-Control: no-cache`, versioned CSS/JS are immutable.
 - Accessibility: skip link, labelled controls, `aria-live` chat log, keyboard-operable timeline
-  with tooltips, `prefers-reduced-motion` support; verified with Playwright and axe-core.
+  with tooltips, native `<details>` repo snapshots with SVG language bars (no inline styles,
+  CSP-safe), labelled explorer controls with `aria-pressed` filter chips, `prefers-reduced-motion`
+  support; verified with Playwright and axe-core.
 - Deploy target: Cloud Run (`asia-southeast1`) behind Cloudflare; deploy config is managed
   outside this repository.

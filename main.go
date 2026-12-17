@@ -21,6 +21,7 @@ import (
 	"github.com/gofiber/fiber/v2/middleware/logger"
 	"github.com/gofiber/template/html/v2"
 	"github.com/momokii/personal-web-go/internal/handlers"
+	"github.com/momokii/personal-web-go/pkg/github"
 	"github.com/momokii/personal-web-go/pkg/lastfm"
 	"github.com/momokii/personal-web-go/pkg/llm"
 	"github.com/momokii/personal-web-go/pkg/medium"
@@ -119,6 +120,21 @@ func metricsAddr() string {
 	return "127.0.0.1:3001"
 }
 
+// githubTTLOverride reads an optional GITHUB_CACHE_TTL duration. Invalid or
+// non-positive values are ignored so the client keeps its adaptive default
+// (20 minutes with a token, 60 minutes without one).
+func githubTTLOverride() time.Duration {
+	raw := strings.TrimSpace(os.Getenv("GITHUB_CACHE_TTL"))
+	if raw == "" {
+		return 0
+	}
+	ttl, err := time.ParseDuration(raw)
+	if err != nil || ttl <= 0 {
+		return 0
+	}
+	return ttl
+}
+
 // newErrorHandler renders the HTML error page for pages and JSON for API routes.
 func newErrorHandler(assetVer string) fiber.ErrorHandler {
 	return func(c *fiber.Ctx, err error) error {
@@ -161,6 +177,17 @@ func main() {
 	mediumClient := medium.NewClient(medium.BASE_MEDIUM_URL, 5*time.Second, 10*time.Minute)
 	mediumClient.Refresh("kelanach")
 
+	// github client: serial public metadata fetch with adaptive TTL and ETag
+	// reuse; GITHUB_TOKEN stays server-side (read-only), never rendered or logged.
+	githubClient := github.NewClient(github.Config{
+		Username: strings.TrimSpace(os.Getenv("GITHUB_USERNAME")),
+		Token:    strings.TrimSpace(os.Getenv("GITHUB_TOKEN")),
+		BaseURL:  strings.TrimSpace(os.Getenv("GITHUB_API_BASE")),
+		TTL:      githubTTLOverride(),
+	})
+	githubClient.Refresh()
+	log.Println("GitHub client ready")
+
 	assetVer := computeAssetVersion("./web/public/css/site.css", "./web/public/js/site.js")
 
 	// handler init
@@ -168,6 +195,7 @@ func main() {
 		chatClient,
 		lastfmClient,
 		mediumClient,
+		githubClient,
 		handlers.BuildInfo{Revised: revised, AssetVersion: assetVer},
 	)
 
@@ -238,6 +266,7 @@ func main() {
 	app.Get("/", dashboardHandler.DashboardView)
 	app.Post("/api/bot", newBotLimiter(botRateLimit, botRateWindow), dashboardHandler.ChatBotMessages)
 	app.Get("/api/nowplaying", dashboardHandler.NowPlaying)
+	app.Get("/api/github", dashboardHandler.GitHubSnapshot)
 	app.Get("/health", dashboardHandler.Health)
 	app.Get("/sitemap.xml", dashboardHandler.Sitemap)
 	app.Get("/robots.txt", dashboardHandler.Robots)
