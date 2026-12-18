@@ -155,6 +155,13 @@ try {
   check("no broken in-page anchors", structure.brokenAnchors.length === 0, structure.brokenAnchors.join(","));
   check("exactly one h1", structure.h1 === 1);
   check("medium posts or empty state", structure.posts > 0 || structure.emptyNote, `posts=${structure.posts}`);
+  const mapNodes = await page.evaluate(() => [...document.querySelectorAll(".schematic .node[data-href]")].map((n) => ({ href: n.getAttribute("data-href"), role: n.getAttribute("role"), tabindex: n.getAttribute("tabindex"), exists: !!document.querySelector(n.getAttribute("data-href")) })));
+  check("site map nodes target existing sections", mapNodes.length === 7 && mapNodes.every((n) => n.exists && n.role === "link" && n.tabindex === "0"), JSON.stringify(mapNodes));
+  await page.locator(".schematic .node[data-href]").first().focus();
+  await page.keyboard.press("Enter");
+  await page.waitForTimeout(250);
+  const mapNav = await page.evaluate(() => location.hash);
+  check("site map keyboard navigation", mapNav === "#work", mapNav);
 
   await page.locator("#about").scrollIntoViewIfNeeded();
   await page.waitForTimeout(500);

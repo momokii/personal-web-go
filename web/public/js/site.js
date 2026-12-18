@@ -179,6 +179,21 @@
   enhanceRelativeTimes(document);
 
   // --- hover/focus popovers: hoverable + dismissible with Escape (WCAG 1.4.13) ---
+  // --- site map nodes navigate via JS (SVG <g> avoids Cloudflare email-decode breaking on SVG <a>) ---
+  Array.prototype.forEach.call(document.querySelectorAll(".schematic .node[data-href]"), function (node) {
+    var go = function () {
+      var target = node.getAttribute("data-href");
+      if (target && /^#[A-Za-z0-9_-]+$/.test(target)) window.location.hash = target;
+    };
+    node.addEventListener("click", go);
+    node.addEventListener("keydown", function (event) {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        go();
+      }
+    });
+  });
+
   function tooltipHost(node) {
     return node && node.closest ? node.closest(".pulse-col, .mix-row, .work-score-wrap") : null;
   }
