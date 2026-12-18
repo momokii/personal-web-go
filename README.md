@@ -69,7 +69,9 @@ gofmt -l .
   The metrics server binds loopback by default, has read/write/idle timeouts and is shut
   down gracefully.
 - CSP: `default-src 'self'` with `img-src` limited to self + `https://cdn-images-1.medium.com`
-  (Medium covers), no inline executable scripts or style attributes (the only inline
+  (Medium covers), `script-src` self + `https://static.cloudflareinsights.com` and
+  `connect-src` self + `https://cloudflareinsights.com` for the Cloudflare Web Analytics
+  beacon Cloudflare injects in production; no inline executable scripts or style attributes (the only inline
   `<script>` is the `application/ld+json` data block); `X-Content-Type-Options`,
   `Referrer-Policy`, `X-Frame-Options` on every response.
 - CORS restricted to the allowlist above for `GET,POST,OPTIONS` with `Content-Type` only.

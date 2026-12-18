@@ -44,8 +44,9 @@ const (
 	shutdownGrace = 8 * time.Second
 
 	// contentSecurityPolicy allows self-hosted assets plus Medium cover images
-	// served from their CDN, and nothing else.
-	contentSecurityPolicy = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://cdn-images-1.medium.com; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+	// served from their CDN and the Cloudflare Web Analytics beacon injected by
+	// Cloudflare in production; everything else stays first-party.
+	contentSecurityPolicy = "default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self'; img-src 'self' data: https://cdn-images-1.medium.com; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
 )
 
 // revised is the content revision date, overridable with
