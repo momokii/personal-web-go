@@ -293,14 +293,21 @@
         <div class="ov-pulse">
           <div class="ov-label"><span>Repository pulse</span><span class="ov-sub">Repos by latest push · last 12 months</span></div>
           <p class="sr">Repositories by latest push month: {{.GitHub.Overview.PulseSummary}}</p>
-          <ol class="pulse-plot" aria-hidden="true">
+          <ol class="pulse-plot">
             {{range .GitHub.Overview.PushedByMonth}}
-            <li class="pulse-col" title="{{.FullLabel}}: {{.Count}} {{if eq .Count 1}}repo{{else}}repos{{end}}">
-              <span class="pulse-count">{{.Count}}</span>
-              <svg class="pulse-bar{{if .Peak}} is-peak{{end}}" viewBox="0 0 100 100" preserveAspectRatio="none" focusable="false">
-                <rect x="0" y="{{printf "%.1f" .Y}}" width="100" height="{{printf "%.1f" .Percent}}"></rect>
-              </svg>
-              <span class="pulse-month">{{.Label}}</span>
+            <li class="pulse-col">
+              <button class="pulse-trigger" type="button">
+                <span class="pulse-count">{{.Count}}</span>
+                <svg class="pulse-bar{{if .Peak}} is-peak{{end}}" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+                  <rect x="0" y="{{printf "%.1f" .Y}}" width="100" height="{{printf "%.1f" .Percent}}"></rect>
+                </svg>
+                <span class="pulse-month">{{.Label}}</span>
+                <span class="sr">repositories, latest push in {{.FullLabel}}</span>
+              </button>
+              <span class="pulse-tip" role="tooltip">
+                <span class="tip-title">{{.FullLabel}} · {{.Count}} {{if eq .Count 1}}repo{{else}}repos{{end}}</span>
+                {{if .Repos}}<span class="tip-note">{{range $i, $r := .Repos}}{{if $i}}, {{end}}{{$r}}{{end}}</span>{{else}}<span class="tip-note">No repositories with a latest push in this month.</span>{{end}}
+              </span>
             </li>
             {{end}}
           </ol>
@@ -308,12 +315,19 @@
         <div class="ov-lang">
           <div class="ov-label"><span>Language mix</span><span class="ov-sub">Primary language · repos</span></div>
           <p class="sr">Repositories by primary language: {{.GitHub.Overview.LanguageSummary}}</p>
-          <ul class="mix-list" aria-hidden="true">
+          <ul class="mix-list">
             {{range .GitHub.Overview.TopLanguages}}
             <li class="mix-row">
-              <span class="mix-name">{{.Name}}</span>
-              <span class="mix-track"><svg viewBox="0 0 100 6" preserveAspectRatio="none" focusable="false"><rect width="{{printf "%.1f" .BarPercent}}" height="6"></rect></svg></span>
-              <span class="mix-count">{{.Count}}</span>
+              <button class="mix-trigger" type="button">
+                <span class="mix-name">{{.Name}}</span>
+                <span class="mix-track" aria-hidden="true"><svg viewBox="0 0 100 6" preserveAspectRatio="none" focusable="false"><rect width="{{printf "%.1f" .BarPercent}}" height="6"></rect></svg></span>
+                <span class="mix-count">{{.Count}}</span>
+                <span class="sr">repositories, {{printf "%.0f" .Share}}% of primary languages</span>
+              </button>
+              <span class="mix-tip" role="tooltip">
+                <span class="tip-title">{{.Name}} · {{.Count}} {{if eq .Count 1}}repo{{else}}repos{{end}} · {{printf "%.0f" .Share}}%</span>
+                {{if .Repos}}<span class="tip-note">{{range $i, $r := .Repos}}{{if $i}}, {{end}}{{$r}}{{end}}</span>{{else}}<span class="tip-note">No repositories recorded.</span>{{end}}
+              </span>
             </li>
             {{end}}
           </ul>
@@ -341,6 +355,17 @@
         <div class="work-card-top">
           <span class="work-rank">{{printf "%02d" .Rank}}</span>
           <span class="work-repo-path">github.com/{{$.GitHub.Username}}/{{.Name}}</span>
+          <span class="work-score-wrap">
+            <button class="work-score" type="button">Score {{printf "%.0f" .Score}}<span class="sr"> signal for {{.Name}} out of 100</span></button>
+            <span class="work-tip" role="tooltip">
+              <span class="tip-title">Signal score {{printf "%.1f" .Score}} / 100</span>
+              <span class="tip-row"><span>Recency</span><b>{{printf "%.1f" .ScoreParts.Recency}} / 55</b></span>
+              <span class="tip-row"><span>Description</span><b>{{printf "%.1f" .ScoreParts.Description}} / 20</b></span>
+              <span class="tip-row"><span>Homepage</span><b>{{.ScoreParts.Homepage}} / 8</b></span>
+              <span class="tip-row"><span>License</span><b>{{.ScoreParts.License}} / 7</b></span>
+              <span class="tip-row"><span>Stars</span><b>{{.ScoreParts.Stars}} / 10</b></span>
+            </span>
+          </span>
           {{if .Language}}<span class="work-lang">{{.Language}}</span>{{end}}
         </div>
         <h4 class="work-name"><a href="{{.URL}}">{{.Name}}</a></h4>

@@ -1,6 +1,6 @@
 # Spec Delta: V2.9 — Dynamic GitHub work sheet
 
-Status: implemented (2026-12-17)
+Status: implemented (2026-12-18 revision: hover/focus popovers + Medium warm-up)
 Riset & design contract: `docs/GITHUB-DYNAMIC-RESEARCH.md`
 
 ## Objective
@@ -60,6 +60,19 @@ Ilustrasi SVG statis tujuh proyek lama dan explorer terpisah dihapus agar tidak 
 - `/api/github` tidak memuat token/secret; payload lebih kecil dari budget sebelumnya (≤20 KB);
   scoring/eligibility deterministik dan dites unit.
 - README dan docs/research diperbarui; commit di `feat/portfolio-v2` (bukan production).
+
+## Revision 2026-12-18 — interactive detail popovers + Medium warm-up
+
+- `MonthCount.Repos` and `LanguageCount.Repos` carry repository names per overview bucket
+  (from the same repos-list payload); `SelectedRepo.ScoreParts` carries the score breakdown.
+- SSR buttons in the overview pulse plot, language mix rows and selected-work score badge
+  expose hover/focus popovers (month + repos; language share + repos; score breakdown).
+  Popovers are hoverable (`pointer-events:auto` while visible), Escape-dismissible without
+  moving focus (`is-tip-dismissed`), hidden on coarse pointers and ≤760px, and paired with
+  sr-only text equivalents (WCAG 2.2 SC 1.4.13 / 1.1.1).
+- Medium cache is warmed synchronously in `main` before listening (bounded by the existing
+  5s client timeout) so the first render after restart has posts instead of the empty state.
+- E2E extended to hover/focus/Escape checks for all three popover types.
 
 ## Out of scope
 

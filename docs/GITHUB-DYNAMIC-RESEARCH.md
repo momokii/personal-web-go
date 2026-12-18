@@ -160,3 +160,38 @@ tidak berubah.
 - `spec/SPEC-v2.9-dynamic-work.md` — delta spec implementasi ini.
 - `web/views/modern.html` — overview + loop `Selected` (tanpa ilustrasi statis / explorer).
 - `pkg/github/github.go` — scoring, overview, detail 6 repo dinamis, kontrak JSON `/api/github`.
+
+
+---
+
+## 8. Iteration 3 — hover/focus detail popovers + Medium warm-up (2026-12-18)
+
+**Umpan balik pengguna:** overview chart/list perlu interaksi hover pop-up seperti timeline
+karier; selected work list juga perlu lebih menarik; bagian Medium tiba-tiba kosong.
+
+**Temuan:**
+- Data overview sebelumnya hanya `count`; popover informatif butuh nama repo per bucket.
+  `MonthCount.Repos` dan `LanguageCount.Repos` ditambahkan dari repos-list yang sama
+  (nol request tambahan; payload tetap kecil). Breakdown skor (`ScoreParts`: recency,
+  description, homepage, license, stars) ditambahkan ke tiap `SelectedRepo` agar popover
+  kartu menjelaskan **mengapa** sebuah repo terpilih, bukan sekadar menampilkan angka.
+- Medium kosong bukan karena API mati: `mediumpostsapi.vercel.app` merespons normal
+  (±1,3 dtk), tetapi cache in-memory kosong tepat setelah proses restart sementara
+  `DashboardView` merender dari cache dan `Refresh` berjalan di background; pengunjung
+  pertama setelah restart melihat empty state. Perbaikan: main melakukan warm-up sinkron
+  `GetMediumProfileData("kelanach")` sebelum server mulai listen (timeout tetap 5 dtk),
+  sehingga load pertama setelah restart sudah berisi 6 post.
+- Interaksi popover mengikuti pola timeline karier dan WCAG 2.2 SC 1.4.13 *Content on
+  Hover or Focus*: **Dismissible** (Escape via `is-tip-dismissed`, tetap fokus), **Hoverable**
+  (`pointer-events: auto` saat terlihat; popover adalah descendant host sehingga hover tetap),
+  **Persistent** (selama fokus/hover). https://www.w3.org/WAI/WCAG22/Understanding/content-on-hover-or-focus.html
+  Tooltip juga punya teks setara `.sr` untuk chart/angka (SC 1.1.1) dan disembunyikan di
+  `(hover:none), (pointer:coarse)` serta ≤760px agar tidak overflow di mobile.
+
+**Implementasi UI:**
+- `.pulse-trigger` (tombol per bulan) → popover bulan + jumlah repo + daftar nama repo.
+- `.mix-trigger` (tombol per bahasa) → popover bahasa + jumlah + share % + daftar nama repo.
+- `.work-score` di kartu Selected work → popover breakdown skor (Recency/Description/
+  Homepage/License/Stars) + total.
+- Semua SSR; JS hanya menangani Escape/dismiss state dan waktu relatif. Tidak ada fetch
+  browser baru.

@@ -303,6 +303,15 @@ func selectedNames(selected []SelectedRepo) []string {
 	return out
 }
 
+func containsString(items []string, target string) bool {
+	for _, item := range items {
+		if item == target {
+			return true
+		}
+	}
+	return false
+}
+
 func TestNewClientDefaultsAndAdaptiveTTL(t *testing.T) {
 	tests := []struct {
 		name      string
@@ -396,6 +405,9 @@ func TestFetchSnapshotNormalizesOverviewAndSelected(t *testing.T) {
 	if math.Abs(ov.TopLanguages[0].Share-10.0/38.0*100) > 1e-6 {
 		t.Errorf("Go share = %v, want %v", ov.TopLanguages[0].Share, 10.0/38.0*100)
 	}
+	if len(ov.TopLanguages[0].Repos) != 10 || !containsString(ov.TopLanguages[0].Repos, "personal-web-go") || !containsString(ov.TopLanguages[0].Repos, "shortdesc") || containsString(ov.TopLanguages[0].Repos, "fork-example") {
+		t.Errorf("Go repos = %v", ov.TopLanguages[0].Repos)
+	}
 	if !strings.Contains(ov.LanguageSummary, "Go 10") {
 		t.Errorf("language summary = %q", ov.LanguageSummary)
 	}
@@ -411,6 +423,9 @@ func TestFetchSnapshotNormalizesOverviewAndSelected(t *testing.T) {
 	}
 	if lastMonth.Count != 10 || !lastMonth.Peak || math.Abs(lastMonth.Percent-100) > 1e-9 || math.Abs(lastMonth.Y) > 1e-9 {
 		t.Errorf("last month = %+v, want Dec count 10 peak 100/0", lastMonth)
+	}
+	if len(lastMonth.Repos) != 10 || !containsString(lastMonth.Repos, "kevelry") || !containsString(lastMonth.Repos, "momokii") || containsString(lastMonth.Repos, "fork-example") || containsString(lastMonth.Repos, "archived-example") {
+		t.Errorf("Dec repos = %v", lastMonth.Repos)
 	}
 	totalPushed := 0
 	for _, m := range ov.PushedByMonth {
@@ -465,6 +480,10 @@ func TestFetchSnapshotNormalizesOverviewAndSelected(t *testing.T) {
 	}
 	if kev.Description != strings.TrimSpace(strings.Repeat("CVE intelligence with replayable snapshots. ", 4)) {
 		t.Errorf("kevelry description = %q", kev.Description)
+	}
+	wantParts := ScoreParts{Recency: 55, Description: 20, Homepage: 8, License: 7, Stars: 10}
+	if kev.ScoreParts != wantParts {
+		t.Errorf("kevelry score parts = %+v, want %+v", kev.ScoreParts, wantParts)
 	}
 	if kev.Commits != 112 || kev.PushedAt != fixtureNow.Format(time.RFC3339) || kev.PushedLabel != "16 Dec 2026" || kev.CreatedLabel != "16 Nov 2026" {
 		t.Errorf("kevelry dates/commits = %+v", kev)

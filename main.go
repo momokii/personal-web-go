@@ -173,8 +173,13 @@ func main() {
 	// lastfm client (never errors on missing creds; widget simply stays hidden)
 	lastfmClient := lastfm.New(os.Getenv("LASTFM_API_KEY"), os.Getenv("LASTFM_USERNAME"))
 
-	// medium client: 5s timeout, 10m cache, background refresh (never blocks a request)
+	// medium client: 5s timeout, 10m cache, background refresh (never blocks a request).
+	// Warm the cache once during startup so the very first page load already has posts
+	// instead of showing the empty state while a background fetch is still in flight.
 	mediumClient := medium.NewClient(medium.BASE_MEDIUM_URL, 5*time.Second, 10*time.Minute)
+	if _, err := mediumClient.GetMediumProfileData("kelanach"); err != nil {
+		log.Printf("medium warm-up failed: %v", err)
+	}
 	mediumClient.Refresh("kelanach")
 
 	// github client: serial public metadata fetch with adaptive TTL and ETag

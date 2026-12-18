@@ -186,6 +186,7 @@ try {
         legendItems: card.querySelectorAll(".lang-legend li").length,
         statCells: card.querySelectorAll(".repo-stats > div").length,
         commits: card.querySelector(".repo-stats > div dd")?.textContent.trim(),
+        score: card.querySelector(".work-score")?.textContent.trim(),
         timeDt: time?.getAttribute("datetime"),
         timeText: time?.textContent,
         timeTitle: time?.getAttribute("title"),
@@ -210,6 +211,12 @@ try {
         count: Number((row.querySelector(".mix-count")?.textContent || "").trim()),
         width: parseFloat(row.querySelector(".mix-track rect")?.getAttribute("width") || "0"),
       })),
+      pulseTriggers: document.querySelectorAll(".pulse-trigger").length,
+      pulseTips: document.querySelectorAll(".pulse-tip").length,
+      mixTriggers: document.querySelectorAll(".mix-trigger").length,
+      mixTips: document.querySelectorAll(".mix-tip").length,
+      scoreTriggers: document.querySelectorAll(".work-score").length,
+      scoreTips: document.querySelectorAll(".work-tip").length,
       liveLine: document.querySelector(".work-live-line")?.textContent.replace(/\s+/g, " ").trim() || "",
       jump: document.querySelector(".work-live-line a")?.getAttribute("href") || "",
       srPulse: document.querySelector(".ov-pulse .sr")?.textContent || "",
@@ -230,7 +237,11 @@ try {
         work.stats.length === 4 &&
         work.stats.every((s) => !!s.label && /^\d+$/.test(s.value || "")) &&
         work.pulse.length === 12 &&
+        work.pulseTriggers === 12 &&
+        work.pulseTips === 12 &&
         work.mix.length >= 1 &&
+        work.mixTriggers === work.mix.length &&
+        work.mixTips === work.mix.length &&
         work.pulse.some((p) => p.peak) &&
         work.pulse.every((p) => p.height >= 0 && p.height <= 100 && !!p.label && /^\d+$/.test(p.count || "")) &&
         work.srPulse.includes("latest push month") &&
@@ -245,6 +256,8 @@ try {
     check(
       "selected work renders six dynamic cards",
       work.cards.length === 6 &&
+        work.scoreTriggers === 6 &&
+        work.scoreTips === 6 &&
         new Set(work.cards.map((c) => c.id)).size === 6 &&
         work.cards.every(
           (c, i) =>
@@ -259,6 +272,7 @@ try {
             c.legendItems > 0 &&
             c.statCells >= 2 &&
             /\d+/.test(c.commits || "") &&
+            /^Score \d+/.test(c.score || "") &&
             !!c.timeDt &&
             !!c.timeText &&
             !!c.timeTitle &&
@@ -276,6 +290,46 @@ try {
       work.mix.every((r) => !!r.name && r.count > 0 && r.width > 0 && r.width <= 100),
       JSON.stringify(work.mix)
     );
+
+    const pulseCol = page.locator(".pulse-col").last();
+    await pulseCol.locator(".pulse-trigger").hover();
+    await page.waitForTimeout(180);
+    const pulseTip = await pulseCol.locator(".pulse-tip").evaluate((el) => ({
+      visible: getComputedStyle(el).visibility === "visible" && parseFloat(getComputedStyle(el).opacity) > 0.5,
+      text: el.textContent.replace(/\s+/g, " ").trim(),
+    }));
+    check("pulse hover popover shows month + repositories", pulseTip.visible && /[A-Z][a-z]{2} 20\d{2}/.test(pulseTip.text) && /·\s*\d+\s*repos?/.test(pulseTip.text) && pulseTip.text.length > 30, JSON.stringify(pulseTip));
+
+    const mixRow = page.locator(".mix-row").first();
+    await mixRow.locator(".mix-trigger").hover();
+    await page.waitForTimeout(180);
+    const mixTip = await mixRow.locator(".mix-tip").evaluate((el) => ({
+      visible: getComputedStyle(el).visibility === "visible" && parseFloat(getComputedStyle(el).opacity) > 0.5,
+      text: el.textContent.replace(/\s+/g, " ").trim(),
+    }));
+    check("language hover popover shows share + repositories", mixTip.visible && mixTip.text.includes("%") && /\d+\s+repos?/.test(mixTip.text) && mixTip.text.length > 25, JSON.stringify(mixTip));
+
+    const scoreWrap = page.locator(".work-card").first().locator(".work-score-wrap");
+    await scoreWrap.locator(".work-score").hover();
+    await page.waitForTimeout(180);
+    const scoreTip = await scoreWrap.locator(".work-tip").evaluate((el) => ({
+      visible: getComputedStyle(el).visibility === "visible" && parseFloat(getComputedStyle(el).opacity) > 0.5,
+      text: el.textContent.replace(/\s+/g, " ").trim(),
+    }));
+    check("selected work score hover popover", scoreTip.visible && scoreTip.text.includes("Signal score") && scoreTip.text.includes("Recency") && scoreTip.text.includes("Stars"), JSON.stringify(scoreTip));
+
+    await page.mouse.move(4, 4);
+    await page.waitForTimeout(120);
+    await scoreWrap.locator(".work-score").focus();
+    await page.waitForTimeout(120);
+    const focusedTip = await scoreWrap.locator(".work-tip").evaluate((el) => getComputedStyle(el).visibility === "visible");
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(260);
+    const afterEscape = await scoreWrap.evaluate((el) => ({
+      active: document.activeElement ? document.activeElement.className : "",
+      visible: getComputedStyle(el.querySelector(".work-tip")).visibility === "visible",
+    }));
+    check("score popover keyboard focus + Escape", focusedTip && !afterEscape.visible, JSON.stringify({ focusedTip, afterEscape }));
   } else {
     check(
       "cold GitHub fallback is meaningful",
@@ -370,14 +424,18 @@ try {
   await mobile.route("**/api/nowplaying", (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ state: "off" }) }));
   await mobile.goto(BASE + "/", { waitUntil: "load" });
   await mobile.waitForTimeout(500);
-  const mob = await mobile.evaluate(() => ({
-    overflowX: document.documentElement.scrollWidth > window.innerWidth,
-    cards: document.querySelectorAll(".work-card").length,
-    pulse: document.querySelectorAll(".pulse-col").length,
-    fallback: !!document.querySelector("#work .empty-note"),
-  }));
+  const mob = await mobile.evaluate(() => {
+    const tip = document.querySelector(".pulse-tip");
+    return {
+      overflowX: document.documentElement.scrollWidth > window.innerWidth,
+      cards: document.querySelectorAll(".work-card").length,
+      pulse: document.querySelectorAll(".pulse-col").length,
+      fallback: !!document.querySelector("#work .empty-note"),
+      tipDisplay: tip ? getComputedStyle(tip).display : "none",
+    };
+  });
   const mobileWorkOK = mob.cards > 0 ? mob.cards === 6 : mob.fallback;
-  check("mobile layout with dynamic work", !mob.overflowX && mobileWorkOK && (mob.cards === 0 || mob.pulse === 12), JSON.stringify(mob));
+  check("mobile layout with dynamic work", !mob.overflowX && mobileWorkOK && (mob.cards === 0 || (mob.pulse === 12 && mob.tipDisplay === "none")), JSON.stringify(mob));
   if (!process.env.E2E_SKIP_AXE) {
     const violations = await runAxe(mobile);
     check("axe mobile violations", violations.length === 0, violations.map((v) => v.id).join(","));

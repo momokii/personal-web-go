@@ -634,9 +634,13 @@ func sampleGitHubSnapshot() github.Snapshot {
 		pct := float64(count) / 10 * 100
 		y := 100 - pct
 		full := name + " 2026"
+		repos := []string{}
+		if i == 11 {
+			repos = []string{"kevelry", "momokii"}
+		}
 		months[i] = github.MonthCount{
 			Month: fmt.Sprintf("2026-%02d", i+1), Label: name, FullLabel: full,
-			Count: count, Percent: pct, Y: y, Peak: i == 11,
+			Count: count, Repos: repos, Percent: pct, Y: y, Peak: i == 11,
 		}
 		pulseParts = append(pulseParts, fmt.Sprintf("%s: %d", full, count))
 	}
@@ -644,10 +648,10 @@ func sampleGitHubSnapshot() github.Snapshot {
 		TotalStars: 35, TotalForks: 2, ActiveLast12Months: 39, LanguagesUsed: 4,
 		PushedByMonth: months,
 		TopLanguages: []github.LanguageCount{
-			{Name: "Go", Count: 10, Share: 26.3, BarPercent: 100},
-			{Name: "Python", Count: 10, Share: 26.3, BarPercent: 100},
-			{Name: "TypeScript", Count: 10, Share: 26.3, BarPercent: 100},
-			{Name: "Shell", Count: 8, Share: 21.1, BarPercent: 80},
+			{Name: "Go", Count: 10, Repos: []string{"kevelry", "personal-web-go"}, Share: 26.3, BarPercent: 100},
+			{Name: "Python", Count: 10, Repos: []string{"momokii"}, Share: 26.3, BarPercent: 100},
+			{Name: "TypeScript", Count: 10, Repos: []string{"kevelry"}, Share: 26.3, BarPercent: 100},
+			{Name: "Shell", Count: 8, Repos: []string{}, Share: 21.1, BarPercent: 80},
 		},
 		PulseSummary:    strings.Join(pulseParts, ", "),
 		LanguageSummary: "Go 10, Python 10, TypeScript 10, Shell 8",
@@ -673,6 +677,7 @@ func sampleGitHubSnapshot() github.Snapshot {
 		PushedLabel:     "16 Dec 2026",
 		LatestRelease:   &release,
 		Score:           100,
+		ScoreParts:      github.ScoreParts{Recency: 55, Description: 20, Homepage: 8, License: 7, Stars: 10},
 	}}
 	return snap
 }
@@ -795,13 +800,23 @@ func TestDashboardViewWithGitHubSnapshotRendersOverviewAndSelected(t *testing.T)
 		`<dt>Languages</dt><dd>4</dd>`,
 		`<dt>Stars</dt><dd>35</dd>`,
 		`class="pulse-plot"`,
+		`class="pulse-trigger"`,
 		`class="pulse-bar is-peak"`,
+		`Dec 2026 · 10 repos`,
+		`kevelry, momokii`,
 		`Repositories by latest push month: `,
 		`Repositories by primary language: Go 10, Python 10, TypeScript 10, Shell 8`,
 		`class="mix-row"`,
+		`class="mix-trigger"`,
+		`Go · 10 repos · 26%`,
+		`kevelry, personal-web-go`,
 		`id="selected-work" class="selected-title">Selected work</h3>`,
 		`class="work-card" id="work-kevelry"`,
 		`class="work-rank">01</span>`,
+		`class="work-score"`,
+		`Signal score 100.0 / 100`,
+		`<span>Recency</span><b>55.0 / 55</b>`,
+		`<span>Homepage</span><b>8 / 8</b>`,
 		`github.com/momokii/kevelry`,
 		`<a href="https://github.com/momokii/kevelry">kevelry</a>`,
 		`Self-hosted CVE intelligence`,

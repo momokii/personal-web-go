@@ -15,7 +15,7 @@ cards, and contact details.
   fonts (Archivo + Spline Sans Mono, WOFF2) — no CDN, no framework, no bundler
 - Assistant LLM: **OpenCode Go** OpenAI-compatible endpoint, model `deepseek-v4.1-flash`
   (`pkg/llm`), system prompt/knowledge base in `pkg/utils/prompt.go`
-- Medium posts: 5s timeout, 10 min TTL cache, background refresh (`pkg/medium`)
+- Medium posts: 5s timeout, 10 min TTL cache, background refresh (`pkg/medium`); cache is warmed once during startup so the first page load already has posts
 - GitHub metadata: serial public REST fetch with ETag revalidation, in-memory cache and
   stale-on-error (`pkg/github`); adaptive TTL 20 min with `GITHUB_TOKEN`, 60 min without
 - Last.fm now-playing: 60s in-memory cache (`pkg/lastfm`)
@@ -89,7 +89,10 @@ gofmt -l .
   55, description clarity 20, homepage 8, license 7, stars 10; tie-break pushed_at then
   name). Language bytes, commit count and latest release are fetched only for those six
   repos (profile 1 + repos 1–3 + 6×3 calls). Cards render directly from GitHub data; cold
-  cache degrades to a clear fallback with the GitHub profile link.
+  cache degrades to a clear fallback with the GitHub profile link. Overview pulse columns,
+  language-mix rows, and the selected-work score badge expose hover/focus popovers (month +
+  repo names, language share + repo names, score breakdown) that are hoverable, Escape-
+  dismissible, and hidden on coarse pointers/small viewports (labels stay in the DOM).
 - Known deferred: `cloudbuild.yaml` stays outside the repo (deploy parameters live in GCP);
   Fiber v2 is deprecated upstream (v3 migration is a separate project).
 
@@ -116,8 +119,9 @@ E2E_URL=http://100.124.184.116:3002 npm test
 
 It covers landmarks/content invariants, portrait and Medium thumbnails, timeline hover/
 click/Escape, copy email, scrollspy, chat contract (stubbed), the GitHub overview charts and
-SSR selected-work cards (or the cold fallback), 320–2560 px layouts, reduced motion,
-console errors and axe-core (desktop + mobile).
+SSR selected-work cards (or the cold fallback), hover/focus popovers for pulse months,
+language mix and score breakdown (including keyboard focus + Escape), 320–2560 px layouts,
+reduced motion, console errors and axe-core (desktop + mobile).
 
 ## Frontend notes
 

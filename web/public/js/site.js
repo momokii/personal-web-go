@@ -178,6 +178,21 @@
   }
   enhanceRelativeTimes(document);
 
+  // --- hover/focus popovers: hoverable + dismissible with Escape (WCAG 1.4.13) ---
+  function tooltipHost(node) {
+    return node && node.closest ? node.closest(".pulse-col, .mix-row, .work-score-wrap") : null;
+  }
+  Array.prototype.forEach.call(document.querySelectorAll(".pulse-col, .mix-row, .work-score-wrap"), function (host) {
+    host.addEventListener("pointerleave", function () { host.classList.remove("is-tip-dismissed"); });
+    host.addEventListener("focusout", function () { host.classList.remove("is-tip-dismissed"); });
+  });
+  document.addEventListener("keydown", function (event) {
+    if (event.key !== "Escape") return;
+    var host = tooltipHost(document.activeElement);
+    if (!host) host = document.querySelector(".pulse-col:hover, .mix-row:hover, .work-score-wrap:hover");
+    if (host) host.classList.add("is-tip-dismissed");
+  });
+
   // --- assistant chat (multi-turn, KB-backed by /api/bot via OpenCode Go) ---
   var form = document.getElementById("ask-form");
   var input = document.getElementById("chat-input");

@@ -61,20 +61,22 @@ type Language struct {
 }
 
 type MonthCount struct {
-	Month     string  `json:"month"`
-	Label     string  `json:"label"`
-	FullLabel string  `json:"full_label"`
-	Count     int     `json:"count"`
-	Percent   float64 `json:"percent"`
-	Y         float64 `json:"-"`
-	Peak      bool    `json:"peak"`
+	Month     string   `json:"month"`
+	Label     string   `json:"label"`
+	FullLabel string   `json:"full_label"`
+	Count     int      `json:"count"`
+	Repos     []string `json:"repos"`
+	Percent   float64  `json:"percent"`
+	Y         float64  `json:"-"`
+	Peak      bool     `json:"peak"`
 }
 
 type LanguageCount struct {
-	Name       string  `json:"name"`
-	Count      int     `json:"count"`
-	Share      float64 `json:"share"`
-	BarPercent float64 `json:"bar_percent"`
+	Name       string   `json:"name"`
+	Count      int      `json:"count"`
+	Repos      []string `json:"repos"`
+	Share      float64  `json:"share"`
+	BarPercent float64  `json:"bar_percent"`
 }
 
 type Overview struct {
@@ -86,6 +88,14 @@ type Overview struct {
 	TopLanguages       []LanguageCount `json:"top_languages"`
 	PulseSummary       string          `json:"-"`
 	LanguageSummary    string          `json:"-"`
+}
+
+type ScoreParts struct {
+	Recency     float64 `json:"recency"`
+	Description float64 `json:"description"`
+	Homepage    int     `json:"homepage"`
+	License     int     `json:"license"`
+	Stars       int     `json:"stars"`
 }
 
 type SelectedRepo struct {
@@ -107,6 +117,7 @@ type SelectedRepo struct {
 	PushedLabel     string     `json:"-"`
 	LatestRelease   *string    `json:"latest_release"`
 	Score           float64    `json:"score"`
+	ScoreParts      ScoreParts `json:"score_parts"`
 }
 
 type Profile struct {
@@ -295,6 +306,7 @@ type selectedDetail struct {
 type scoredRepo struct {
 	raw   rawRepo
 	score float64
+	parts ScoreParts
 }
 
 type rateLimitError struct {
@@ -383,7 +395,8 @@ func rankSelected(username string, repos []rawRepo, fetchedAt time.Time) []score
 		if utf8.RuneCountInString(desc) < minDescriptionRune {
 			continue
 		}
-		candidates = append(candidates, scoredRepo{raw: r, score: scoreRepo(r, desc, fetchedAt)})
+		score, parts := scoreRepo(r, desc, fetchedAt)
+		candidates = append(candidates, scoredRepo{raw: r, score: score, parts: parts})
 	}
 	sort.SliceStable(candidates, func(i, j int) bool {
 		a, b := candidates[i], candidates[j]
@@ -401,25 +414,35 @@ func rankSelected(username string, repos []rawRepo, fetchedAt time.Time) []score
 	return candidates
 }
 
-func scoreRepo(r rawRepo, desc string, fetchedAt time.Time) float64 {
+func scoreRepo(r rawRepo, desc string, fetchedAt time.Time) (float64, ScoreParts) {
 	ageDays := fetchedAt.Sub(r.PushedAt).Hours() / 24
 	if ageDays < 0 {
 		ageDays = 0
 	}
-	score := 55 * math.Max(0, 1-ageDays/180)
-	score += 20 * math.Min(float64(utf8.RuneCountInString(desc)), 120) / 120
+	recency := 55 * math.Max(0, 1-ageDays/180)
+	clarity := 20 * math.Min(float64(utf8.RuneCountInString(desc)), 120) / 120
+	homepage := 0
 	if strings.TrimSpace(r.Homepage) != "" {
-		score += 8
+		homepage = 8
 	}
+	license := 0
 	if licenseLabel(r.License) != "" {
-		score += 7
+		license = 7
 	}
 	stars := r.StargazersCount
 	if stars < 0 {
 		stars = 0
 	}
-	score += math.Min(float64(stars), 5) * 2
-	return math.Round(score*10) / 10
+	starPoints := int(math.Min(float64(stars), 5)) * 2
+	total := recency + clarity + float64(homepage+license+starPoints)
+	parts := ScoreParts{
+		Recency:     math.Round(recency*10) / 10,
+		Description: math.Round(clarity*10) / 10,
+		Homepage:    homepage,
+		License:     license,
+		Stars:       starPoints,
+	}
+	return math.Round(total*10) / 10, parts
 }
 
 func (c *Client) fetchSelectedDetails(selected []scoredRepo) (map[string]*selectedDetail, error) {
@@ -531,6 +554,7 @@ func normalizeSnapshot(username string, profile rawUser, repos []rawRepo, select
 			PushedLabel:   formatDate(r.PushedAt),
 			LatestRelease: detail.release,
 			Score:         cand.score,
+			ScoreParts:    cand.parts,
 		}
 		item.Languages, item.LanguageSummary = groupLanguages(detail.languages)
 		snap.Selected = append(snap.Selected, item)
@@ -544,6 +568,7 @@ func buildOverview(repos []rawRepo, fetchedAt time.Time) Overview {
 		TopLanguages:  []LanguageCount{},
 	}
 	langCounts := map[string]int{}
+	langRepos := map[string][]string{}
 	totalWithLang := 0
 	activeCutoff := fetchedAt.AddDate(-1, 0, 0)
 
@@ -553,6 +578,10 @@ func buildOverview(repos []rawRepo, fetchedAt time.Time) Overview {
 		months[i] = currentMonth.AddDate(0, -(overviewMonths - 1 - i), 0)
 	}
 	monthlyCounts := make([]int, overviewMonths)
+	monthlyRepos := make([][]string, overviewMonths)
+	for i := range monthlyRepos {
+		monthlyRepos[i] = []string{}
+	}
 
 	for _, r := range repos {
 		if r.Fork || r.Archived {
@@ -563,6 +592,7 @@ func buildOverview(repos []rawRepo, fetchedAt time.Time) Overview {
 		}
 		if r.Language != "" {
 			langCounts[r.Language]++
+			langRepos[r.Language] = append(langRepos[r.Language], r.Name)
 			totalWithLang++
 		}
 		if !r.PushedAt.IsZero() {
@@ -570,6 +600,7 @@ func buildOverview(repos []rawRepo, fetchedAt time.Time) Overview {
 			for i, m := range months {
 				if pushedMonth.Equal(m) {
 					monthlyCounts[i]++
+					monthlyRepos[i] = append(monthlyRepos[i], r.Name)
 					break
 				}
 			}
@@ -602,6 +633,7 @@ func buildOverview(repos []rawRepo, fetchedAt time.Time) Overview {
 			Label:     m.Format("Jan"),
 			FullLabel: fullLabel,
 			Count:     count,
+			Repos:     monthlyRepos[i],
 			Percent:   percent,
 			Y:         y,
 			Peak:      maxMonth > 0 && count == maxMonth,
@@ -617,7 +649,7 @@ func buildOverview(repos []rawRepo, fetchedAt time.Time) Overview {
 		if count > maxLang {
 			maxLang = count
 		}
-		top = append(top, LanguageCount{Name: name, Count: count})
+		top = append(top, LanguageCount{Name: name, Count: count, Repos: langRepos[name]})
 	}
 	if maxLang == 0 {
 		maxLang = 1
