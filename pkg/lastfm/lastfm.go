@@ -108,9 +108,11 @@ type Client struct {
 	baseURL    string
 	httpClient *http.Client
 
-	mu       sync.Mutex
-	cached   *NowPlaying
-	cachedAt time.Time
+	mu        sync.Mutex
+	cached    *NowPlaying
+	cachedAt  time.Time
+	fetching  bool
+	fetchDone chan struct{}
 }
 
 // New does NOT error on missing credentials — the app must always boot. Empty
@@ -130,22 +132,36 @@ func New(apiKey, username string) *Client {
 // Last.fm response never blocks other visitors. It always returns a usable
 // payload (never an error).
 func (c *Client) NowPlaying() NowPlaying {
-	c.mu.Lock()
-	if c.cached != nil && time.Since(c.cachedAt) < cacheTTL {
-		out := *c.cached
+	for {
+		c.mu.Lock()
+		if c.cached != nil && time.Since(c.cachedAt) < cacheTTL {
+			out := *c.cached
+			c.mu.Unlock()
+			return out
+		}
+		if c.fetching {
+			done := c.fetchDone
+			c.mu.Unlock()
+			<-done
+			continue
+		}
+		c.fetching = true
+		done := make(chan struct{})
+		c.fetchDone = done
 		c.mu.Unlock()
-		return out
+
+		fresh := c.fetchFresh()
+
+		c.mu.Lock()
+		c.cached = &fresh
+		c.cachedAt = time.Now()
+		c.fetching = false
+		c.fetchDone = nil
+		close(done)
+		c.mu.Unlock()
+
+		return fresh
 	}
-	c.mu.Unlock()
-
-	fresh := c.fetchFresh()
-
-	c.mu.Lock()
-	c.cached = &fresh
-	c.cachedAt = time.Now()
-	c.mu.Unlock()
-
-	return fresh
 }
 
 // fetchFresh is the state machine. Errors are swallowed (logged) and degrade

@@ -1,6 +1,6 @@
 # Spec Delta: V2.9 — Dynamic GitHub work sheet
 
-Status: implemented (2026-12-18 revision: hover/focus popovers + Medium warm-up)
+Status: implemented (2026-12-18 revision: hover/focus popovers + Medium warm-up + AI rate-limit hardening)
 Riset & design contract: `docs/GITHUB-DYNAMIC-RESEARCH.md`
 
 ## Objective
@@ -73,6 +73,20 @@ Ilustrasi SVG statis tujuh proyek lama dan explorer terpisah dihapus agar tidak 
 - Medium cache is warmed synchronously in `main` before listening (bounded by the existing
   5s client timeout) so the first render after restart has posts instead of the empty state.
 - E2E extended to hover/focus/Escape checks for all three popover types.
+
+## Revision 2026-12-18 — AI/rate-limit hardening
+
+- `/api/bot` adds a global limiter **30 requests/hour per process** after the existing
+  per-IP **15/5 minutes** limiter; Cloud Run service is capped at **max-instances=1** so
+  the global cap and upstream caches are service-wide in practice. Limiter state remains
+  process-local (resets on cold start/replacement); see
+  `docs/SECURITY-RATE-LIMIT-AUDIT.md`.
+- OpenCode chat requests set `max_tokens=1024` (reasoning + completion) so one public
+  request cannot consume a huge part of the shared Go allowance.
+- Last.fm `NowPlaying` coalesces concurrent in-flight fetches (singleflight) to avoid
+  cache-miss stampedes.
+- Rate-limit/usage findings and residual risks are documented in
+  `docs/SECURITY-RATE-LIMIT-AUDIT.md`.
 
 ## Out of scope
 

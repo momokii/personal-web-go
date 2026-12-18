@@ -285,3 +285,73 @@ func TestGitHubTTLOverride(t *testing.T) {
 		})
 	}
 }
+
+func TestBotGlobalLimiterCapsAcrossIPs(t *testing.T) {
+	app := fiber.New(fiber.Config{
+		EnableTrustedProxyCheck: true,
+		TrustedProxies:          []string{"0.0.0.0"},
+		ProxyHeader:             fiber.HeaderXForwardedFor,
+		EnableIPValidation:      true,
+	})
+	app.Post("/api/bot", newBotLimiter(5, time.Minute), newBotGlobalLimiter(2, time.Hour), func(c *fiber.Ctx) error {
+		return c.JSON(fiber.Map{"ok": true})
+	})
+	hit := func(xff string) int {
+		req := httptest.NewRequest(http.MethodPost, "/api/bot", strings.NewReader(`{"messages":[]}`))
+		req.Header.Set("Content-Type", "application/json")
+		req.Header.Set("X-Forwarded-For", xff)
+		res, err := app.Test(req, -1)
+		if err != nil {
+			t.Fatalf("app.Test: %v", err)
+		}
+		defer res.Body.Close()
+		return res.StatusCode
+	}
+	if status := hit("203.0.113.7"); status != http.StatusOK {
+		t.Fatalf("first global request = %d, want 200", status)
+	}
+	if status := hit("198.51.100.9"); status != http.StatusOK {
+		t.Fatalf("second global request = %d, want 200", status)
+	}
+	if status := hit("192.0.2.5"); status != http.StatusTooManyRequests {
+		t.Fatalf("third global request from another IP = %d, want 429", status)
+	}
+	if status := hit("203.0.113.7"); status != http.StatusTooManyRequests {
+		t.Fatalf("repeat request after global cap = %d, want 429", status)
+	}
+}
+
+func TestBotPerIPLimiterBlocksBeforeGlobalBucket(t *testing.T) {
+	app := fiber.New(fiber.Config{
+		EnableTrustedProxyCheck: true,
+		TrustedProxies:          []string{"0.0.0.0"},
+		ProxyHeader:             fiber.HeaderXForwardedFor,
+		EnableIPValidation:      true,
+	})
+	app.Post("/api/bot", newBotLimiter(1, time.Minute), newBotGlobalLimiter(2, time.Hour), func(c *fiber.Ctx) error {
+		return c.JSON(fiber.Map{"ok": true})
+	})
+	hit := func(xff string) int {
+		req := httptest.NewRequest(http.MethodPost, "/api/bot", strings.NewReader(`{"messages":[]}`))
+		req.Header.Set("Content-Type", "application/json")
+		req.Header.Set("X-Forwarded-For", xff)
+		res, err := app.Test(req, -1)
+		if err != nil {
+			t.Fatalf("app.Test: %v", err)
+		}
+		defer res.Body.Close()
+		return res.StatusCode
+	}
+	if status := hit("203.0.113.7"); status != http.StatusOK {
+		t.Fatalf("first A = %d, want 200", status)
+	}
+	if status := hit("203.0.113.7"); status != http.StatusTooManyRequests {
+		t.Fatalf("second A = %d, want 429 (per-IP)", status)
+	}
+	if status := hit("198.51.100.9"); status != http.StatusOK {
+		t.Fatalf("first B = %d, want 200 (per-IP rejection must not spend global bucket)", status)
+	}
+	if status := hit("192.0.2.5"); status != http.StatusTooManyRequests {
+		t.Fatalf("first C = %d, want 429 (global cap)", status)
+	}
+}

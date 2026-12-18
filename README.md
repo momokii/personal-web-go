@@ -14,7 +14,8 @@ cards, and contact details.
 - Frontend: vanilla CSS (`web/public/css/site.css`) and JS (`web/public/js/site.js`), self-hosted
   fonts (Archivo + Spline Sans Mono, WOFF2) — no CDN, no framework, no bundler
 - Assistant LLM: **OpenCode Go** OpenAI-compatible endpoint, model `deepseek-v4.1-flash`
-  (`pkg/llm`), system prompt/knowledge base in `pkg/utils/prompt.go`
+  (`pkg/llm`, completion capped with `max_tokens=1024`), system prompt/knowledge base in
+  `pkg/utils/prompt.go`
 - Medium posts: 5s timeout, 10 min TTL cache, background refresh (`pkg/medium`); cache is warmed once during startup so the first page load already has posts
 - GitHub metadata: serial public REST fetch with ETag revalidation, in-memory cache and
   stale-on-error (`pkg/github`); adaptive TTL 20 min with `GITHUB_TOKEN`, 60 min without
@@ -60,9 +61,14 @@ gofmt -l .
 
 ## Hardening
 
-- `/api/bot` is rate limited per client IP: **15 requests / 5 minutes** (HTTP 429 JSON).
+- `/api/bot` is rate limited per client IP: **15 requests / 5 minutes** (HTTP 429 JSON),
+  plus a **global 30 requests / hour per process** cap to protect the shared OpenCode Go
+  allowance from IP rotation. Cloud Run production runs with `--max-instances=1` so the
+  global bucket, in-memory caches and upstream connections are not multiplied across
+  instances (the process-local limiter still resets on cold start/replacement).
   Client IP comes from `X-Forwarded-For` only when the direct peer is in `TRUSTED_PROXIES`
   (Google Front End / Cloud Run ranges + loopback by default); otherwise the socket peer is used.
+  See `docs/SECURITY-RATE-LIMIT-AUDIT.md` for live usage/quota findings and residual risks.
 - Request bodies are capped at **32 KB** (`BodyLimit`); API routes return JSON errors
   (`429`, `413`, `400`, `500`) while pages render the HTML error page.
 - Fiber timeouts: read 10s, write 60s, idle 60s; graceful shutdown uses an 8s budget.
@@ -100,16 +106,16 @@ gofmt -l .
 
 ## Tests
 
-- `pkg/llm` — OpenCode Go client contract (headers, session header, user agent, errors, timeout)
+- `pkg/llm` — OpenCode Go client contract (headers, session header, user agent, max_tokens cap, errors, timeout)
 - `internal/handlers` — rendered page invariants, sitemap/robots, chat validation, KB injection guard, session ids, Medium thumbnail rewrite
 - `pkg/medium` — TTL cache, stale-on-error, coalesced background refresh, timeout
 - `pkg/github` — overview stats/month buckets/language mix, deterministic selected-work
   scoring and top-6 selection, detail fetch only for selected repos, request headers/serial
   behavior, ETag 304 reuse, pagination `Link`, 404/409 handling, adaptive TTL, rate-limit
   reset blocking, cold JSON contract, no token leakage
-- `pkg/lastfm` — active/idle/fallback/off state machine, TTL cache, non-200 handling
+- `pkg/lastfm` — active/idle/fallback/off state machine, TTL cache, singleflight concurrent fetch coalescing, non-200 handling, API key log redaction
 - `pkg/utils` — knowledge base prompt facts and guardrails
-- `main` — asset version hashing, per-IP rate limiter (trusted-proxy aware), bounded Prometheus
+- `main` — asset version hashing, per-IP + global rate limiters (trusted-proxy aware), bounded Prometheus
   route labels, API JSON error handler, CORS/trusted-proxy/metrics-address config
 
 End-to-end (Playwright + axe-core) lives in `e2e/`:

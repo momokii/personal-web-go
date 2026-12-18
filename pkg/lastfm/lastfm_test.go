@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"strings"
+	"sync"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -210,5 +211,44 @@ func TestErrorLogsDoNotLeakAPIKey(t *testing.T) {
 	}
 	if strings.Contains(logged, "super-secret-key") || strings.Contains(logged, "api_key") {
 		t.Fatalf("API key leaked into logs: %q", logged)
+	}
+}
+
+func TestNowPlayingCoalescesConcurrentFetches(t *testing.T) {
+	var hits int32
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		atomic.AddInt32(&hits, 1)
+		time.Sleep(120 * time.Millisecond)
+		w.WriteHeader(http.StatusOK)
+		if r.URL.Query().Get("method") == "user.getrecenttracks" {
+			fmt.Fprint(w, recentTracksActive)
+			return
+		}
+		fmt.Fprint(w, topArtistsOK)
+	}))
+	t.Cleanup(srv.Close)
+
+	c := New("key", "kelanach")
+	c.baseURL = srv.URL + "/"
+
+	const callers = 6
+	results := make([]NowPlaying, callers)
+	var wg sync.WaitGroup
+	wg.Add(callers)
+	for i := 0; i < callers; i++ {
+		go func(i int) {
+			defer wg.Done()
+			results[i] = c.NowPlaying()
+		}(i)
+	}
+	wg.Wait()
+
+	for i, np := range results {
+		if np.State != StateActive || np.Track != "Feather" {
+			t.Fatalf("caller %d got %+v", i, np)
+		}
+	}
+	if got := atomic.LoadInt32(&hits); got != 2 {
+		t.Fatalf("concurrent cold reads made %d upstream calls, want 2 (single coalesced fetch)", got)
 	}
 }

@@ -14,6 +14,7 @@ import (
 func TestChatSendsHeadersAndParsesContent(t *testing.T) {
 	var gotModel string
 	var gotMessages []Message
+	var gotMaxTokens int
 	var gotAuth, gotUA, gotSession, gotCT string
 
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -25,14 +26,16 @@ func TestChatSendsHeadersAndParsesContent(t *testing.T) {
 		gotSession = r.Header.Get("x-opencode-session")
 		gotCT = r.Header.Get("Content-Type")
 		var body struct {
-			Model    string    `json:"model"`
-			Messages []Message `json:"messages"`
+			Model     string    `json:"model"`
+			Messages  []Message `json:"messages"`
+			MaxTokens int       `json:"max_tokens"`
 		}
 		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
 			t.Errorf("decode request body: %v", err)
 		}
 		gotModel = body.Model
 		gotMessages = body.Messages
+		gotMaxTokens = body.MaxTokens
 		w.Header().Set("Content-Type", "application/json")
 		fmt.Fprint(w, `{"choices":[{"message":{"role":"assistant","content":"  hello from go  "}}]}`)
 	}))
@@ -51,6 +54,9 @@ func TestChatSendsHeadersAndParsesContent(t *testing.T) {
 	}
 	if gotModel != DefaultModel {
 		t.Errorf("model = %q, want %q", gotModel, DefaultModel)
+	}
+	if gotMaxTokens != DefaultMaxTokens || gotMaxTokens <= 0 || gotMaxTokens > 2048 {
+		t.Errorf("max_tokens = %d, want %d (bounded)", gotMaxTokens, DefaultMaxTokens)
 	}
 	if gotAuth != "Bearer test-key" {
 		t.Errorf("Authorization = %q", gotAuth)

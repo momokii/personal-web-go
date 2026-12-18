@@ -23,6 +23,11 @@ const (
 	// send their own user agent rather than a generic SDK name.
 	DefaultUserAgent = "kelanach-portfolio-assistant/1.0"
 
+	// DefaultMaxTokens bounds completion length (including reasoning tokens for
+	// reasoning models) so one public chat request cannot consume a huge slice
+	// of the OpenCode Go allowance; verified supported by the endpoint.
+	DefaultMaxTokens = 1024
+
 	defaultTimeout  = 45 * time.Second
 	maxResponseSize = 1 << 20
 )
@@ -61,8 +66,9 @@ func NewOpenCode(apiKey, baseURL, model string) *OpenCode {
 }
 
 type chatRequest struct {
-	Model    string    `json:"model"`
-	Messages []Message `json:"messages"`
+	Model     string    `json:"model"`
+	Messages  []Message `json:"messages"`
+	MaxTokens int       `json:"max_tokens"`
 }
 
 type chatResponse struct {
@@ -85,7 +91,7 @@ func (c *OpenCode) Chat(ctx context.Context, messages []Message, sessionID strin
 		return "", fmt.Errorf("opencode: api key is empty")
 	}
 
-	body, err := json.Marshal(chatRequest{Model: c.model, Messages: messages})
+	body, err := json.Marshal(chatRequest{Model: c.model, Messages: messages, MaxTokens: DefaultMaxTokens})
 	if err != nil {
 		return "", fmt.Errorf("opencode: encode request: %w", err)
 	}

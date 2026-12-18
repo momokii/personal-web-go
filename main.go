@@ -36,6 +36,11 @@ import (
 const (
 	botRateLimit  = 15
 	botRateWindow = 5 * time.Minute
+	// Global cap per Cloud Run instance protects the shared OpenCode Go
+	// allowance even when many client IPs are involved. Cloud Run max instances
+	// is set to 1 for this service so this is an effective service-wide cap.
+	botGlobalRateLimit  = 30
+	botGlobalRateWindow = time.Hour
 
 	// bodyLimit bounds request bodies (chat JSON payloads included).
 	bodyLimit = 32 * 1024
@@ -67,20 +72,32 @@ func computeAssetVersion(paths ...string) string {
 	return hex.EncodeToString(h.Sum(nil))[:10]
 }
 
-// newBotLimiter limits /api/bot requests per client IP.
+func botLimitReached(c *fiber.Ctx) error {
+	return c.Status(fiber.StatusTooManyRequests).JSON(fiber.Map{
+		"error":   true,
+		"message": "rate limit exceeded, try again later",
+	})
+}
+
+// newBotLimiter limits /api/bot requests per client IP (fixed window, in-memory
+// per process).
 func newBotLimiter(max int, window time.Duration) fiber.Handler {
 	return limiter.New(limiter.Config{
-		Max:        max,
-		Expiration: window,
-		KeyGenerator: func(c *fiber.Ctx) string {
-			return c.IP()
-		},
-		LimitReached: func(c *fiber.Ctx) error {
-			return c.Status(fiber.StatusTooManyRequests).JSON(fiber.Map{
-				"error":   true,
-				"message": "rate limit exceeded, try again later",
-			})
-		},
+		Max:          max,
+		Expiration:   window,
+		KeyGenerator: func(c *fiber.Ctx) string { return c.IP() },
+		LimitReached: botLimitReached,
+	})
+}
+
+// newBotGlobalLimiter caps /api/bot across all client IPs for this process so
+// rotating IPs cannot drain the shared AI allowance.
+func newBotGlobalLimiter(max int, window time.Duration) fiber.Handler {
+	return limiter.New(limiter.Config{
+		Max:          max,
+		Expiration:   window,
+		KeyGenerator: func(*fiber.Ctx) string { return "global" },
+		LimitReached: botLimitReached,
 	})
 }
 
@@ -270,7 +287,11 @@ func main() {
 	})
 
 	app.Get("/", dashboardHandler.DashboardView)
-	app.Post("/api/bot", newBotLimiter(botRateLimit, botRateWindow), dashboardHandler.ChatBotMessages)
+	app.Post("/api/bot",
+		newBotLimiter(botRateLimit, botRateWindow),
+		newBotGlobalLimiter(botGlobalRateLimit, botGlobalRateWindow),
+		dashboardHandler.ChatBotMessages,
+	)
 	app.Get("/api/nowplaying", dashboardHandler.NowPlaying)
 	app.Get("/api/github", dashboardHandler.GitHubSnapshot)
 	app.Get("/health", dashboardHandler.Health)
