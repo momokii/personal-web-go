@@ -83,6 +83,10 @@ RUN adduser \
     --uid "${UID}" \
     appuser
 
+# Depend on the e2e stage so BuildKit always runs the CI gate before final.
+COPY --from=e2e /tmp/e2e-passed /tmp/e2e-passed
+RUN rm -f /tmp/e2e-passed
+
 # Beralih ke user non-privileged
 USER appuser
 
@@ -91,9 +95,6 @@ USER appuser
 # - Folder web/static jika diperlukan
 COPY --from=build /bin/server /bin
 COPY --from=build /src/web /web
-# Depend on the e2e stage so BuildKit always runs the CI gate before final.
-COPY --from=e2e /tmp/e2e-passed /tmp/e2e-passed
-RUN rm -f /tmp/e2e-passed
 
 # Tambahkan Health Check
 # Periksa status aplikasi setiap 30 detik
