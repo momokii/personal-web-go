@@ -20,6 +20,12 @@ RUN go mod download
 # Salin seluruh source code projekt
 COPY . .
 
+# CI gates run inside the trigger's docker build, so a failing test,
+# vet, vulnerability or e2e check blocks the image/deploy before push.
+RUN CGO_ENABLED=0 go vet ./...
+RUN CGO_ENABLED=0 go test ./... -count=1
+RUN go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...
+
 # Build aplikasi dengan konfigurasi optimasi
 # - Gunakan cache untuk mempercepat proses build
 # - CGO_ENABLED=0 untuk static binary
@@ -28,6 +34,27 @@ COPY . .
 RUN --mount=type=cache,target=/go/pkg/mod/ \
     CGO_ENABLED=0 GOOS=linux GOARCH=amd64 \
     go build -ldflags="-s -w" -o /bin/server .
+
+# Stage E2E: Playwright + axe on the freshly built server before the final
+# image can be produced. Referenced by the final stage marker below.
+FROM node:22-bookworm AS e2e
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends ca-certificates curl \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY --from=build /bin/server /bin/server
+COPY --from=build /src/web /src/web
+COPY e2e /src/e2e
+COPY e2e/docker-ci.sh /usr/local/bin/docker-ci
+
+RUN cd /src/e2e \
+    && npm ci --no-audit --no-fund \
+    && npx playwright-core install --with-deps chromium
+
+RUN chmod +x /usr/local/bin/docker-ci \
+    && /usr/local/bin/docker-ci \
+    && touch /tmp/e2e-passed
 
 # Stage Akhir: Container Minimal untuk Eksekusi
 # Gunakan Alpine Linux sebagai base image produksi
@@ -64,6 +91,9 @@ USER appuser
 # - Folder web/static jika diperlukan
 COPY --from=build /bin/server /bin
 COPY --from=build /src/web /web
+# Depend on the e2e stage so BuildKit always runs the CI gate before final.
+COPY --from=e2e /tmp/e2e-passed /tmp/e2e-passed
+RUN rm -f /tmp/e2e-passed
 
 # Tambahkan Health Check
 # Periksa status aplikasi setiap 30 detik

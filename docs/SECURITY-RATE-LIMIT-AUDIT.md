@@ -231,3 +231,36 @@ Dokumentasi OpenCode Go (https://opencode.ai/docs/go/, diakses 2026-12-18):
 - Production observations via `gcloud run services describe personal-web
   --region=asia-southeast1`, `gcloud builds describes`, and non-destructive HTTP
   probes (5 invalid POSTs, no LLM calls) on 2026-12-18.
+
+
+## 8. Tindak lanjut — penutupan poin 4 (CI/CD, govulncheck, alert)
+
+- **CI gate di trigger:** Cloud Build trigger `personal-web-go-trigger` tetap memakai
+  inline config lama karena `gcloud builds triggers update github` / REST PATCH ditolak
+  `INVALID_ARGUMENT` untuk semua field (sudah dicoba description, branch-pattern,
+  build-config, inline-config, trigger-config; user ber-role owner). Gate dipindahkan ke
+  dalam `Dockerfile` sehingga tetap dijalankan oleh trigger saat `docker build`:
+  build stage menjalankan `go vet`, `go test -count=1`, `govulncheck@v1.11.0`, lalu
+  stage `node:22-bookworm` menjalankan `npm ci` + Playwright Chromium + axe e2e terhadap
+  binary yang baru dibangun; stage final `COPY --from=e2e /tmp/e2e-passed` memaksa stage
+  e2e dieksekusi sebelum image bisa dibuat. `cloudbuild.yaml` kini valid dan di-commit
+  (tidak lagi gitignored) sebagai konfigurasi build/push/deploy reproducible.
+- **govulncheck:** dipasang lokal (`govulncheck@v1.11.0`) dan dijalankan
+  `govulncheck ./...` → **0 callable vulnerabilities** (1 imported package + 1 module
+  advisory yang tidak dipanggil); kini juga menjadi step di Docker build.
+- **Alert 429/5xx/quota:** dibuat via Cloud Monitoring/Logging API di project
+  `696619342031`:
+  - email notification channel `Kelana email (personal-web alerts)`
+    (`kelanachandra7@gmail.com`; jika Cloud Monitoring meminta verifikasi email, klik link
+    verifikasi yang dikirim Google);
+  - log-based metrics `personal_web_429` (`httpRequest.status=429`),
+    `personal_web_5xx` (`httpRequest.status>=500`), `personal_web_opencode_quota`
+    (`textPayload:"opencode quota warning"`);
+  - tiga alert policy threshold >0 (window 5 menit untuk 429/5xx, 15 menit untuk quota)
+    dengan email channel tersebut.
+- **Quota monitor aplikasi:** `pkg/llm` ditambah `Usage()` (`GET /inference/go/v1/usage`);
+  `main` menjalankan `checkOpenCodeQuota` saat startup dan tiap 15 menit; log warning hanya
+  jika rolling/weekly/monthly ≥ 80% (tidak memblokir request secara otomatis).
+- **Catatan:** alert email channel belum tentu terverifikasi otomatis; trigger inline belum
+  bisa diperbarui via API (gate ada di Dockerfile); alert hanya observability, belum hard
+  budget guard; rekomendasi key/workspace terpisah tetap berlaku.

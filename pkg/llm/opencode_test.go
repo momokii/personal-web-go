@@ -180,3 +180,77 @@ func TestChatHonoursContextCancellation(t *testing.T) {
 		t.Fatalf("Chat did not honour context cancellation: %s", time.Since(start))
 	}
 }
+
+func TestUsageReadsMeters(t *testing.T) {
+	var gotMethod, gotAuth, gotUA, gotPath string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		gotMethod = r.Method
+		gotAuth = r.Header.Get("Authorization")
+		gotUA = r.Header.Get("User-Agent")
+		gotPath = r.URL.Path
+		w.Header().Set("Content-Type", "application/json")
+		fmt.Fprint(w, `{"usage":{"rolling":{"status":"ok","percent":8,"resetsAt":"2026-12-18T19:54:50Z"},"weekly":{"status":"ok","percent":64,"resetsAt":"2026-12-21T00:00:00Z"},"monthly":{"status":"ok","percent":32,"resetsAt":"2027-01-14T11:59:40Z"}}}`)
+	}))
+	t.Cleanup(srv.Close)
+
+	c := NewOpenCode("usage-key", "", "")
+	c.usageURL = srv.URL + "/usage"
+	u, err := c.Usage(context.Background())
+	if err != nil {
+		t.Fatalf("Usage: %v", err)
+	}
+	if gotMethod != http.MethodGet || gotPath != "/usage" || gotAuth != "Bearer usage-key" || gotUA != DefaultUserAgent {
+		t.Errorf("request = %s %s auth=%q ua=%q", gotMethod, gotPath, gotAuth, gotUA)
+	}
+	if u.Rolling.Percent != 8 || u.Weekly.Percent != 64 || u.Monthly.Percent != 32 || u.Weekly.Status != "ok" || u.Weekly.ResetsAt != "2026-12-21T00:00:00Z" {
+		t.Errorf("usage = %+v", u)
+	}
+}
+
+func TestUsageErrorsDoNotLeakKey(t *testing.T) {
+	t.Run("empty key", func(t *testing.T) {
+		c := NewOpenCode("", "http://127.0.0.1:1", "")
+		if _, err := c.Usage(context.Background()); err == nil {
+			t.Fatal("expected error")
+		}
+	})
+	t.Run("non-200", func(t *testing.T) {
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			http.Error(w, `{"error":"bad key"}`, http.StatusUnauthorized)
+		}))
+		t.Cleanup(srv.Close)
+		c := NewOpenCode("secret-usage-key", "", "")
+		c.usageURL = srv.URL
+		_, err := c.Usage(context.Background())
+		if err == nil || !strings.Contains(err.Error(), "401") {
+			t.Fatalf("expected 401 error, got %v", err)
+		}
+		if strings.Contains(err.Error(), "secret-usage-key") {
+			t.Fatalf("error leaked key: %v", err)
+		}
+	})
+	t.Run("invalid json", func(t *testing.T) {
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			fmt.Fprint(w, "not-json")
+		}))
+		t.Cleanup(srv.Close)
+		c := NewOpenCode("k", "", "")
+		c.usageURL = srv.URL
+		if _, err := c.Usage(context.Background()); err == nil {
+			t.Fatal("expected decode error")
+		}
+	})
+	t.Run("context cancellation", func(t *testing.T) {
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			<-r.Context().Done()
+		}))
+		t.Cleanup(srv.Close)
+		c := NewOpenCode("k", "", "")
+		c.usageURL = srv.URL
+		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Millisecond)
+		defer cancel()
+		if _, err := c.Usage(ctx); err == nil {
+			t.Fatal("expected context cancellation error")
+		}
+	})
+}

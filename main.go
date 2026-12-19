@@ -42,6 +42,11 @@ const (
 	botGlobalRateLimit  = 30
 	botGlobalRateWindow = time.Hour
 
+	// OpenCode Go quota monitor: logs a warning when any allowance meter is at
+	// or above this percentage so Cloud Logging can alert before exhaustion.
+	opencodeQuotaWarnPercent   = 80
+	opencodeQuotaCheckInterval = 15 * time.Minute
+
 	// bodyLimit bounds request bodies (chat JSON payloads included).
 	bodyLimit = 32 * 1024
 
@@ -70,6 +75,54 @@ func computeAssetVersion(paths ...string) string {
 		h.Write(data)
 	}
 	return hex.EncodeToString(h.Sum(nil))[:10]
+}
+
+type quotaUsageProvider interface {
+	Usage(ctx context.Context) (llm.Usage, error)
+}
+
+// checkOpenCodeQuota fetches the OpenCode Go usage meters and logs a warning
+// line when rolling, weekly or monthly usage reaches the threshold. The line
+// intentionally contains no secrets and is used by Cloud Logging alerts.
+func checkOpenCodeQuota(ctx context.Context, provider quotaUsageProvider, threshold int) {
+	if provider == nil {
+		return
+	}
+	if threshold <= 0 {
+		threshold = opencodeQuotaWarnPercent
+	}
+	checkCtx, cancel := context.WithTimeout(ctx, 10*time.Second)
+	defer cancel()
+	usage, err := provider.Usage(checkCtx)
+	if err != nil {
+		log.Printf("opencode quota check failed: %v", err)
+		return
+	}
+	if usage.Rolling.Percent >= threshold || usage.Weekly.Percent >= threshold || usage.Monthly.Percent >= threshold {
+		log.Printf("opencode quota warning rolling=%d weekly=%d monthly=%d threshold=%d",
+			usage.Rolling.Percent, usage.Weekly.Percent, usage.Monthly.Percent, threshold)
+	}
+}
+
+// startOpenCodeQuotaMonitor checks the subscription allowance at startup and
+// then periodically until ctx is cancelled.
+func startOpenCodeQuotaMonitor(ctx context.Context, provider quotaUsageProvider, interval time.Duration, threshold int) {
+	if provider == nil || interval <= 0 {
+		return
+	}
+	go func() {
+		checkOpenCodeQuota(ctx, provider, threshold)
+		ticker := time.NewTicker(interval)
+		defer ticker.Stop()
+		for {
+			select {
+			case <-ctx.Done():
+				return
+			case <-ticker.C:
+				checkOpenCodeQuota(ctx, provider, threshold)
+			}
+		}
+	}()
 }
 
 func botLimitReached(c *fiber.Ctx) error {
@@ -188,6 +241,9 @@ func main() {
 	chatClient := llm.NewOpenCode(openCodeKey, os.Getenv("OPENCODE_BASE_URL"), os.Getenv("OPENCODE_MODEL"))
 	log.Println("Assistant client ready (OpenCode Go)")
 
+	ctx, cancel := context.WithCancel(context.Background())
+	startOpenCodeQuotaMonitor(ctx, chatClient, opencodeQuotaCheckInterval, opencodeQuotaWarnPercent)
+
 	// lastfm client (never errors on missing creds; widget simply stays hidden)
 	lastfmClient := lastfm.New(os.Getenv("LASTFM_API_KEY"), os.Getenv("LASTFM_USERNAME"))
 
@@ -300,7 +356,6 @@ func main() {
 
 	// setup paralel port for app and prometheus exporter
 	// gracefull shutdown
-	ctx, cancel := context.WithCancel(context.Background())
 	sig := make(chan os.Signal, 1)
 	signal.Notify(sig, os.Interrupt)
 	signal.Notify(sig, syscall.SIGTERM)

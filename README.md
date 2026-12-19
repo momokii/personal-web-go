@@ -104,6 +104,27 @@ gofmt -l .
 - Known deferred: `cloudbuild.yaml` stays outside the repo (deploy parameters live in GCP);
   Fiber v2 is deprecated upstream (v3 migration is a separate project).
 
+## CI/CD & monitoring
+
+- Cloud Build trigger `personal-web-go-trigger` (branch `prod`) builds the Dockerfile and
+  deploys Cloud Run `personal-web`. Its inline config could not be updated through the
+  Cloud Build trigger update API (INVALID_ARGUMENT), so the CI gates are enforced inside the
+  Dockerfile stages: `go vet ./...`, `go test ./... -count=1`, and
+  `govulncheck@v1.11.0 ./...` run in the build stage, and a Playwright + axe e2e stage runs
+  against the freshly built server; the final stage depends on that e2e marker, so a
+  failing gate blocks image creation/push/deploy. `cloudbuild.yaml` is committed as the
+  reproducible build/push/deploy equivalent (tests run via Dockerfile).
+- Cloud Run service `personal-web` is capped at `max-instances=1` (service-level) to keep
+  the global AI limiter, caches and upstream connections bounded.
+- Cloud Monitoring alerts (email channel `kelanachandra7@gmail.com`, policies in project
+  `kelanach-sandbox-prjct-testing`): log-based metrics `personal_web_429`,
+  `personal_web_5xx`, `personal_web_opencode_quota` → alert policies for 429 bursts, 5xx
+  responses, and OpenCode quota warnings. The app checks `GET /inference/go/v1/usage` at
+  startup and every 15 minutes and logs `opencode quota warning ...` when rolling, weekly
+  or monthly usage reaches 80% (`opencodeQuotaWarnPercent`).
+- `govulncheck ./...` (local run 2026-12-19): no callable vulnerabilities (one imported
+  package/one module advisory not called by this code).
+
 ## Tests
 
 - `pkg/llm` — OpenCode Go client contract (headers, session header, user agent, max_tokens cap, errors, timeout)

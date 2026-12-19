@@ -19,6 +19,9 @@ const (
 	DefaultBaseURL = "https://opencode.ai/inference/go/openai/v1/chat/completions"
 	// DefaultModel is the model requested by default on OpenCode Go.
 	DefaultModel = "deepseek-v4.1-flash"
+	// DefaultUsageURL exposes the Go subscription's rolling, weekly and monthly
+	// usage meters (see https://opencode.ai/docs/go/#usage).
+	DefaultUsageURL = "https://opencode.ai/inference/go/v1/usage"
 	// DefaultUserAgent identifies this client, as OpenCode Go asks clients to
 	// send their own user agent rather than a generic SDK name.
 	DefaultUserAgent = "kelanach-portfolio-assistant/1.0"
@@ -42,6 +45,7 @@ type Message struct {
 type OpenCode struct {
 	apiKey     string
 	baseURL    string
+	usageURL   string
 	model      string
 	userAgent  string
 	httpClient *http.Client
@@ -59,6 +63,7 @@ func NewOpenCode(apiKey, baseURL, model string) *OpenCode {
 	return &OpenCode{
 		apiKey:     apiKey,
 		baseURL:    baseURL,
+		usageURL:   DefaultUsageURL,
 		model:      model,
 		userAgent:  DefaultUserAgent,
 		httpClient: &http.Client{Timeout: defaultTimeout},
@@ -134,4 +139,58 @@ func (c *OpenCode) Chat(ctx context.Context, messages []Message, sessionID strin
 		return "", fmt.Errorf("opencode: empty response content")
 	}
 	return content, nil
+}
+
+// UsageMeter is one OpenCode Go allowance meter.
+type UsageMeter struct {
+	Status   string `json:"status"`
+	Percent  int    `json:"percent"`
+	ResetsAt string `json:"resetsAt"`
+}
+
+// Usage is the OpenCode Go subscription usage snapshot.
+type Usage struct {
+	Rolling UsageMeter `json:"rolling"`
+	Weekly  UsageMeter `json:"weekly"`
+	Monthly UsageMeter `json:"monthly"`
+}
+
+type usageResponse struct {
+	Usage Usage `json:"usage"`
+}
+
+// Usage fetches the current OpenCode Go allowance meters. It never includes
+// the API key in errors (the key is only sent in the Authorization header).
+func (c *OpenCode) Usage(ctx context.Context) (Usage, error) {
+	if ctx == nil {
+		ctx = context.Background()
+	}
+	if strings.TrimSpace(c.apiKey) == "" {
+		return Usage{}, fmt.Errorf("opencode: api key is empty")
+	}
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, c.usageURL, nil)
+	if err != nil {
+		return Usage{}, fmt.Errorf("opencode: build usage request: %w", err)
+	}
+	req.Header.Set("Authorization", "Bearer "+c.apiKey)
+	req.Header.Set("Accept", "application/json")
+	req.Header.Set("User-Agent", c.userAgent)
+
+	res, err := c.httpClient.Do(req)
+	if err != nil {
+		return Usage{}, fmt.Errorf("opencode: usage request failed: %w", err)
+	}
+	defer func() {
+		_, _ = io.Copy(io.Discard, res.Body)
+		_ = res.Body.Close()
+	}()
+	if res.StatusCode < 200 || res.StatusCode >= 300 {
+		snippet, _ := io.ReadAll(io.LimitReader(res.Body, 512))
+		return Usage{}, fmt.Errorf("opencode: usage status %d: %s", res.StatusCode, strings.TrimSpace(string(snippet)))
+	}
+	var parsed usageResponse
+	if err := json.NewDecoder(io.LimitReader(res.Body, 1<<20)).Decode(&parsed); err != nil {
+		return Usage{}, fmt.Errorf("opencode: decode usage: %w", err)
+	}
+	return parsed.Usage, nil
 }

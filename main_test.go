@@ -1,8 +1,12 @@
 package main
 
 import (
+	"bytes"
+	"context"
 	"encoding/json"
+	"errors"
 	"io"
+	"log"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -12,6 +16,7 @@ import (
 	"time"
 
 	"github.com/gofiber/fiber/v2"
+	"github.com/momokii/personal-web-go/pkg/llm"
 	"github.com/momokii/personal-web-go/pkg/monitoring"
 	"github.com/prometheus/client_golang/prometheus"
 )
@@ -353,5 +358,62 @@ func TestBotPerIPLimiterBlocksBeforeGlobalBucket(t *testing.T) {
 	}
 	if status := hit("192.0.2.5"); status != http.StatusTooManyRequests {
 		t.Fatalf("first C = %d, want 429 (global cap)", status)
+	}
+}
+
+type stubUsageProvider struct {
+	usage llm.Usage
+	err   error
+}
+
+func (s stubUsageProvider) Usage(ctx context.Context) (llm.Usage, error) {
+	return s.usage, s.err
+}
+
+func TestCheckOpenCodeQuotaLogsWarnings(t *testing.T) {
+	tests := []struct {
+		name      string
+		usage     llm.Usage
+		err       error
+		wantWarn  bool
+		wantError bool
+	}{
+		{
+			name:     "below threshold",
+			usage:    llm.Usage{Rolling: llm.UsageMeter{Percent: 8}, Weekly: llm.UsageMeter{Percent: 64}, Monthly: llm.UsageMeter{Percent: 32}},
+			wantWarn: false,
+		},
+		{
+			name:     "weekly reaches threshold",
+			usage:    llm.Usage{Rolling: llm.UsageMeter{Percent: 8}, Weekly: llm.UsageMeter{Percent: 80}, Monthly: llm.UsageMeter{Percent: 32}},
+			wantWarn: true,
+		},
+		{
+			name:     "monthly exceeds threshold",
+			usage:    llm.Usage{Rolling: llm.UsageMeter{Percent: 8}, Weekly: llm.UsageMeter{Percent: 10}, Monthly: llm.UsageMeter{Percent: 95}},
+			wantWarn: true,
+		},
+		{
+			name:      "upstream error",
+			err:       errors.New("usage unavailable"),
+			wantError: true,
+		},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			var buf bytes.Buffer
+			prev := log.Writer()
+			log.SetOutput(&buf)
+			t.Cleanup(func() { log.SetOutput(prev) })
+
+			checkOpenCodeQuota(context.Background(), stubUsageProvider{usage: tc.usage, err: tc.err}, opencodeQuotaWarnPercent)
+			logged := buf.String()
+			if gotWarn := strings.Contains(logged, "opencode quota warning"); gotWarn != tc.wantWarn {
+				t.Fatalf("warning logged = %v, want %v (log=%q)", gotWarn, tc.wantWarn, logged)
+			}
+			if gotError := strings.Contains(logged, "opencode quota check failed"); gotError != tc.wantError {
+				t.Fatalf("error logged = %v, want %v (log=%q)", gotError, tc.wantError, logged)
+			}
+		})
 	}
 }

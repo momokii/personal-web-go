@@ -1,0 +1,52 @@
+# Reproducible Cloud Build config for personal-web. The production trigger
+# currently keeps an inline copy of these same steps because the trigger
+# update API rejected edits; CI gates (vet/test/govulncheck/e2e) live in the
+# Dockerfile stages so every trigger/manual Docker build is gated before push.
+steps:
+  - id: 'build images'
+    name: 'gcr.io/cloud-builders/docker'
+    env:
+      - 'DOCKER_BUILDKIT=1'
+    args:
+      - 'build'
+      - '--progress=plain'
+      - '--no-cache'
+      - '-t'
+      - '${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPONAME}/${_IMAGESNAME}:$SHORT_SHA'
+      - '.'
+    timeout: 1500s
+
+  - id: 'push images'
+    name: 'gcr.io/cloud-builders/docker'
+    args:
+      - 'push'
+      - '${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPONAME}/${_IMAGESNAME}:$SHORT_SHA'
+    timeout: 600s
+
+  - id: 'deploy images'
+    name: 'gcr.io/cloud-builders/gcloud'
+    entrypoint: 'gcloud'
+    args:
+      - 'run'
+      - 'deploy'
+      - '${_SERVICESNAME}'
+      - '--image'
+      - '${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPONAME}/${_IMAGESNAME}:$SHORT_SHA'
+      - '--region'
+      - '${_REGION}'
+      - '--platform'
+      - 'managed'
+      - '--allow-unauthenticated'
+      - '--quiet'
+    timeout: 600s
+
+substitutions:
+  _REGION: asia-southeast1
+  _REPONAME: personal-web-go
+  _SERVICESNAME: personal-web
+  _IMAGESNAME: personal-web-go
+
+options:
+  logging: CLOUD_LOGGING_ONLY
+
+timeout: 1800s
